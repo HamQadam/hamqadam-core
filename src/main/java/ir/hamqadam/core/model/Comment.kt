@@ -1,92 +1,66 @@
-package ir.hamqadam.core.model;
+package ir.hamqadam.core.model
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.annotation.Id;
-import org.springframework.data.annotation.LastModifiedDate;
-import org.springframework.data.mongodb.core.mapping.Document;
-import org.springframework.data.mongodb.core.mapping.Field;
+import org.springframework.data.annotation.CreatedDate
+import org.springframework.data.annotation.Id
+import org.springframework.data.annotation.LastModifiedDate
+import org.springframework.data.mongodb.core.mapping.Document
+import org.springframework.data.mongodb.core.mapping.Field
+import java.time.LocalDateTime
 
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Map;
-
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
 @Document(collection = "comments")
-public class Comment {
-
+data class Comment(
     @Id
-    private String commentId;
-
+    val commentId: String? = null,
     // --- Target Information ---
-    @Field("target_entity_type") // e.g., "Post", "ProjectUpdate", "TaskItem"
-    private String targetEntityType;
-
-    @Field("target_entity_id") // ID of the Post, ProjectUpdate, etc.
-    private String targetEntityId;
-
+    //    TODO(Enum)
+    @Field("target_entity_type")
+    val targetEntityType: String, // e.g., "Post", "ProjectUpdate"
+    @Field("target_entity_id")
+    val targetEntityId: String,
     // --- Author & Content ---
     @Field("author_user_id")
-    private String authorUserId;
-
-    @Field("content") // User-entered content, stored as is (not typically i18n itself)
-    private String content;
-
+    val authorUserId: String,
+    @Field("content")
+    val content: String,
     @Field("status")
-    private CommentStatus status; // Enum: PENDING_APPROVAL, APPROVED, REJECTED, HIDDEN, DELETED
-
+    val status: CommentStatus = CommentStatus.APPROVED,
     // --- Hierarchy (Threading) ---
     @Field("parent_comment_id")
-    private String parentCommentId; // Null if root comment
-
-    @Field("thread_id") // ID of the root comment in the thread, for easy fetching
-    private String threadId;
-
-    @Field("depth_level") // 0 for root, 1 for first reply, etc.
-    private int depthLevel;
-
+    val parentCommentId: String? = null,
+    @Field("thread_id")
+    val threadId: String? = null, // Can be the same as commentId for root comments
+    @Field("depth_level")
+    val depthLevel: Int = 0,
     // --- Metadata & Interaction ---
     @Field("like_count")
-    private long likeCount;
-
+    val likeCount: Long = 0,
     @Field("reaction_counts")
-    private Map<String, Long> reactionCounts; // e.g., {"👍": 10}
-
+    val reactionCounts: Map<String, Long> = emptyMap(), // e.g., {"👍": 10}
     @Field("mentioned_user_ids")
-    private List<String> mentionedUserIds;
-
-    @Field("attachments") // Optional: simple attachments to comments
-    private List<CommentAttachment> attachments;
-
-    // --- Timestamps ---
+    val mentionedUserIds: List<String> = emptyList(),
+    @Field("attachments")
+    val attachments: List<CommentAttachment> = emptyList(),
     @CreatedDate
     @Field("created_at")
-    private LocalDateTime createdAt;
-
+    val createdAt: LocalDateTime? = null,
     @LastModifiedDate
     @Field("updated_at")
-    private LocalDateTime updatedAt;
-
+    val updatedAt: LocalDateTime? = null,
     @Field("is_edited")
-    private boolean edited;
+    val isEdited: Boolean = false,
+) {
+    data class CommentAttachment(
+        @Field("file_name") val fileName: String,
+        @Field("file_url") val fileUrl: String,
+        @Field("file_type") val fileType: String,
+        val size: Long? = null, // in bytes
+    )
 
-    // --- Inner classes ---
-    @Data @NoArgsConstructor @AllArgsConstructor @Builder
-    public static class CommentAttachment {
-        @Field("file_name") private String fileName;
-        @Field("file_url") private String fileUrl;
-        @Field("file_type") private String fileType; // e.g., "image/png", "application/pdf"
-        private Long size; // in bytes
-    }
-
-    // --- Enums ---
-    public enum CommentStatus {
-        PENDING_APPROVAL, APPROVED, REJECTED, HIDDEN_BY_MODERATOR, DELETED_BY_AUTHOR
+    enum class CommentStatus {
+        PENDING_APPROVAL,
+        APPROVED,
+        REJECTED,
+        HIDDEN_BY_MODERATOR,
+        DELETED_BY_AUTHOR,
     }
 }
