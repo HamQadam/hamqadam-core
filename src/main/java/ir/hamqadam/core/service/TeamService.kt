@@ -1,16 +1,14 @@
-package ir.hamqadam.core.service;
+package ir.hamqadam.core.service
 
-import ir.hamqadam.core.model.Team;
-import ir.hamqadam.core.model.User;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import ir.hamqadam.core.model.Team
+import ir.hamqadam.core.model.Team.TeamStatus
+import ir.hamqadam.core.model.Team.TeamVisibility
+import ir.hamqadam.core.model.User
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
+import java.util.*
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-
-public interface TeamService {
-
+interface TeamService {
     /**
      * Creates a new team.
      * The introductory post should be created separately and its ID provided.
@@ -26,13 +24,15 @@ public interface TeamService {
      * @return The created Team object.
      * @throws ir.hamqadam.core.exception.ValidationException if teamHandle already exists or data is invalid.
      */
-    Team createTeam(Map<String, String> teamName,
-                    String teamHandle,
-                    String introductoryPostId,
-                    Map<String, String> description,
-                    Team.TeamVisibility visibility,
-                    boolean membershipApprovalRequired,
-                    User actingUser);
+    fun createTeam(
+        teamName: MutableMap<String?, String?>?,
+        teamHandle: String?,
+        introductoryPostId: String?,
+        description: MutableMap<String?, String?>?,
+        visibility: TeamVisibility?,
+        membershipApprovalRequired: Boolean,
+        actingUser: User?
+    ): Team?
 
     /**
      * Finds a team by its ID.
@@ -40,7 +40,7 @@ public interface TeamService {
      * @param teamId The ID of the team.
      * @return An Optional containing the team if found.
      */
-    Optional<Team> findTeamById(String teamId);
+    fun findTeamById(teamId: String?): Optional<Team?>?
 
     /**
      * Finds a team by its unique handle.
@@ -48,7 +48,7 @@ public interface TeamService {
      * @param teamHandle The handle of the team.
      * @return An Optional containing the team if found.
      */
-    Optional<Team> findTeamByHandle(String teamHandle);
+    fun findTeamByHandle(teamHandle: String?): Optional<Team?>?
 
     /**
      * Updates an existing team's information.
@@ -61,14 +61,16 @@ public interface TeamService {
      * @throws ir.hamqadam.core.exception.ResourceNotFoundException if team not found.
      * @throws ir.hamqadam.core.exception.UnauthorizedException if actingUser lacks permission.
      */
-    Team updateTeamInfo(String teamId,
-                        Map<String, String> teamName, // i18n
-                        Map<String, String> description, // i18n
-                        String profilePictureUrl,
-                        String coverPictureUrl,
-                        Team.TeamVisibility visibility,
-                        boolean membershipApprovalRequired,
-                        String actingUserId);
+    fun updateTeamInfo(
+        teamId: String?,
+        teamName: MutableMap<String?, String?>?,  // i18n
+        description: MutableMap<String?, String?>?,  // i18n
+        profilePictureUrl: String?,
+        coverPictureUrl: String?,
+        visibility: TeamVisibility?,
+        membershipApprovalRequired: Boolean,
+        actingUserId: String?
+    ): Team?
 
     /**
      * Invites a user to join a team.
@@ -82,7 +84,12 @@ public interface TeamService {
      * @throws ir.hamqadam.core.exception.ValidationException if user is already a member or invited.
      * @throws ir.hamqadam.core.exception.UnauthorizedException if actingUser lacks permission.
      */
-    Team inviteUserToTeam(String teamId, String userIdToInvite, List<String> rolesForUser, String actingUserId);
+    fun inviteUserToTeam(
+        teamId: String?,
+        userIdToInvite: String?,
+        rolesForUser: MutableList<String?>?,
+        actingUserId: String?
+    ): Team?
 
     /**
      * Allows a user to respond to a team invitation.
@@ -94,7 +101,7 @@ public interface TeamService {
      * @throws ir.hamqadam.core.exception.ResourceNotFoundException if team or invitation not found.
      * @throws ir.hamqadam.core.exception.ValidationException if user was not invited or already responded.
      */
-    Team respondToTeamInvitation(String teamId, String invitedUserId, boolean accept);
+    fun respondToTeamInvitation(teamId: String?, invitedUserId: String?, accept: Boolean): Team?
 
     /**
      * Allows a user to request membership in a public team.
@@ -105,7 +112,7 @@ public interface TeamService {
      * @throws ir.hamqadam.core.exception.ResourceNotFoundException if team not found.
      * @throws ir.hamqadam.core.exception.ValidationException if team is not public, or user is already member/requested.
      */
-    Team requestToJoinTeam(String teamId, String requestingUserId);
+    fun requestToJoinTeam(teamId: String?, requestingUserId: String?): Team?
 
     /**
      * Allows a team admin to approve or reject a membership request.
@@ -118,7 +125,12 @@ public interface TeamService {
      * @throws ir.hamqadam.core.exception.ResourceNotFoundException if team or request not found.
      * @throws ir.hamqadam.core.exception.UnauthorizedException if actingUser lacks permission.
      */
-    Team processMembershipRequest(String teamId, String userIdToProcess, boolean approve, String actingUserId);
+    fun processMembershipRequest(
+        teamId: String?,
+        userIdToProcess: String?,
+        approve: Boolean,
+        actingUserId: String?
+    ): Team?
 
     /**
      * Updates a member's roles within a team.
@@ -131,7 +143,12 @@ public interface TeamService {
      * @throws ir.hamqadam.core.exception.ResourceNotFoundException if team or member not found.
      * @throws ir.hamqadam.core.exception.UnauthorizedException if actingUser lacks permission.
      */
-    Team updateTeamMemberRoles(String teamId, String memberUserId, List<String> newRoles, String actingUserId);
+    fun updateTeamMemberRoles(
+        teamId: String?,
+        memberUserId: String?,
+        newRoles: MutableList<String?>?,
+        actingUserId: String?
+    ): Team?
 
     /**
      * Removes a member from a team.
@@ -144,7 +161,7 @@ public interface TeamService {
      * @throws ir.hamqadam.core.exception.UnauthorizedException if actingUser lacks permission.
      * @throws ir.hamqadam.core.exception.ValidationException if trying to remove the last admin etc.
      */
-    Team removeTeamMember(String teamId, String memberUserId, String actingUserId);
+    fun removeTeamMember(teamId: String?, memberUserId: String?, actingUserId: String?): Team?
 
     /**
      * Allows a user to leave a team.
@@ -155,7 +172,7 @@ public interface TeamService {
      * @throws ir.hamqadam.core.exception.ResourceNotFoundException if team or member not found.
      * @throws ir.hamqadam.core.exception.ValidationException if user is last admin and cannot leave.
      */
-    Team leaveTeam(String teamId, String memberUserId);
+    fun leaveTeam(teamId: String?, memberUserId: String?): Team?
 
     /**
      * Changes the status of a team (e.g., archive, disband).
@@ -165,7 +182,7 @@ public interface TeamService {
      * @param actingUserId ID of the user performing the action (must be admin).
      * @return The updated Team object.
      */
-    Team changeTeamStatus(String teamId, Team.TeamStatus newStatus, String actingUserId);
+    fun changeTeamStatus(teamId: String?, newStatus: TeamStatus?, actingUserId: String?): Team?
 
     /**
      * Finds all teams with pagination.
@@ -174,7 +191,7 @@ public interface TeamService {
      * @param pageable Pagination information.
      * @return A Page of Teams.
      */
-    Page<Team> findAllTeams(Pageable pageable);
+    fun findAllTeams(pageable: Pageable?): Page<Team?>?
 
     /**
      * Finds teams where a user is a member.
@@ -182,7 +199,7 @@ public interface TeamService {
      * @param pageable Pagination information.
      * @return A Page of Teams.
      */
-    Page<Team> findTeamsByMemberUserId(String userId, Pageable pageable);
+    fun findTeamsByMemberUserId(userId: String?, pageable: Pageable?): Page<Team?>?
 
     /**
      * Searches for public teams based on a query (e.g., name, description).
@@ -190,8 +207,9 @@ public interface TeamService {
      * @param pageable Pagination information.
      * @return A Page of matching public Teams.
      */
-    Page<Team> searchPublicTeams(String query, Pageable pageable);
-
-    // Sub-team creation could be a separate service or part of more advanced features.
+    fun searchPublicTeams(
+        query: String?,
+        pageable: Pageable?
+    ): Page<Team?>? // Sub-team creation could be a separate service or part of more advanced features.
     // For Phase 1, creating a team and manually linking its parent_team_id might suffice if needed.
 }

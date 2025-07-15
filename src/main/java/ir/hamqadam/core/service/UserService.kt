@@ -1,17 +1,15 @@
-package ir.hamqadam.core.service;
+package ir.hamqadam.core.service
 
-import ir.hamqadam.core.model.User;
-import ir.hamqadam.core.model.User.AccountStatus; // Assuming AccountStatus is an inner enum or separate
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.security.core.userdetails.UserDetailsService; // Spring Security's UserDetailsService
+import ir.hamqadam.core.model.User
+import ir.hamqadam.core.model.User.*
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
+import java.util.*
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-
-public interface UserService  { // Extending UserDetailsService for Spring Security
-
+// Assuming AccountStatus is an inner enum or separate
+// Spring Security's UserDetailsService
+interface UserService {
+    // Extending UserDetailsService for Spring Security
     /**
      * Registers a new user with email and password.
      *
@@ -21,7 +19,7 @@ public interface UserService  { // Extending UserDetailsService for Spring Secur
      * @return The created User object
      * @throws ir.hamqadam.core.exception.ValidationException if email already exists or data is invalid
      */
-    User registerNewUserByEmail(Map<String, String> fullName, String email, String password);
+    fun registerNewUserByEmail(fullName: MutableMap<String?, String?>?, email: String?, password: String?): User?
 
     /**
      * Registers or logs in a user via Telegram.
@@ -32,7 +30,11 @@ public interface UserService  { // Extending UserDetailsService for Spring Secur
      * @param fullNameFromTelegram i18n map of full name obtained from Telegram
      * @return The created or fetched User object
      */
-    User registerOrLoginTelegramUser(String telegramId, String telegramUsername, Map<String, String> fullNameFromTelegram);
+    fun registerOrLoginTelegramUser(
+        telegramId: String?,
+        telegramUsername: String?,
+        fullNameFromTelegram: MutableMap<String?, String?>?
+    ): User?
 
     /**
      * Finds a user by their ID.
@@ -40,7 +42,7 @@ public interface UserService  { // Extending UserDetailsService for Spring Secur
      * @param userId The ID of the user.
      * @return An Optional containing the user if found.
      */
-    Optional<User> findUserById(String userId);
+    fun findUserById(userId: String?): Optional<User?>?
 
     /**
      * Finds a user by their email.
@@ -48,7 +50,7 @@ public interface UserService  { // Extending UserDetailsService for Spring Secur
      * @param email The email of the user.
      * @return An Optional containing the user if found.
      */
-    Optional<User> findUserByEmail(String email);
+    fun findUserByEmail(email: String?): Optional<User?>?
 
     /**
      * Finds a user by their email or telegramId.
@@ -56,7 +58,7 @@ public interface UserService  { // Extending UserDetailsService for Spring Secur
      * @param emailOrTelegramId The email or telegram id of the user.
      * @return An Optional containing the user if found.
      */
-    Optional<User> findUserByEmailOrTelegramId(String emailOrTelegramId);
+    fun findUserByEmailOrTelegramId(emailOrTelegramId: String?): Optional<User?>?
 
     /**
      * Finds a user by their Telegram ID.
@@ -64,7 +66,7 @@ public interface UserService  { // Extending UserDetailsService for Spring Secur
      * @param telegramId The Telegram ID of the user.
      * @return An Optional containing the user if found.
      */
-    Optional<User> findUserByTelegramId(String telegramId);
+    fun findUserByTelegramId(telegramId: String?): Optional<User?>?
 
     /**
      * Updates a user's profile information.
@@ -76,15 +78,15 @@ public interface UserService  { // Extending UserDetailsService for Spring Secur
      * @return The updated User object.
      * @throws ir.hamqadam.core.exception.ResourceNotFoundException if user not found.
      */
-    User updateUserProfile(String userId,
-                           Map<String, String> fullName, // i18n
-                           Map<String, String> bio,      // i18n
-                           List<User.ProfilePicture> profilePictures, // Assuming ProfilePicture structure
-                           List<String> skills,
-                           // ... other updatable fields like resumeDetailsText, resumeFileUrl etc.
-                           Map<String, String> publicContactDetails,
-                           List<User.SocialProfileLink> linkedSocialProfiles
-    );
+    fun updateUserProfile(
+        userId: String?,
+        fullName: MutableMap<String?, String?>?,  // i18n
+        bio: MutableMap<String?, String?>?,  // i18n
+        profilePictures: MutableList<ProfilePicture?>?,  // Assuming ProfilePicture structure
+        skills: MutableList<String?>?,  // ... other updatable fields like resumeDetailsText, resumeFileUrl etc.
+        publicContactDetails: MutableMap<String?, String?>?,
+        linkedSocialProfiles: MutableList<SocialProfileLink?>?
+    ): User?
 
     /**
      * Updates user's notification preferences.
@@ -92,7 +94,7 @@ public interface UserService  { // Extending UserDetailsService for Spring Secur
      * @param notificationPreferences Map representing preferences
      * @return Updated User
      */
-    User updateNotificationPreferences(String userId, Map<String, Object> notificationPreferences);
+    fun updateNotificationPreferences(userId: String?, notificationPreferences: MutableMap<String?, Any?>?): User?
 
     /**
      * Updates user's privacy settings.
@@ -100,7 +102,7 @@ public interface UserService  { // Extending UserDetailsService for Spring Secur
      * @param privacySettings Map representing settings
      * @return Updated User
      */
-    User updatePrivacySettings(String userId, Map<String, Object> privacySettings);
+    fun updatePrivacySettings(userId: String?, privacySettings: MutableMap<String?, Any?>?): User?
 
     /**
      * Changes a user's password.
@@ -111,7 +113,7 @@ public interface UserService  { // Extending UserDetailsService for Spring Secur
      * @throws ir.hamqadam.core.exception.ValidationException if old password doesn't match or new password invalid
      * @throws ir.hamqadam.core.exception.ResourceNotFoundException if user not found
      */
-    boolean changePassword(String userId, String oldPassword, String newPassword);
+    fun changePassword(userId: String?, oldPassword: String?, newPassword: String?): Boolean
 
     /**
      * Verifies a user's email using a verification token.
@@ -120,21 +122,20 @@ public interface UserService  { // Extending UserDetailsService for Spring Secur
      * @throws ir.hamqadam.core.exception.ValidationException if token is invalid or expired.
      */
     // boolean verifyEmail(String token); // Logic for token generation/storage needed
-
     /**
      * (Admin) Updates a user's account status.
      * @param userId The ID of the user.
      * @param newStatus The new account status.
      * @return The updated User object.
      */
-    User updateUserAccountStatus(String userId, AccountStatus newStatus);
+    fun updateUserAccountStatus(userId: String?, newStatus: AccountStatus?): User?
 
     /**
      * (Admin) Finds all users with pagination.
      * @param pageable Pagination information.
      * @return A Page of Users.
      */
-    Page<User> findAllUsers(Pageable pageable);
+    fun findAllUsers(pageable: Pageable?): Page<User?>?
 
     /**
      * Searches for users based on a query string (e.g., name, email, skill).
@@ -143,5 +144,5 @@ public interface UserService  { // Extending UserDetailsService for Spring Secur
      * @param pageable Pagination information.
      * @return A Page of matching Users.
      */
-    Page<User> searchUsers(String query, Pageable pageable);
+    fun searchUsers(query: String?, pageable: Pageable?): Page<User?>?
 }

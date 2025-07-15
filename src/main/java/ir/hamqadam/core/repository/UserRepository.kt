@@ -1,26 +1,24 @@
-package ir.hamqadam.core.repository;
+package ir.hamqadam.core.repository
 
-import ir.hamqadam.core.model.User;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.mongodb.repository.MongoRepository;
-import org.springframework.data.mongodb.repository.Query;
-import org.springframework.data.repository.query.Param;
-import org.springframework.stereotype.Repository;
-
-import java.util.List;
-import java.util.Optional;
+import ir.hamqadam.core.model.User
+import ir.hamqadam.core.model.User.AccountStatus
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
+import org.springframework.data.mongodb.repository.MongoRepository
+import org.springframework.data.mongodb.repository.Query
+import org.springframework.data.repository.query.Param
+import org.springframework.stereotype.Repository
+import java.util.*
 
 @Repository
-public interface UserRepository extends MongoRepository<User, String> {
-
+interface UserRepository : MongoRepository<User?, String?> {
     /**
      * Finds a user by their email address.
      *
      * @param email The email address to search for.
      * @return An Optional containing the user if found, or an empty Optional otherwise.
      */
-    Optional<User> findByEmail(String email);
+    fun findByEmail(email: String?): Optional<User?>?
 
     /**
      * Finds a user by their email address or telegram id.
@@ -28,8 +26,10 @@ public interface UserRepository extends MongoRepository<User, String> {
      * @param telegramIdOrEmail The email address or telegramId to search for.
      * @return An Optional containing the user if found, or an empty Optional otherwise.
      */
-    @Query("{ '$or': [ { 'email': ?0 }, { 'telegramId': ?0 } ] }")
-    Optional<User> findByEmailOrTelegramId(@Param("value") String telegramIdOrEmail);
+    @Query("{ '\$or': [ { 'email': ?0 }, { 'telegramId': ?0 } ] }")
+    fun findByEmailOrTelegramId(
+        @Param("value") telegramIdOrEmail: String?,
+    ): Optional<User?>?
 
     /**
      * Finds a user by their Telegram ID.
@@ -37,7 +37,7 @@ public interface UserRepository extends MongoRepository<User, String> {
      * @param telegramId The Telegram ID to search for.
      * @return An Optional containing the user if found, or an empty Optional otherwise.
      */
-    Optional<User> findByTelegramId(String telegramId);
+    fun findByTelegramId(telegramId: String?): Optional<User?>?
 
     /**
      * Checks if a user exists with the given email.
@@ -45,7 +45,7 @@ public interface UserRepository extends MongoRepository<User, String> {
      * @param email The email to check.
      * @return True if a user with this email exists, false otherwise.
      */
-    Boolean existsByEmail(String email);
+    fun existsByEmail(email: String?): Boolean?
 
     /**
      * Checks if a user exists with the given Telegram ID.
@@ -53,7 +53,7 @@ public interface UserRepository extends MongoRepository<User, String> {
      * @param telegramId The Telegram ID to check.
      * @return True if a user with this Telegram ID exists, false otherwise.
      */
-    Boolean existsByTelegramId(String telegramId);
+    fun existsByTelegramId(telegramId: String?): Boolean?
 
     /**
      * Finds users whose full name (in any language) contains the given search term, ignoring case.
@@ -78,7 +78,10 @@ public interface UserRepository extends MongoRepository<User, String> {
      * @param pageable      Pagination information.
      * @return A page of users with the specified account status.
      */
-    Page<User> findByAccountStatus(User.AccountStatus accountStatus, Pageable pageable);
+    fun findByAccountStatus(
+        accountStatus: AccountStatus?,
+        pageable: Pageable?,
+    ): Page<User?>?
 
     /**
      * Finds users by a skill.
@@ -87,5 +90,8 @@ public interface UserRepository extends MongoRepository<User, String> {
      * @param pageable Pagination information.
      * @return A page of users having the specified skill.
      */
-    Page<User> findBySkillsContainingIgnoreCase(String skill, Pageable pageable);
+    fun findBySkillsContainingIgnoreCase(
+        skill: String?,
+        pageable: Pageable?,
+    ): Page<User?>?
 }

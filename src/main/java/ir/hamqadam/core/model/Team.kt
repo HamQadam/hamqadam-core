@@ -1,132 +1,115 @@
-package ir.hamqadam.core.model;
+package ir.hamqadam.core.model
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.annotation.Id;
-import org.springframework.data.annotation.LastModifiedDate;
-import org.springframework.data.mongodb.core.index.Indexed;
-import org.springframework.data.mongodb.core.mapping.Document;
-import org.springframework.data.mongodb.core.mapping.Field;
+import org.springframework.data.annotation.Id
+import org.springframework.data.annotation.CreatedDate
+import org.springframework.data.annotation.LastModifiedDate
+import org.springframework.data.mongodb.core.index.Indexed
+import org.springframework.data.mongodb.core.mapping.Document
+import org.springframework.data.mongodb.core.mapping.Field
+import java.time.LocalDateTime
 
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Map;
-
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
 @Document(collection = "teams")
-public class Team {
-
+data class Team(
     @Id
-    private String teamId;
+    val teamId: String? = null,
 
     // --- Basic Information ---
     @Field("team_name")
-    private Map<String, String> teamName; // i18n
+    val teamName: Map<String, String>, // i18n
 
     @Field("team_handle")
     @Indexed(unique = true)
-    private String teamHandle; // Unique, short identifier (e.g., @team_alpha)
+    val teamHandle: String, // Unique, short identifier (e.g., @team_alpha)
 
     @Field("creator_user_id")
-    private String creatorUserId; // User ID of the team founder
+    val creatorUserId: String, // User ID of the team founder
 
     @Field("introductory_post_id")
-    private String introductoryPostId; // ID of the Post that introduces this team
+    val introductoryPostId: String, // ID of the Post that introduces this team
 
     @Field("description")
-    private Map<String, String> description; // i18n, can be a summary or distinct from intro post
+    val description: Map<String, String>, // i18n, can be a summary or distinct from intro post
 
     @Field("profile_picture_url")
-    private String profilePictureUrl;
+    val profilePictureUrl: String? = null,
 
     @Field("cover_picture_url")
-    private String coverPictureUrl;
+    val coverPictureUrl: String? = null,
 
     // --- Membership and Roles ---
     @Field("members")
-    private List<TeamMember> members;
+    val members: List<TeamMember> = emptyList(),
 
     // For Phase 1, defined_team_roles might be simple strings used in TeamMember.roles.
     // For more advanced RBAC, this could link to a global Role entity with a team scope.
     @Field("defined_team_roles") // e.g., ["Lead Developer", "Designer", "QA"] specific to this team context
-    private List<Map<String, String>> definedTeamRoles; // Each map is i18n for role name/description
+    val definedTeamRoles: List<Map<String, String>> = emptyList(), // Each map is i18n for role name/description
 
     // --- Team Content & Associations ---
     @Field("linked_telegram_group_id")
-    private String linkedTelegramGroupId; // Optional
+    val linkedTelegramGroupId: String? = null, // Optional
 
     @Field("associated_project_ids")
-    private List<String> associatedProjectIds; // List of Project IDs
+    val associatedProjectIds: List<String> = emptyList(), // List of Project IDs
 
     @Field("associated_routine_ids")
-    private List<String> associatedRoutineIds; // List of Routine IDs
+    val associatedRoutineIds: List<String> = emptyList(), // List of Routine IDs
 
     @Field("authored_content_ids")
-    private List<String> authoredContentIds; // List of Post IDs authored by this team
+    val authoredContentIds: List<String> = emptyList(), // List of Post IDs authored by this team
 
     @Field("team_portfolio_links")
-    private List<String> teamPortfolioLinks;
+    val teamPortfolioLinks: List<String> = emptyList(),
 
     // --- Structure & Relations ---
     @Field("parent_team_id")
-    private String parentTeamId; // If this is a sub-team
+    val parentTeamId: String? = null, // If this is a sub-team
 
     @Field("child_team_ids")
-    private List<String> childTeamIds; // List of sub-team IDs
+    val childTeamIds: List<String> = emptyList(), // List of sub-team IDs
 
     @Field("collaboration_agreements_ids") // Could point to a separate collection or be embedded if simple
-    private List<String> collaborationAgreementIds; // IDs of agreements with other teams
+    val collaborationAgreementIds: List<String> = emptyList(), // IDs of agreements with other teams
 
     // --- Settings ---
     @Field("visibility")
-    private TeamVisibility visibility; // Enum: PUBLIC, PRIVATE
+    val visibility: TeamVisibility, // Enum: PUBLIC, PRIVATE
 
     @Field("membership_approval_required")
-    private boolean membershipApprovalRequired; // For public teams
+    val membershipApprovalRequired: Boolean = false, // For public teams
 
     @Field("team_status")
-    private TeamStatus teamStatus; // Enum: ACTIVE, ARCHIVED, DISBANDED
+    val teamStatus: TeamStatus, // Enum: ACTIVE, ARCHIVED, DISBANDED
 
     // --- Timestamps ---
     @CreatedDate
     @Field("created_at")
-    private LocalDateTime createdAt;
+    val createdAt: LocalDateTime? = null,
 
     @LastModifiedDate
     @Field("updated_at")
-    private LocalDateTime updatedAt;
-
-    // --- Inner classes ---
-    @Data
-    @NoArgsConstructor
-    @AllArgsConstructor
-    @Builder
-    public static class TeamMember {
+    val updatedAt: LocalDateTime? = null
+) {
+    data class TeamMember(
         @Field("user_id")
-        private String userId;
-        private List<String> roles; // Simple role names for Phase 1 (e.g., "ADMIN", "EDITOR", "MEMBER")
+        val userId: String,
+        val roles: List<String> = emptyList(), // Simple role names for Phase 1 (e.g., "ADMIN", "EDITOR", "MEMBER")
         @Field("join_date")
-        private LocalDateTime joinDate;
+        val joinDate: LocalDateTime? = null,
         @Field("status_in_team")
-        private MemberStatus statusInTeam; // Enum: ACTIVE, PENDING_APPROVAL, INVITED
-    }
+        val statusInTeam: MemberStatus // Enum: ACTIVE, PENDING_APPROVAL, INVITED
+    )
 
     // --- Enums ---
-    public enum TeamVisibility {
+    enum class TeamVisibility {
         PUBLIC, PRIVATE
     }
 
-    public enum TeamStatus {
+    enum class TeamStatus {
         ACTIVE, ARCHIVED, DISBANDED
     }
 
-    public enum MemberStatus {
+    enum class MemberStatus {
         ACTIVE, PENDING_APPROVAL, INVITED
     }
 }

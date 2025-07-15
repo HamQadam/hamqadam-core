@@ -9,7 +9,6 @@ import ir.hamqadam.core.repository.UserRepository; // To get user details for no
 // import ir.hamqadam.core.integration.EmailService; // If sending emails
 // import ir.hamqadam.core.integration.TelegramPushService; // If pushing to Telegram bot
 
-import ir.hamqadam.core.service.NotificationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

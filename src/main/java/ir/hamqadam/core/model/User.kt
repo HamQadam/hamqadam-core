@@ -1,188 +1,132 @@
-package ir.hamqadam.core.model;
+package ir.hamqadam.core.model
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.annotation.Id;
-import org.springframework.data.annotation.LastModifiedDate;
-import org.springframework.data.mongodb.core.index.Indexed;
-import org.springframework.data.mongodb.core.mapping.Document;
-import org.springframework.data.mongodb.core.mapping.Field;
+import org.springframework.data.annotation.CreatedDate
+import org.springframework.data.annotation.Id
+import org.springframework.data.annotation.LastModifiedDate
+import org.springframework.data.mongodb.core.index.Indexed
+import org.springframework.data.mongodb.core.mapping.Document
+import org.springframework.data.mongodb.core.mapping.Field
+import java.time.LocalDateTime
 
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
 @Document(collection = "users")
-public class User {
-
+data class User(
     @Id
-    private String userId; // Can be auto-generated MongoDB ObjectId as String
-
+    val userId: String? = null, // Can be auto-generated MongoDB ObjectId as String
     // --- Basic Identification ---
     @Field("telegram_id")
     @Indexed(unique = true, sparse = true) // Unique if present, allows nulls
-    private String telegramId;
-
+    val telegramId: String? = null,
     @Field("telegram_username")
-    private String telegramUsername;
-
+    val telegramUsername: String? = null,
     @Field("email")
     @Indexed(unique = true, sparse = true) // Unique if present, allows nulls
-    private String email;
-
+    val email: String? = null,
     @Field("password_hash")
-    private String passwordHash; // Only if email registration with password
-
+    val passwordHash: String? = null, // Only if email registration with password
     @Field("full_name")
-    private Map<String, String> fullName; // i18n: {"en": "John Doe", "fa": "جان دو"}
-
+    val fullName: Map<String?, String?>? = null, // i18n: {"en": "John Doe", "fa": "جان دو"}
     // --- Profile Information ---
     @Field("profile_pictures")
-    private List<ProfilePicture> profilePictures;
-
+    val profilePictures: List<ProfilePicture?>? = null,
     @Field("bio")
-    private Map<String, String> bio; // i18n
-
+    val bio: Map<String?, String?>? = null, // i18n
     @Field("public_contact_details")
-    private Map<String, String> publicContactDetails; // i18n for descriptions, or simple key-value
-
+    val publicContactDetails: Map<String?, String?>? = null, // i18n for descriptions, or simple key-value
     @Field("skills")
-    private List<String> skills; // Could be List<Map<String, String>> if skills themselves are i18n
-
+    val skills: List<String?>? = null, // Could be List<Map<String, String>> if skills themselves are i18n
     @Field("interests")
-    private List<String> interests; // Similar to skills
-
+    val interests: List<String?>? = null, // Similar to skills
     @Field("linked_social_profiles")
-    private List<SocialProfileLink> linkedSocialProfiles;
-
+    val linkedSocialProfiles: List<SocialProfileLink?>? = null,
     // --- Resume Information ---
     @Field("resume_details_text")
-    private Map<String, String> resumeDetailsText; // i18n for textual resume
-
+    val resumeDetailsText: Map<String?, String?>? = null, // i18n for textual resume
     @Field("resume_file_url")
-    private String resumeFileUrl; // URL to an uploaded resume file
-
+    val resumeFileUrl: String? = null, // URL to an uploaded resume file
     @Field("portfolio_links")
-    private List<String> portfolioLinks;
-
+    val portfolioLinks: List<String?>? = null,
     // --- Account Status & Auth ---
     @Field("registration_method")
-    private RegistrationMethod registrationMethod; // Enum: TELEGRAM, EMAIL
-
+    val registrationMethod: RegistrationMethod? = null, // Enum: TELEGRAM, EMAIL
     @Field("is_email_verified")
-    private boolean emailVerified;
-
+    val emailVerified: Boolean = false,
     @Field("is_telegram_verified")
-    private boolean telegramVerified; // Usually true if registered via Telegram
-
+    val telegramVerified: Boolean = false, // Usually true if registered via Telegram
     @Field("account_status")
-    private AccountStatus accountStatus; // Enum: ACTIVE, INACTIVE, SUSPENDED, PENDING_VERIFICATION
-
+    val accountStatus: AccountStatus? = null, // Enum: ACTIVE, INACTIVE, SUSPENDED, PENDING_VERIFICATION
     // --- System Activity Links (Storing IDs for relationships) ---
     @Field("team_memberships")
-    private List<TeamMembershipInfo> teamMemberships;
-
+    val teamMemberships: List<TeamMembershipInfo?>? = null,
     @Field("project_contributions")
-    private List<ProjectContributionInfo> projectContributions;
-
+    val projectContributions: List<ProjectContributionInfo?>? = null,
     @Field("routine_participations")
-    private List<RoutineParticipationInfo> routineParticipations;
-
+    val routineParticipations: List<RoutineParticipationInfo?>? = null,
     @Field("authored_post_ids")
-    private List<String> authoredPostIds; // List of Post IDs
-
+    val authoredPostIds: List<String?>? = null, // List of Post IDs
     // --- Settings ---
     @Field("notification_preferences")
-    private Map<String, Object> notificationPreferences; // Flexible JSON structure
-
+    val notificationPreferences: Map<String?, Any?>? = null, // Flexible JSON structure
     @Field("privacy_settings")
-    private Map<String, Object> privacySettings; // Flexible JSON structure
-
+    val privacySettings: Map<String?, Any?>? = null, // Flexible JSON structure
     // --- Timestamps ---
     @CreatedDate
     @Field("created_at")
-    private LocalDateTime createdAt;
-
+    val createdAt: LocalDateTime? = null,
     @LastModifiedDate
     @Field("updated_at")
-    private LocalDateTime updatedAt;
-
+    val updatedAt: LocalDateTime? = null,
     @Field("last_login_at")
-    private LocalDateTime lastLoginAt;
-
-    // --- Inner classes for embedded documents/structures ---
-    @Data
-    @NoArgsConstructor
-    @AllArgsConstructor
-    @Builder
-    public static class ProfilePicture {
-        private String url;
-        private boolean current;
+    val lastLoginAt: LocalDateTime? = null,
+) {
+    data class ProfilePicture(
+        val url: String? = null,
+        val current: Boolean = false,
         @Field("uploaded_at")
-        private LocalDateTime uploadedAt;
-    }
+        val uploadedAt: LocalDateTime? = null,
+    )
 
-    @Data
-    @NoArgsConstructor
-    @AllArgsConstructor
-    @Builder
-    public static class SocialProfileLink {
+    data class SocialProfileLink(
         @Field("platform_name")
-        private String platformName; // e.g., "LinkedIn", "GitHub"
-        private String url;
-    }
+        val platformName: String? = null, // e.g., "LinkedIn", "GitHub"
+        val url: String? = null,
+    )
 
-    @Data
-    @NoArgsConstructor
-    @AllArgsConstructor
-    @Builder
-    public static class TeamMembershipInfo {
+    data class TeamMembershipInfo(
         @Field("team_id")
-        private String teamId;
+        val teamId: String? = null,
         @Field("role_in_team") // For Phase 1, this could be a simple string like "ADMIN" or "MEMBER"
-        private String roleInTeam; // Could be List<String> if multiple roles
+        val roleInTeam: String? = null, // Could be List<String> if multiple roles
         @Field("join_date")
-        private LocalDateTime joinDate;
-    }
+        val joinDate: LocalDateTime? = null,
+    )
 
-    @Data
-    @NoArgsConstructor
-    @AllArgsConstructor
-    @Builder
-    public static class ProjectContributionInfo {
+    data class ProjectContributionInfo(
         @Field("project_id")
-        private String projectId;
+        val projectId: String? = null,
         @Field("role_in_project")
-        private String roleInProject; // e.g., "MANAGER", "CONTRIBUTOR"
+        val roleInProject: String? = null, // e.g., "MANAGER", "CONTRIBUTOR"
         @Field("contribution_description")
-        private Map<String, String> contributionDescription; // i18n
-    }
+        val contributionDescription: Map<String?, String?>? = null, // i18n
+    )
 
-    @Data
-    @NoArgsConstructor
-    @AllArgsConstructor
-    @Builder
-    public static class RoutineParticipationInfo {
+    data class RoutineParticipationInfo(
         @Field("routine_id")
-        private String routineId;
+        val routineId: String? = null,
         @Field("role_in_routine")
-        private String roleInRoutine; // e.g., "ORGANIZER", "ATTENDEE"
+        val roleInRoutine: String? = null, // e.g., "ORGANIZER", "ATTENDEE"
+    )
+
+    // --- Enums ---
+    enum class RegistrationMethod {
+        TELEGRAM,
+        EMAIL,
     }
 
-    // --- Enums (Consider defining these in separate files if they grow complex) ---
-    public enum RegistrationMethod {
-        TELEGRAM, EMAIL
-    }
-
-    public enum AccountStatus {
-        ACTIVE, INACTIVE, SUSPENDED, PENDING_VERIFICATION, DELETED
+    enum class AccountStatus {
+        ACTIVE,
+        INACTIVE,
+        SUSPENDED,
+        PENDING_VERIFICATION,
+        DELETED,
     }
 }

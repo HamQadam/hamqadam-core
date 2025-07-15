@@ -1,24 +1,22 @@
-package ir.hamqadam.core.repository;
+package ir.hamqadam.core.repository
 
-import ir.hamqadam.core.model.Team;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.mongodb.repository.MongoRepository;
-import org.springframework.stereotype.Repository;
-
-import java.util.List;
-import java.util.Optional;
+import ir.hamqadam.core.model.Team
+import ir.hamqadam.core.model.Team.TeamVisibility
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
+import org.springframework.data.mongodb.repository.MongoRepository
+import org.springframework.stereotype.Repository
+import java.util.*
 
 @Repository
-public interface TeamRepository extends MongoRepository<Team, String> {
-
+interface TeamRepository : MongoRepository<Team?, String?> {
     /**
      * Finds a team by its unique handle.
      *
      * @param teamHandle The team handle to search for.
      * @return An Optional containing the team if found, or an empty Optional otherwise.
      */
-    Optional<Team> findByTeamHandle(String teamHandle);
+    fun findByTeamHandle(teamHandle: String?): Optional<Team?>?
 
     /**
      * Checks if a team exists with the given team handle.
@@ -26,7 +24,7 @@ public interface TeamRepository extends MongoRepository<Team, String> {
      * @param teamHandle The team handle to check.
      * @return True if a team with this handle exists, false otherwise.
      */
-    boolean existsByTeamHandle(String teamHandle);
+    fun existsByTeamHandle(teamHandle: String?): Boolean
 
     /**
      * Finds teams created by a specific user.
@@ -35,7 +33,10 @@ public interface TeamRepository extends MongoRepository<Team, String> {
      * @param pageable      Pagination information.
      * @return A page of teams created by the specified user.
      */
-    Page<Team> findByCreatorUserId(String creatorUserId, Pageable pageable);
+    fun findByCreatorUserId(
+        creatorUserId: String?,
+        pageable: Pageable?,
+    ): Page<Team?>?
 
     /**
      * Finds teams by their visibility status.
@@ -44,7 +45,10 @@ public interface TeamRepository extends MongoRepository<Team, String> {
      * @param pageable   Pagination information.
      * @return A page of teams with the specified visibility.
      */
-    Page<Team> findByVisibility(Team.TeamVisibility visibility, Pageable pageable);
+    fun findByVisibility(
+        visibility: TeamVisibility?,
+        pageable: Pageable?,
+    ): Page<Team?>?
 
     /**
      * Finds teams where a specific user is a member.
@@ -54,8 +58,10 @@ public interface TeamRepository extends MongoRepository<Team, String> {
      * @param pageable Pagination information.
      * @return A page of teams where the user is a member.
      */
-    Page<Team> findByMembers_UserId(String userId, Pageable pageable);
-
+    fun findByMembers_UserId(
+        userId: String?,
+        pageable: Pageable?,
+    ): Page<Team?>?
     /**
      * Finds teams whose name (in any language) contains the given search term, ignoring case.
      * Similar to UserRepository, searching i18n map values directly with derived queries is complex.

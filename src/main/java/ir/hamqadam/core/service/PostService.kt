@@ -1,17 +1,15 @@
-package ir.hamqadam.core.service;
+package ir.hamqadam.core.service
 
-import ir.hamqadam.core.model.Post;
-import ir.hamqadam.core.model.User; // For actingUser context
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import ir.hamqadam.core.model.Post
+import ir.hamqadam.core.model.Post.*
+import ir.hamqadam.core.model.User
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
+import java.time.LocalDateTime
+import java.util.*
 
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-
-public interface PostService {
-
+// For actingUser context
+interface PostService {
     /**
      * Creates a new post, initially as a draft or based on initialStatus.
      *
@@ -33,20 +31,22 @@ public interface PostService {
      * @throws ir.hamqadam.core.exception.ValidationException if data is invalid.
      * @throws ir.hamqadam.core.exception.ResourceNotFoundException if author entity not found.
      */
-    Post createPost(Map<String, String> title,
-                    Map<String, String> contentBody,
-                    Post.ContentBodyType contentBodyType,
-                    String postType,
-                    Post.AuthorInfo authorInfo,
-                    Post.PostVisibility visibility,
-                    Post.PostStatus initialStatus,
-                    List<String> tags,
-                    List<String> categoryIds,
-                    String featuredImageUrl,
-                    List<Post.MediaAttachment> mediaAttachments,
-                    Post.LinkedEntityInfo linkedEntityInfo,
-                    boolean allowComments,
-                    User actingUser);
+    fun createPost(
+        title: MutableMap<String?, String?>?,
+        contentBody: MutableMap<String?, String?>?,
+        contentBodyType: ContentBodyType?,
+        postType: String?,
+        authorInfo: AuthorInfo?,
+        visibility: PostVisibility?,
+        initialStatus: PostStatus?,
+        tags: MutableList<String?>?,
+        categoryIds: MutableList<String?>?,
+        featuredImageUrl: String?,
+        mediaAttachments: MutableList<MediaAttachment?>?,
+        linkedEntityInfo: LinkedEntityInfo?,
+        allowComments: Boolean,
+        actingUser: User?
+    ): Post?
 
     /**
      * Finds a post by its ID.
@@ -54,31 +54,33 @@ public interface PostService {
      * @param postId The ID of the post.
      * @return An Optional containing the post if found.
      */
-    Optional<Post> findPostById(String postId);
+    fun findPostById(postId: String?): Optional<Post?>?
 
     /**
      * Updates an existing post.
      * Only certain fields might be updatable depending on status and permissions.
      *
      * @param postId            The ID of the post to update.
-//     * @param updatedFields     A Post object or DTO containing fields to update.
+     * //     * @param updatedFields     A Post object or DTO containing fields to update.
      * (For this example, specific updatable fields are listed).
      * @param actingUserId      ID of the user performing the update.
      * @return The updated Post object.
      * @throws ir.hamqadam.core.exception.ResourceNotFoundException if post not found.
      * @throws ir.hamqadam.core.exception.UnauthorizedException if actingUser lacks permission.
      */
-    Post updatePost(String postId,
-                    Map<String, String> title, // i18n
-                    Map<String, String> contentBody, // i18n
-                    Post.ContentBodyType contentBodyType,
-                    Post.PostVisibility visibility,
-                    List<String> tags,
-                    List<String> categoryIds,
-                    String featuredImageUrl,
-                    List<Post.MediaAttachment> mediaAttachments,
-                    boolean allowComments,
-                    String actingUserId);
+    fun updatePost(
+        postId: String?,
+        title: MutableMap<String?, String?>?,  // i18n
+        contentBody: MutableMap<String?, String?>?,  // i18n
+        contentBodyType: ContentBodyType?,
+        visibility: PostVisibility?,
+        tags: MutableList<String?>?,
+        categoryIds: MutableList<String?>?,
+        featuredImageUrl: String?,
+        mediaAttachments: MutableList<MediaAttachment?>?,
+        allowComments: Boolean,
+        actingUserId: String?
+    ): Post?
 
     /**
      * Changes the status of a post (e.g., DRAFT -> PUBLISHED, PUBLISHED -> ARCHIVED).
@@ -93,7 +95,12 @@ public interface PostService {
      * @throws ir.hamqadam.core.exception.UnauthorizedException if actingUser lacks permission.
      * @throws ir.hamqadam.core.exception.ValidationException if status transition is invalid.
      */
-    Post changePostStatus(String postId, Post.PostStatus newStatus, String actingUserId, LocalDateTime scheduledFor);
+    fun changePostStatus(
+        postId: String?,
+        newStatus: PostStatus?,
+        actingUserId: String?,
+        scheduledFor: LocalDateTime?
+    ): Post?
 
 
     /**
@@ -105,7 +112,7 @@ public interface PostService {
      * @throws ir.hamqadam.core.exception.ResourceNotFoundException if post not found.
      * @throws ir.hamqadam.core.exception.UnauthorizedException if actingUser lacks permission.
      */
-    void deletePost(String postId, String actingUserId);
+    fun deletePost(postId: String?, actingUserId: String?)
 
     /**
      * Finds all posts by a specific author (User or Team) with pagination.
@@ -115,7 +122,7 @@ public interface PostService {
      * @param pageable   Pagination information.
      * @return A Page of Posts by the author.
      */
-    Page<Post> findPostsByAuthor(Post.AuthorType authorType, String authorId, Pageable pageable);
+    fun findPostsByAuthor(authorType: AuthorType?, authorId: String?, pageable: Pageable?): Page<Post?>?
 
     /**
      * Finds posts by type (e.g., "general_blog") with pagination.
@@ -125,7 +132,7 @@ public interface PostService {
      * @param pageable Pagination information.
      * @return A Page of Posts of the specified type.
      */
-    Page<Post> findPostsByTypeAndStatus(String postType, Post.PostStatus status, Pageable pageable);
+    fun findPostsByTypeAndStatus(postType: String?, status: PostStatus?, pageable: Pageable?): Page<Post?>?
 
     /**
      * Finds posts by tag with pagination.
@@ -135,7 +142,7 @@ public interface PostService {
      * @param pageable Pagination information.
      * @return A Page of Posts.
      */
-    Page<Post> findPostsByTagAndStatus(String tag, Post.PostStatus status, Pageable pageable);
+    fun findPostsByTagAndStatus(tag: String?, status: PostStatus?, pageable: Pageable?): Page<Post?>?
 
     /**
      * Finds posts by category with pagination.
@@ -145,7 +152,7 @@ public interface PostService {
      * @param pageable Pagination information.
      * @return A Page of Posts.
      */
-    Page<Post> findPostsByCategoryAndStatus(String categoryId, Post.PostStatus status, Pageable pageable);
+    fun findPostsByCategoryAndStatus(categoryId: String?, status: PostStatus?, pageable: Pageable?): Page<Post?>?
 
     /**
      * Retrieves a list of all published posts, typically for a blog listing or feed.
@@ -153,7 +160,7 @@ public interface PostService {
      * @param pageable Pagination information.
      * @return A Page of published Posts.
      */
-    Page<Post> findAllPublishedPosts(Pageable pageable);
+    fun findAllPublishedPosts(pageable: Pageable?): Page<Post?>?
 
     /**
      * Searches public and published posts based on a query (e.g., title, content).
@@ -161,11 +168,11 @@ public interface PostService {
      * @param pageable Pagination information.
      * @return A Page of matching public and published Posts.
      */
-    Page<Post> searchPublicPublishedPosts(String query, Pageable pageable);
+    fun searchPublicPublishedPosts(query: String?, pageable: Pageable?): Page<Post?>?
 
     /**
      * Increments the view count for a post.
      * @param postId The ID of the post.
      */
-    void incrementViewCount(String postId);
+    fun incrementViewCount(postId: String?)
 }
