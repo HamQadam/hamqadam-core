@@ -1,21 +1,12 @@
-package ir.hamqadam.core.service;
+package ir.hamqadam.core.service
 
-import ir.hamqadam.core.model.Notification;
-import ir.hamqadam.core.model.User; // For recipient and actor
-import ir.hamqadam.core.model.Team;
-import ir.hamqadam.core.model.Post;
-import ir.hamqadam.core.model.Comment;
-import ir.hamqadam.core.model.Project;
-import ir.hamqadam.core.model.Routine;
+// For recipient and actor
+import ir.hamqadam.core.model.Post
+import ir.hamqadam.core.model.Project
+import ir.hamqadam.core.model.Routine
+import ir.hamqadam.core.model.Team
 
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-
-import java.util.List;
-import java.util.Map;
-
-public interface NotificationService {
-
+interface NotificationService {
     /**
      * Creates and dispatches a notification.
      * "Dispatching" in Phase 1 might mean saving to DB for in-app, logging,
@@ -30,39 +21,85 @@ public interface NotificationService {
      * @param actionUrl           (Optional) URL for a call to action.
      * @param actorUserId         (Optional) ID of the user who initiated the action.
      */
-    void sendNotification(String recipientUserId,
-                          String notificationType,
-                          Map<String, Object> titleParams,
-                          Map<String, Object> messageParams,
-                          String relatedEntityType,
-                          String relatedEntityId,
-                          String actionUrl,
-                          String actorUserId);
+    fun sendNotification(
+        recipientUserId: kotlin.String?,
+        notificationType: kotlin.String?,
+        titleParams: kotlin.collections.MutableMap<kotlin.String?, kotlin.Any?>?,
+        messageParams: kotlin.collections.MutableMap<kotlin.String?, kotlin.Any?>?,
+        relatedEntityType: kotlin.String?,
+        relatedEntityId: kotlin.String?,
+        actionUrl: kotlin.String?,
+        actorUserId: kotlin.String?,
+    )
 
     // --- Specific notification methods (examples) ---
+    fun notifyTeamInvitation(
+        invitedUser: ir.hamqadam.core.model.User?,
+        team: Team?,
+        invitingUser: ir.hamqadam.core.model.User?,
+    )
 
-    void notifyTeamInvitation(User invitedUser, Team team, User invitingUser);
+    fun notifyTeamInvitationResponse(
+        invitingUser: ir.hamqadam.core.model.User?,
+        team: Team?,
+        respondingUser: ir.hamqadam.core.model.User?,
+        accepted: Boolean,
+    )
 
-    void notifyTeamInvitationResponse(User invitingUser, Team team, User respondingUser, boolean accepted);
+    fun notifyTeamJoinRequest(
+        teamAdmins: kotlin.collections.MutableList<ir.hamqadam.core.model.User?>?,
+        team: Team?,
+        requestingUser: ir.hamqadam.core.model.User?,
+    )
 
-    void notifyTeamJoinRequest(List<User> teamAdmins, Team team, User requestingUser);
+    fun notifyTeamJoinRequestResponse(
+        requestingUser: ir.hamqadam.core.model.User?,
+        team: Team?,
+        approved: Boolean,
+    )
 
-    void notifyTeamJoinRequestResponse(User requestingUser, Team team, boolean approved);
+    fun notifyNewPostInTeam(
+        teamMembersToNotify: kotlin.collections.MutableList<ir.hamqadam.core.model.User?>?,
+        post: Post?,
+        team: Team?,
+    )
 
-    void notifyNewPostInTeam(List<User> teamMembersToNotify, Post post, Team team);
+    fun notifyNewCommentOnPost(
+        postAuthor: ir.hamqadam.core.model.User?,
+        comment: ir.hamqadam.core.model.Comment?,
+        post: Post?,
+        commenter: ir.hamqadam.core.model.User?,
+    )
 
-    void notifyNewCommentOnPost(User postAuthor, Comment comment, Post post, User commenter);
+    fun notifyCommentReply(
+        parentCommentAuthor: ir.hamqadam.core.model.User?,
+        reply: ir.hamqadam.core.model.Comment?,
+        parentComment: ir.hamqadam.core.model.Comment?,
+        replier: ir.hamqadam.core.model.User?,
+    )
 
-    void notifyCommentReply(User parentCommentAuthor, Comment reply, Comment parentComment, User replier);
+    fun notifyUserMentionedInPost(
+        mentionedUser: ir.hamqadam.core.model.User?,
+        post: Post?,
+        mentioningUser: ir.hamqadam.core.model.User?,
+    )
 
-    void notifyUserMentionedInPost(User mentionedUser, Post post, User mentioningUser);
+    fun notifyUserMentionedInComment(
+        mentionedUser: ir.hamqadam.core.model.User?,
+        comment: ir.hamqadam.core.model.Comment?,
+        mentioningUser: ir.hamqadam.core.model.User?,
+    )
 
-    void notifyUserMentionedInComment(User mentionedUser, Comment comment, User mentioningUser);
+    fun notifyTaskAssigned(
+        assignee: ir.hamqadam.core.model.User?, // Task task,
+        project: Project?,
+        assigner: ir.hamqadam.core.model.User?,
+    )
 
-    void notifyTaskAssigned(User assignee, /* Task task, */ Project project, User assigner);
-
-    void notifyRoutineReminder(User participant, Routine routine);
-
+    fun notifyRoutineReminder(
+        participant: ir.hamqadam.core.model.User?,
+        routine: Routine?,
+    )
 
     /**
      * Retrieves notifications for a specific user.
@@ -71,7 +108,10 @@ public interface NotificationService {
      * @param pageable Pagination information.
      * @return A Page of Notifications.
      */
-    Page<Notification> getUserNotifications(String userId, Pageable pageable);
+    fun getUserNotifications(
+        userId: kotlin.String?,
+        pageable: org.springframework.data.domain.Pageable?,
+    ): org.springframework.data.domain.Page<ir.hamqadam.core.model.Notification?>?
 
     /**
      * Marks a specific notification as read.
@@ -82,7 +122,10 @@ public interface NotificationService {
      * @throws ir.hamqadam.core.exception.ResourceNotFoundException if notification not found.
      * @throws ir.hamqadam.core.exception.UnauthorizedException if user does not own notification.
      */
-    boolean markNotificationAsRead(String notificationId, String userId);
+    fun markNotificationAsRead(
+        notificationId: kotlin.String?,
+        userId: kotlin.String?,
+    ): Boolean
 
     /**
      * Marks multiple notifications as read for a user.
@@ -90,7 +133,10 @@ public interface NotificationService {
      * @param userId The ID of the user.
      * @return Number of notifications marked as read.
      */
-    long markMultipleNotificationsAsRead(List<String> notificationIds, String userId);
+    fun markMultipleNotificationsAsRead(
+        notificationIds: kotlin.collections.MutableList<kotlin.String?>?,
+        userId: kotlin.String?,
+    ): Long
 
     /**
      * Marks all unread notifications for a user as read.
@@ -98,12 +144,12 @@ public interface NotificationService {
      * @param userId The ID of the user.
      * @return The number of notifications marked as read.
      */
-    long markAllNotificationsAsRead(String userId);
+    fun markAllNotificationsAsRead(userId: kotlin.String?): Long
 
     /**
      * Gets the count of unread notifications for a user.
      * @param userId The ID of the user.
      * @return Count of unread notifications.
      */
-    long getUnreadNotificationCount(String userId);
+    fun getUnreadNotificationCount(userId: kotlin.String?): Long
 }

@@ -1,109 +1,238 @@
-package ir.hamqadam.core.service;
+package ir.hamqadam.core.service
 
-import ir.hamqadam.core.model.Comment;
-import ir.hamqadam.core.model.User; // For actingUser context
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import ir.hamqadam.core.exception.ResourceNotFoundException
+import ir.hamqadam.core.exception.ValidationException
+import ir.hamqadam.core.model.Comment
+import ir.hamqadam.core.model.Commentable
+import ir.hamqadam.core.model.Post
+import ir.hamqadam.core.model.User
+import ir.hamqadam.core.repository.CommentRepository
+import ir.hamqadam.core.repository.PostRepository
+import org.slf4j.LoggerFactory
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageRequest
+import org.springframework.data.domain.Pageable
+import org.springframework.data.domain.Sort
+import org.springframework.data.repository.findByIdOrNull
+import org.springframework.security.access.prepost.PreAuthorize
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import java.time.LocalDateTime
 
-import java.util.Map;
-import java.util.Optional;
+@Service
+@Transactional
+open class CommentService(
+    private val commentRepository: CommentRepository,
+    private val postRepository: PostRepository,
+) {
+    private val logger = LoggerFactory.getLogger(Service::class.java)
 
-public interface CommentService {
+    fun addComment(
+        entity: Commentable,
+        content: String,
+        actingUser: User,
+        parentCommentId: String?,
+    ): Comment {
+        val entityId = entity.id
+        when (entity) {
+            is Post -> postRepository.existsById(entityId)
+        }.let {
+            if (!it) {
+                throw ResourceNotFoundException(entity.type, "id", entity.id)
+            }
+        }
 
-    /**
-     * Adds a new comment to a target entity.
-     *
-     * @param targetEntityType  The type of the entity being commented on (e.g., "Post", "ProjectUpdate").
-     * @param targetEntityId    The ID of the entity being commented on.
-     * @param content           The text content of the comment.
-     * @param parentCommentId   Optional ID of the parent comment if this is a reply.
-     * @param actingUser        The user creating the comment.
-     * @return The created Comment object.
-     * @throws ir.hamqadam.core.exception.ResourceNotFoundException if actingUser or targetEntity (or parentComment) not found.
-     * @throws ir.hamqadam.core.exception.ValidationException if target entity does not allow comments or content is invalid.
-     */
-    Comment addComment(String targetEntityType,
-                       String targetEntityId,
-                       String content,
-                       String parentCommentId, // Can be null for a root comment
-                       User actingUser);
+        val (threadId, depthLevel) =
+            parentCommentId?.let { parentId ->
+                val parent =
+                    commentRepository
+                        .findById(parentId)
+                        .orElseThrow { ResourceNotFoundException("Parent Comment", "ID", parentId) }
 
-    /**
-     * Finds a comment by its ID.
-     *
-     * @param commentId The ID of the comment.
-     * @return An Optional containing the comment if found.
-     */
-    Optional<Comment> findCommentById(String commentId);
+                require(parent.targetEntityId == entityId && parent.targetEntityType == entity.type) {
+                    "Validation failed: Parent comment does not belong to the same target entity."
+                }
 
-    /**
-     * Updates an existing comment's content.
-     * Only the author or a moderator should be able to do this.
-     *
-     * @param commentId    The ID of the comment to update.
-     * @param newContent   The new text content for the comment.
-     * @param actingUserId ID of the user performing the update.
-     * @return The updated Comment object.
-     * @throws ir.hamqadam.core.exception.ResourceNotFoundException if comment not found.
-     * @throws ir.hamqadam.core.exception.UnauthorizedException if actingUser lacks permission.
-     */
-    Comment updateComment(String commentId, String newContent, String actingUserId);
+                val newThreadId = parent.threadId ?: parent.commentId!!
+                val newDepthLevel = parent.depthLevel + 1
 
-    /**
-     * Deletes a comment (soft delete by changing status or hard delete).
-     *
-     * @param commentId    The ID of the comment to delete.
-     * @param actingUserId ID of the user performing the deletion (author or moderator).
-     * @throws ir.hamqadam.core.exception.ResourceNotFoundException if comment not found.
-     * @throws ir.hamqadam.core.exception.UnauthorizedException if actingUser lacks permission.
-     */
-    void deleteComment(String commentId, String actingUserId);
+                newThreadId to newDepthLevel
+            } ?: (null to 0)
 
-    /**
-     * Changes the status of a comment (e.g., PENDING_APPROVAL -> APPROVED, APPROVED -> HIDDEN_BY_MODERATOR).
-     * Typically performed by a moderator or system admin.
-     *
-     * @param commentId    The ID of the comment.
-     * @param newStatus    The new status for the comment.
-     * @param actingUserId ID of the user (moderator/admin) performing the action.
-     * @return The updated Comment object.
-     * @throws ir.hamqadam.core.exception.ResourceNotFoundException if comment not found.
-     * @throws ir.hamqadam.core.exception.UnauthorizedException if actingUser lacks moderation permission.
-     */
-    Comment changeCommentStatus(String commentId, Comment.CommentStatus newStatus, String actingUserId);
+        val comment =
+            Comment(
+                targetEntityType = entity.type,
+                targetEntityId = entityId,
+                authorUserId = actingUser.userId,
+                content = content,
+                status = Comment.CommentStatus.APPROVED,
+                parentCommentId = parentCommentId,
+                threadId = threadId,
+                depthLevel = depthLevel,
+                createdAt = LocalDateTime.now(),
+                updatedAt = LocalDateTime.now(),
+                isEdited = false,
+            )
+        val savedComment = commentRepository.save(comment)
 
-    /**
-     * Retrieves a page of comments for a specific target entity.
-     * Only approved comments are typically returned for general users.
-     * Moderators might see pending/hidden comments.
-     *
-     * @param targetEntityType The type of the entity.
-     * @param targetEntityId   The ID of the entity.
-     * @param pageable         Pagination information (should include sorting, e.g., by createdAt).
-     * @return A Page of Comments.
-     */
-    Page<Comment> findCommentsByTarget(String targetEntityType, String targetEntityId, Pageable pageable);
+        return if (savedComment.threadId == null) {
+            // @Query("{ '_id' : ?0 }")
+            //    @Update("{ '\$set' : { 'thread_id' : ?0 } }")
+            //    fun updateThreadId(commentId: String): Long
+            // }
+            commentRepository.updateThreadId(savedComment.commentId!!)
 
-    /**
-     * Retrieves a page of comments for a specific target entity filtered by status.
-     * Useful for moderation.
-     *
-     * @param targetEntityType The type of the entity.
-     * @param targetEntityId   The ID of the entity.
-     * @param status           The comment status to filter by.
-     * @param pageable         Pagination information.
-     * @return A Page of Comments.
-     */
-    Page<Comment> findCommentsByTargetAndStatus(String targetEntityType, String targetEntityId, Comment.CommentStatus status, Pageable pageable);
+            savedComment.copy(threadId = savedComment.commentId)
+        } else {
+            savedComment
+        }
+    }
 
+    fun findCommentById(commentId: String): Comment? = commentRepository.findByIdOrNull(commentId)
 
-    /**
-     * Retrieves replies to a specific parent comment.
-     * Only approved replies are typically returned.
-     *
-     * @param parentCommentId The ID of the parent comment.
-     * @param pageable        Pagination information.
-     * @return A Page of reply Comments.
-     */
-    Page<Comment> findRepliesToComment(String parentCommentId, Pageable pageable);
+    @PreAuthorize("@commentSecurityService.canUpdateComment(#commentId, principal.username)")
+    fun updateComment(
+        commentId: String,
+        newContent: String,
+        actingUser: String,
+    ): Comment {
+        if (newContent.isBlank()) {
+            throw ValidationException("Comment content cannot be empty")
+        }
+
+        val originalComment =
+            commentRepository.findById(commentId).orElseThrow {
+                ResourceNotFoundException("Comment", "ID", commentId)
+            }
+
+        val updatedComment =
+            originalComment.copy(
+                content = newContent,
+                isEdited = true,
+                updatedAt = LocalDateTime.now(),
+            )
+
+        return commentRepository.save(updatedComment)
+    }
+
+    @PreAuthorize("@commentSecurityService.canDeleteComment(#commentId, principal.username)")
+    fun deleteComment(
+        commentId: String,
+        actingUserId: String,
+    ) {
+        val originalComment =
+            commentRepository.findById(commentId).orElseThrow {
+                ResourceNotFoundException("Comment", "ID", commentId)
+            }
+
+        val deletedComment =
+            originalComment.copy(
+                status = Comment.CommentStatus.DELETED_BY_AUTHOR,
+                updatedAt = LocalDateTime.now(),
+            )
+        updateCommentCountForEntity(deletedComment.targetEntityType, deletedComment.targetEntityId)
+
+        commentRepository.save(deletedComment)
+    }
+
+    private fun updateCommentCountForEntity(
+        targetEntityType: String,
+        targetEntityId: String,
+    ) {
+        val approvedCommentCount =
+            commentRepository.countByTargetEntityTypeAndTargetEntityIdAndStatus(
+                targetEntityType,
+                targetEntityId,
+                Comment.CommentStatus.APPROVED,
+            )
+
+        when (targetEntityType) {
+            Post.Companion.TYPE -> {
+                postRepository.findById(targetEntityId).ifPresent { post ->
+                    postRepository.save(
+                        // Error because post is not a kotlin dataclass
+                        post.copy(commentCount = approvedCommentCount),
+                    )
+                }
+            }
+
+            else -> {
+                logger.warn("Attempted to update comment count for unhandled entity type: {}", targetEntityType)
+            }
+        }
+    }
+
+    @PreAuthorize(
+        "hasRole('ROLE_MODERATOR') or hasRole('ROLE_SYSTEM_ADMIN') or @commentSecurityService.isTargetEntityAdmin(#commentId, principal.username)",
+    ) // Example roles
+    fun changeCommentStatus(
+        commentId: String,
+        newStatus: Comment.CommentStatus,
+        actingUserId: String,
+    ): Comment {
+        val originalComment =
+            commentRepository
+                .findById(commentId)
+                .orElseThrow { ResourceNotFoundException("Comment", "ID", commentId) }
+
+        // --- Authorization ---
+        // In a real app, you would add a check here to ensure the actingUser
+        // has moderator permissions to change a comment's status.
+        // e.g., if (!userService.isModerator(actingUserId)) throw ForbiddenException(...)
+
+        val oldStatus = originalComment.status
+
+        val updatedComment =
+            originalComment.copy(
+                status = newStatus,
+                updatedAt = LocalDateTime.now(),
+            )
+
+        commentRepository.save(updatedComment)
+        logger.info(
+            "Comment '$commentId' status changed from $oldStatus to $newStatus by moderator '$actingUserId'",
+        )
+
+        val wasApproved = oldStatus == Comment.CommentStatus.APPROVED
+        val isApproved = newStatus == Comment.CommentStatus.APPROVED
+
+        if (wasApproved != isApproved) {
+            updateCommentCountForEntity(
+                updatedComment.targetEntityType,
+                updatedComment.targetEntityId,
+            )
+        }
+
+        return updatedComment
+    }
+
+    private fun withDefaultSort(pageable: Pageable): Pageable =
+        if (pageable.sort.isUnsorted) {
+            PageRequest.of(pageable.pageNumber, pageable.pageSize, Sort.by(Sort.Direction.ASC, "createdAt"))
+        } else {
+            pageable
+        }
+
+    fun findRepliesToComment(
+        parentCommentId: String,
+        pageable: Pageable,
+    ): Page<Comment> =
+        commentRepository.findByParentCommentIdAndStatus(
+            parentCommentId,
+            Comment.CommentStatus.APPROVED,
+            withDefaultSort(pageable),
+        )
+
+    fun findCommentsByTarget(
+        targetEntityType: String,
+        targetEntityId: String,
+        status: Comment.CommentStatus = Comment.CommentStatus.APPROVED,
+        pageable: Pageable,
+    ): Page<Comment> =
+        commentRepository.findByTargetEntityTypeAndTargetEntityIdAndStatus(
+            targetEntityType,
+            targetEntityId,
+            status,
+            withDefaultSort(pageable),
+        )
 }

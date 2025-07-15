@@ -10,7 +10,6 @@ import ir.hamqadam.core.repository.CommentRepository;
 import ir.hamqadam.core.repository.PostRepository; // Example target entity repository
 import ir.hamqadam.core.repository.UserRepository;
 // import ir.hamqadam.core.service.NotificationService;
-import ir.hamqadam.core.service.CommentService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,7 +23,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
-import java.util.Map;
 import java.util.Optional;
 
 @Service

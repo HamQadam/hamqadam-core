@@ -1,17 +1,9 @@
-package ir.hamqadam.core.service;
+package ir.hamqadam.core.service
 
-import ir.hamqadam.core.model.Routine;
-import ir.hamqadam.core.model.User; // For actingUser context
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+// For actingUser context
+import ir.hamqadam.core.model.Routine
 
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-
-public interface RoutineService {
-
+interface RoutineService {
     /**
      * Creates a new routine.
      * The descriptive post must be created separately and its ID provided.
@@ -37,23 +29,25 @@ public interface RoutineService {
      * @throws ir.hamqadam.core.exception.ValidationException if data is invalid.
      * @throws ir.hamqadam.core.exception.ResourceNotFoundException if related entities not found.
      */
-    Routine createRoutine(Map<String, String> title,
-                          String descriptivePostId,
-                          Routine.CreatorInfo creatorInfo,
-                          Routine.ScheduleType scheduleType,
-                          LocalDateTime startDatetime,
-                          LocalDateTime endDatetime,
-                          String recurrenceRule,
-                          String duration,
-                          String timezone,
-                          Map<String, String> purposeOrGoal,
-                          Routine.LocationOrPlatformDetails locationOrPlatform,
-                          List<Routine.RoutineParticipant> initialParticipants,
-                          Routine.RoutineVisibility visibility,
-                          Routine.RoutineStatus initialStatus,
-                          String linkedProjectId,
-                          String linkedTeamId,
-                          User actingUser);
+    fun createRoutine(
+        title: kotlin.collections.MutableMap<kotlin.String?, kotlin.String?>?,
+        descriptivePostId: kotlin.String?,
+        creatorInfo: Routine.CreatorInfo?,
+        scheduleType: ScheduleType?,
+        startDatetime: LocalDateTime?,
+        endDatetime: LocalDateTime?,
+        recurrenceRule: kotlin.String?,
+        duration: kotlin.String?,
+        timezone: kotlin.String?,
+        purposeOrGoal: kotlin.collections.MutableMap<kotlin.String?, kotlin.String?>?,
+        locationOrPlatform: LocationOrPlatformDetails?,
+        initialParticipants: kotlin.collections.MutableList<RoutineParticipant?>?,
+        visibility: RoutineVisibility?,
+        initialStatus: RoutineStatus?,
+        linkedProjectId: kotlin.String?,
+        linkedTeamId: kotlin.String?,
+        actingUser: ir.hamqadam.core.model.User?
+    ): Routine?
 
     /**
      * Finds a routine by its ID.
@@ -61,7 +55,7 @@ public interface RoutineService {
      * @param routineId The ID of the routine.
      * @return An Optional containing the routine if found.
      */
-    Optional<Routine> findRoutineById(String routineId);
+    fun findRoutineById(routineId: kotlin.String?): java.util.Optional<Routine?>?
 
     /**
      * Updates an existing routine's information.
@@ -74,20 +68,22 @@ public interface RoutineService {
      * @throws ir.hamqadam.core.exception.ResourceNotFoundException if routine not found.
      * @throws ir.hamqadam.core.exception.UnauthorizedException if actingUser lacks permission.
      */
-    Routine updateRoutineInfo(String routineId,
-                              Map<String, String> title, // i18n
-                              // ... other updatable fields like schedule, purpose, location, visibility
-                              String descriptivePostId, // If allowed to change
-                              Routine.ScheduleType scheduleType,
-                              LocalDateTime startDatetime,
-                              LocalDateTime endDatetime,
-                              String recurrenceRule,
-                              String duration,
-                              String timezone,
-                              Map<String, String> purposeOrGoal,
-                              Routine.LocationOrPlatformDetails locationOrPlatform,
-                              Routine.RoutineVisibility visibility,
-                              String actingUserId);
+    fun updateRoutineInfo(
+        routineId: kotlin.String?,
+        title: kotlin.collections.MutableMap<kotlin.String?, kotlin.String?>?,  // i18n
+        // ... other updatable fields like schedule, purpose, location, visibility
+        descriptivePostId: kotlin.String?,  // If allowed to change
+        scheduleType: ScheduleType?,
+        startDatetime: LocalDateTime?,
+        endDatetime: LocalDateTime?,
+        recurrenceRule: kotlin.String?,
+        duration: kotlin.String?,
+        timezone: kotlin.String?,
+        purposeOrGoal: kotlin.collections.MutableMap<kotlin.String?, kotlin.String?>?,
+        locationOrPlatform: LocationOrPlatformDetails?,
+        visibility: RoutineVisibility?,
+        actingUserId: kotlin.String?
+    ): Routine?
 
     /**
      * Changes the status of a routine (e.g., ACTIVE -> PAUSED, ACTIVE -> COMPLETED).
@@ -97,7 +93,11 @@ public interface RoutineService {
      * @param actingUserId ID of the user performing the action.
      * @return The updated Routine object.
      */
-    Routine changeRoutineStatus(String routineId, Routine.RoutineStatus newStatus, String actingUserId);
+    fun changeRoutineStatus(
+        routineId: kotlin.String?,
+        newStatus: RoutineStatus?,
+        actingUserId: kotlin.String?
+    ): Routine?
 
     /**
      * Adds a participant to a routine.
@@ -107,7 +107,11 @@ public interface RoutineService {
      * @param actingUserId     ID of the user performing the action.
      * @return The updated Routine object.
      */
-    Routine addParticipantToRoutine(String routineId, Routine.RoutineParticipant participant, String actingUserId);
+    fun addParticipantToRoutine(
+        routineId: kotlin.String?,
+        participant: RoutineParticipant?,
+        actingUserId: kotlin.String?
+    ): Routine?
 
     /**
      * Removes a participant from a routine.
@@ -118,7 +122,12 @@ public interface RoutineService {
      * @param actingUserId     ID of the user performing the action.
      * @return The updated Routine object.
      */
-    Routine removeParticipantFromRoutine(String routineId, String participantId, Routine.ParticipantType participantType, String actingUserId);
+    fun removeParticipantFromRoutine(
+        routineId: kotlin.String?,
+        participantId: kotlin.String?,
+        participantType: ParticipantType?,
+        actingUserId: kotlin.String?
+    ): Routine?
 
     /**
      * Updates a participant's RSVP status for a routine.
@@ -130,7 +139,13 @@ public interface RoutineService {
      * @param actingUserId   ID of the user performing the action (should be the participant themselves or an organizer).
      * @return The updated Routine object.
      */
-    Routine updateParticipantRsvpStatus(String routineId, String participantId, Routine.ParticipantType participantType, Routine.InvitationStatus newStatus, String actingUserId);
+    fun updateParticipantRsvpStatus(
+        routineId: kotlin.String?,
+        participantId: kotlin.String?,
+        participantType: ParticipantType?,
+        newStatus: InvitationStatus?,
+        actingUserId: kotlin.String?
+    ): Routine?
 
     /**
      * Retrieves routines where the given user is a participant.
@@ -138,7 +153,10 @@ public interface RoutineService {
      * @param pageable Pagination information.
      * @return A Page of routines.
      */
-    Page<Routine> findRoutinesByParticipantUser(String userId, Pageable pageable);
+    fun findRoutinesByParticipantUser(
+        userId: kotlin.String?,
+        pageable: org.springframework.data.domain.Pageable?
+    ): org.springframework.data.domain.Page<Routine?>?
 
     /**
      * Retrieves routines linked to a specific project.
@@ -146,7 +164,10 @@ public interface RoutineService {
      * @param pageable Pagination information.
      * @return A Page of routines.
      */
-    Page<Routine> findRoutinesByLinkedProject(String projectId, Pageable pageable);
+    fun findRoutinesByLinkedProject(
+        projectId: kotlin.String?,
+        pageable: org.springframework.data.domain.Pageable?
+    ): org.springframework.data.domain.Page<Routine?>?
 
     /**
      * Retrieves routines linked to a specific team (either as creator or explicitly linked).
@@ -154,7 +175,10 @@ public interface RoutineService {
      * @param pageable Pagination information.
      * @return A Page of routines.
      */
-    Page<Routine> findRoutinesByLinkedTeam(String teamId, Pageable pageable);
+    fun findRoutinesByLinkedTeam(
+        teamId: kotlin.String?,
+        pageable: org.springframework.data.domain.Pageable?
+    ): org.springframework.data.domain.Page<Routine?>?
 
     /**
      * Finds routines scheduled for their next occurrence within a given time window.
@@ -164,7 +188,12 @@ public interface RoutineService {
      * @param pageable Pagination information.
      * @return A Page of routines.
      */
-    Page<Routine> findRoutinesByNextOccurrenceBetween(LocalDateTime fromDateTime, LocalDateTime toDateTime, Optional<Routine.RoutineStatus> status, Pageable pageable);
+    fun findRoutinesByNextOccurrenceBetween(
+        fromDateTime: LocalDateTime?,
+        toDateTime: LocalDateTime?,
+        status: java.util.Optional<RoutineStatus?>?,
+        pageable: org.springframework.data.domain.Pageable?
+    ): org.springframework.data.domain.Page<Routine?>?
 
     /**
      * (Internal or Admin task) Recalculates the next occurrence for a recurring routine.
@@ -172,9 +201,7 @@ public interface RoutineService {
      * @param routineId The ID of the routine.
      * @return The updated routine with recalculated next_occurrence_datetime.
      */
-    Routine recalculateNextOccurrence(String routineId);
-
-    // Methods for managing RoutineTaskOrAction might be added here if they are complex.
+    fun recalculateNextOccurrence(routineId: kotlin.String?): Routine? // Methods for managing RoutineTaskOrAction might be added here if they are complex.
     // For Phase 1, they might be managed as part of updateRoutineInfo if simple,
     // or tasks are handled by a separate system/concept.
 }

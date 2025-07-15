@@ -1,17 +1,16 @@
-package ir.hamqadam.core.service;
+package ir.hamqadam.core.service
 
-import ir.hamqadam.core.model.Project;
-import ir.hamqadam.core.model.User; // Assuming needed for actingUser or contributor info
-import ir.hamqadam.core.model.Team;  // Assuming needed for team info
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import ir.hamqadam.core.model.Project
+import ir.hamqadam.core.model.Project.ProjectStatus
+import ir.hamqadam.core.model.Project.ProjectVisibility
+import ir.hamqadam.core.model.User
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
+import java.util.*
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-
-public interface ProjectService {
-
+// Assuming needed for actingUser or contributor info
+// Assuming needed for team info
+interface ProjectService {
     /**
      * Creates a new project.
      * The descriptive post should be created separately and its ID provided.
@@ -28,14 +27,16 @@ public interface ProjectService {
      * @throws ir.hamqadam.core.exception.ValidationException if data is invalid (e.g., handle exists).
      * @throws ir.hamqadam.core.exception.ResourceNotFoundException if creator entity or post not found.
      */
-    Project createProject(Map<String, String> projectName,
-                          String projectHandle,
-                          String descriptivePostId,
-                          Project.CreatorInfo creatorInfo,
-                          Project.ProjectVisibility visibility,
-                          Project.ProjectStatus initialStatus,
-                          List<String> managingTeamIds,
-                          User actingUser);
+    fun createProject(
+        projectName: MutableMap<String?, String?>?,
+        projectHandle: String?,
+        descriptivePostId: String?,
+        creatorInfo: Project.CreatorInfo?,
+        visibility: ProjectVisibility?,
+        initialStatus: ProjectStatus?,
+        managingTeamIds: MutableList<String?>?,
+        actingUser: User?
+    ): Project?
 
     /**
      * Finds a project by its ID.
@@ -43,7 +44,7 @@ public interface ProjectService {
      * @param projectId The ID of the project.
      * @return An Optional containing the project if found.
      */
-    Optional<Project> findProjectById(String projectId);
+    fun findProjectById(projectId: String?): Optional<Project?>?
 
     /**
      * Finds a project by its unique handle.
@@ -51,7 +52,7 @@ public interface ProjectService {
      * @param projectHandle The handle of the project.
      * @return An Optional containing the project if found.
      */
-    Optional<Project> findProjectByHandle(String projectHandle);
+    fun findProjectByHandle(projectHandle: String?): Optional<Project?>?
 
     /**
      * Updates an existing project's information.
@@ -64,13 +65,15 @@ public interface ProjectService {
      * @throws ir.hamqadam.core.exception.ResourceNotFoundException if project not found.
      * @throws ir.hamqadam.core.exception.UnauthorizedException if actingUser lacks permission.
      */
-    Project updateProjectInfo(String projectId,
-                              Map<String, String> projectName, // i18n
-                              Project.ProjectVisibility visibility,
-                              Map<String, String> projectGoals, // i18n
-                              Map<String, String> projectScope, // i18n
-                              // ... other updatable general fields
-                              String actingUserId);
+    fun updateProjectInfo(
+        projectId: String?,
+        projectName: MutableMap<String?, String?>?,  // i18n
+        visibility: ProjectVisibility?,
+        projectGoals: MutableMap<String?, String?>?,  // i18n
+        projectScope: MutableMap<String?, String?>?,  // i18n
+        // ... other updatable general fields
+        actingUserId: String?
+    ): Project?
 
     /**
      * Changes the status of a project (Phase 1 fixed workflow).
@@ -83,7 +86,7 @@ public interface ProjectService {
      * @throws ir.hamqadam.core.exception.UnauthorizedException if actingUser lacks permission.
      * @throws ir.hamqadam.core.exception.ValidationException if status transition is invalid.
      */
-    Project changeProjectStatus(String projectId, Project.ProjectStatus newStatus, String actingUserId);
+    fun changeProjectStatus(projectId: String?, newStatus: ProjectStatus?, actingUserId: String?): Project?
 
     /**
      * Adds a team as a managing or contributing team to a project.
@@ -95,7 +98,13 @@ public interface ProjectService {
      * @param actingUserId ID of the user performing the action.
      * @return The updated Project object.
      */
-    Project addTeamToProject(String projectId, String teamId, boolean isManaging, String roleInProject, String actingUserId);
+    fun addTeamToProject(
+        projectId: String?,
+        teamId: String?,
+        isManaging: Boolean,
+        roleInProject: String?,
+        actingUserId: String?
+    ): Project?
 
     /**
      * Removes a team from a project.
@@ -105,7 +114,7 @@ public interface ProjectService {
      * @param actingUserId ID of the user performing the action.
      * @return The updated Project object.
      */
-    Project removeTeamFromProject(String projectId, String teamId, String actingUserId);
+    fun removeTeamFromProject(projectId: String?, teamId: String?, actingUserId: String?): Project?
 
     /**
      * Adds an individual contributor to a project.
@@ -117,11 +126,13 @@ public interface ProjectService {
      * @param actingUserId              ID of the user performing the action.
      * @return The updated Project object.
      */
-    Project addIndividualContributorToProject(String projectId,
-                                              String contributorUserId,
-                                              String roleInProject,
-                                              Map<String, String> contributionDescription,
-                                              String actingUserId);
+    fun addIndividualContributorToProject(
+        projectId: String?,
+        contributorUserId: String?,
+        roleInProject: String?,
+        contributionDescription: MutableMap<String?, String?>?,
+        actingUserId: String?
+    ): Project?
 
     /**
      * Removes an individual contributor from a project.
@@ -131,7 +142,11 @@ public interface ProjectService {
      * @param actingUserId      ID of the user performing the action.
      * @return The updated Project object.
      */
-    Project removeIndividualContributorFromProject(String projectId, String contributorUserId, String actingUserId);
+    fun removeIndividualContributorFromProject(
+        projectId: String?,
+        contributorUserId: String?,
+        actingUserId: String?
+    ): Project?
 
     /**
      * Finds projects managed by a specific team.
@@ -140,7 +155,7 @@ public interface ProjectService {
      * @param pageable Pagination information.
      * @return A Page of Projects.
      */
-    Page<Project> findProjectsByManagingTeam(String teamId, Pageable pageable);
+    fun findProjectsByManagingTeam(teamId: String?, pageable: Pageable?): Page<Project?>?
 
     /**
      * Finds projects where a specific team is contributing.
@@ -149,7 +164,7 @@ public interface ProjectService {
      * @param pageable Pagination information.
      * @return A Page of Projects.
      */
-    Page<Project> findProjectsByContributingTeam(String teamId, Pageable pageable);
+    fun findProjectsByContributingTeam(teamId: String?, pageable: Pageable?): Page<Project?>?
 
     /**
      * Finds projects where a specific user is an individual contributor.
@@ -157,7 +172,7 @@ public interface ProjectService {
      * @param pageable Pagination information.
      * @return A Page of Projects.
      */
-    Page<Project> findProjectsByIndividualContributor(String userId, Pageable pageable);
+    fun findProjectsByIndividualContributor(userId: String?, pageable: Pageable?): Page<Project?>?
 
     /**
      * Finds projects created by a specific user or team.
@@ -166,7 +181,11 @@ public interface ProjectService {
      * @param pageable Pagination information.
      * @return A Page of Projects.
      */
-    Page<Project> findProjectsByCreator(Project.CreatorType creatorType, String creatorId, Pageable pageable);
+    fun findProjectsByCreator(
+        creatorType: Project.CreatorType?,
+        creatorId: String?,
+        pageable: Pageable?
+    ): Page<Project?>?
 
     /**
      * Searches for public projects based on a query (e.g., name, description).
@@ -174,11 +193,11 @@ public interface ProjectService {
      * @param pageable Pagination information.
      * @return A Page of matching public Projects.
      */
-    Page<Project> searchPublicProjects(String query, Pageable pageable);
-
-    // --- Simplified Task Management for Phase 1 (as discussed for API, services expose this) ---
+    fun searchPublicProjects(
+        query: String?,
+        pageable: Pageable?
+    ): Page<Project?>? // --- Simplified Task Management for Phase 1 (as discussed for API, services expose this) ---
     // In a more complex system, Task would be its own entity and service.
-
     /**
      * Creates a simple task description within a project (Phase 1).
      * This might append to a list of task descriptions in the Project model or link to a simple Post.
@@ -196,7 +215,6 @@ public interface ProjectService {
     //                             Map<String, String> taskDescription,
     //                             String assigneeUserId,
     //                             String actingUserId);
-
     /**
      * Updates the status of a simple task within a project (Phase 1).
      *

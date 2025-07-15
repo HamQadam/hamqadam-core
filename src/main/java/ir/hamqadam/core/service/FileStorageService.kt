@@ -1,13 +1,11 @@
-package ir.hamqadam.core.service;
+package ir.hamqadam.core.service
 
-import org.springframework.core.io.Resource;
-import org.springframework.web.multipart.MultipartFile;
+import org.springframework.core.io.Resource
+import org.springframework.web.multipart.MultipartFile
+import java.nio.file.Path
+import java.util.*
 
-import java.nio.file.Path;
-import java.util.Optional;
-
-public interface FileStorageService {
-
+interface FileStorageService {
     /**
      * Stores the given file in a specified subdirectory.
      * Generates a unique filename to avoid collisions.
@@ -18,7 +16,7 @@ public interface FileStorageService {
      * @throws ir.hamqadam.core.exception.FileStorageException if storing fails.
      * @throws ir.hamqadam.core.exception.ValidationException if the file is invalid (e.g., empty, disallowed type).
      */
-    String storeFile(MultipartFile file, String subDirectory);
+    fun storeFile(file: MultipartFile?, subDirectory: String?): String?
 
     /**
      * Loads a file as a Spring Resource.
@@ -27,7 +25,7 @@ public interface FileStorageService {
      * @return An Optional containing the Resource if found.
      * @throws ir.hamqadam.core.exception.FileStorageException if loading fails or file not found.
      */
-    Optional<Resource> loadFileAsResource(String filePath);
+    fun loadFileAsResource(filePath: String?): Optional<Resource?>?
 
     /**
      * Deletes the specified file.
@@ -36,7 +34,7 @@ public interface FileStorageService {
      * @return True if deletion was successful, false otherwise or if file did not exist.
      * @throws ir.hamqadam.core.exception.FileStorageException if deletion fails.
      */
-    boolean deleteFile(String filePath);
+    fun deleteFile(filePath: String?): Boolean
 
     /**
      * Generates an externally accessible URL for the given file path.
@@ -46,7 +44,7 @@ public interface FileStorageService {
      * @param filePath The relative path or identifier of the stored file.
      * @return The fully qualified URL to access the file.
      */
-    String generateFileUrl(String filePath);
+    fun generateFileUrl(filePath: String?): String?
 
     /**
      * Gets the full path on the filesystem for a stored file.
@@ -55,5 +53,5 @@ public interface FileStorageService {
      * @param filePath The relative path or identifier of the stored file.
      * @return The absolute Path object.
      */
-    Path getFullPath(String filePath);
+    fun getFullPath(filePath: String?): Path?
 }

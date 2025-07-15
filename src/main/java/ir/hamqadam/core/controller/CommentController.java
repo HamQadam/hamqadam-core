@@ -7,7 +7,6 @@ import ir.hamqadam.core.controller.dto.user.UserSummaryDTO;
 import ir.hamqadam.core.exception.ResourceNotFoundException;
 import ir.hamqadam.core.model.Comment;
 import ir.hamqadam.core.model.User;
-import ir.hamqadam.core.service.CommentService;
 import ir.hamqadam.core.service.UserService;
 
 import jakarta.validation.Valid;
@@ -24,7 +23,6 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Optional;
-import java.util.stream.Collectors;
 // import org.modelmapper.ModelMapper;
 
 @RestController
