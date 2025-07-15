@@ -1,181 +1,133 @@
-package ir.hamqadam.core.model;
+package ir.hamqadam.core.model
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.annotation.Id;
-import org.springframework.data.annotation.LastModifiedDate;
-import org.springframework.data.mongodb.core.mapping.Document;
-import org.springframework.data.mongodb.core.mapping.Field;
+import org.springframework.data.annotation.CreatedDate
+import org.springframework.data.annotation.Id
+import org.springframework.data.annotation.LastModifiedDate
+import org.springframework.data.mongodb.core.mapping.Document
+import org.springframework.data.mongodb.core.mapping.Field
+import java.time.LocalDateTime
 
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Map;
-
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
 @Document(collection = "posts")
-public class Post {
-
+data class Post(
     @Id
-    private String postId;
-
+    val postId: String? = null,
+    override val type: String = TYPE,
     // --- Basic Information ---
     @Field("post_type")
-    private String postType; // e.g., "general_blog", "idea_proposal", "project_description", "team_intro" etc.
-
+    val postType: String? = null, // e.g., "general_blog", "idea_proposal", "project_description", "team_intro" etc.
     @Field("title")
-    private Map<String, String> title; // i18n
-
+    val title: Map<String, String>? = null, // i18n
     @Field("author_info")
-    private AuthorInfo authorInfo;
-
+    val authorInfo: AuthorInfo? = null,
     @Field("version")
-    private Integer version; // Optional for versioning posts
-
+    val version: Int? = null, // Optional for versioning posts
     @Field("status")
-    private PostStatus status; // Phase 1: Enum for fixed workflow stages
-
+    val status: PostStatus? = null, // Phase 1: Enum for fixed workflow stages
     @Field("visibility")
-    private PostVisibility visibility;
-
+    val visibility: PostVisibility? = null,
     // --- Content ---
     @Field("content_body_type")
-    private ContentBodyType contentBodyType; // Enum: MARKDOWN, HTML, RICH_TEXT_JSON
-
+    val contentBodyType: ContentBodyType? = null, // Enum: MARKDOWN, HTML, RICH_TEXT_JSON
     @Field("content_body")
-    private Map<String, String> contentBody; // i18n, actual content based on content_body_type
-
+    val contentBody: Map<String, String>? = null, // i18n, actual content based on content_body_type
     @Field("excerpt")
-    private Map<String, String> excerpt; // i18n, summary
-
+    val excerpt: Map<String, String>? = null, // i18n, summary
     @Field("featured_image_url")
-    private String featuredImageUrl;
-
+    val featuredImageUrl: String? = null,
     @Field("media_attachments")
-    private List<MediaAttachment> mediaAttachments;
-
+    val mediaAttachments: List<MediaAttachment>? = null,
     // --- Metadata & Categorization ---
     @Field("tags")
-    private List<String> tags; // Could be List<Map<String, String>> if tags are i18n objects
-
-    @Field("category_ids") // Assuming categories are managed elsewhere or simple strings
-    private List<String> categoryIds;
-
-    @Field("language") // Default language of the post, though fields are i18n
-    private String language; // e.g., "fa", "en"
-
+    val tags: List<String>? = null, // Could be List<Map<String, String>> if tags are i18n objects
+    @Field("category_ids")
+    val categoryIds: List<String>? = null, // Assuming categories are managed elsewhere or simple strings
+    @Field("language")
+    val language: String? = null, // e.g., "fa", "en"
     // --- Publication & Interaction ---
     @Field("telegram_publication_info")
-    private TelegramPublicationInfo telegramPublicationInfo; // Optional
-
+    val telegramPublicationInfo: TelegramPublicationInfo? = null, // Optional
     @Field("allow_comments")
-    private boolean allowComments;
-
+    val allowComments: Boolean = false,
     @Field("comment_count")
-    private long commentCount;
-
+    val commentCount: Long = 0,
     @Field("view_count")
-    private long viewCount;
-
+    val viewCount: Long = 0,
     @Field("like_count")
-    private long likeCount;
-
+    val likeCount: Long = 0,
     @Field("reaction_counts")
-    private Map<String, Long> reactionCounts; // e.g., {"👍": 10, "❤️": 5}
-
+    val reactionCounts: Map<String, Long>? = null, // e.g., {"👍": 10, "❤️": 5}
     // --- Links to Other Entities ---
     @Field("linked_entity_info")
-    private LinkedEntityInfo linkedEntityInfo; // If this post describes/belongs to another entity
-
+    val linkedEntityInfo: LinkedEntityInfo? = null, // If this post describes/belongs to another entity
     @Field("parent_post_id")
-    private String parentPostId; // If this is a reply or part of a series
-
+    val parentPostId: String? = null, // If this is a reply or part of a series
     @Field("related_post_ids")
-    private List<String> relatedPostIds;
-
+    val relatedPostIds: List<String>? = null,
     // --- Timestamps ---
     @CreatedDate
     @Field("created_at")
-    private LocalDateTime createdAt;
-
+    val createdAt: LocalDateTime? = null,
     @LastModifiedDate
     @Field("updated_at")
-    private LocalDateTime updatedAt;
-
+    val updatedAt: LocalDateTime? = null,
     @Field("published_at")
-    private LocalDateTime publishedAt;
-
+    val publishedAt: LocalDateTime? = null,
     @Field("scheduled_for_publication_at")
-    private LocalDateTime scheduledForPublicationAt;
+    val scheduledForPublicationAt: LocalDateTime? = null,
+) : Commentable() {
+    override val id: String
+        get() = postId ?: throw IllegalStateException("Post ID is null")
 
+    companion object {
+        const val TYPE = "post"
+    }
 
     // --- Inner classes ---
-    @Data
-    @NoArgsConstructor
-    @AllArgsConstructor
-    @Builder
-    public static class AuthorInfo {
+    data class AuthorInfo(
         @Field("author_type")
-        private AuthorType authorType; // Enum: USER, TEAM
+        val authorType: AuthorType? = null, // Enum: USER, TEAM
         @Field("author_id")
-        private String authorId; // UserId or TeamId
-        @Field("acting_user_id") // User who actually performed the creation/edit
-        private String actingUserId;
-    }
+        val authorId: String? = null, // UserId or TeamId
+        @Field("acting_user_id")
+        val actingUserId: String? = null, // User who actually performed the creation/edit
+    )
 
-    @Data
-    @NoArgsConstructor
-    @AllArgsConstructor
-    @Builder
-    public static class MediaAttachment {
+    data class MediaAttachment(
         @Field("media_type")
-        private MediaType mediaType; // Enum: IMAGE, VIDEO, AUDIO, DOCUMENT
-        private String url;
-        private Map<String, String> caption; // i18n
+        val mediaType: MediaType? = null, // Enum: IMAGE, VIDEO, AUDIO, DOCUMENT
+        val url: String? = null,
+        val caption: Map<String, String>? = null, // i18n
         @Field("alt_text")
-        private Map<String, String> altText; // i18n, for images
+        val altText: Map<String, String>? = null, // i18n, for images
         @Field("file_name")
-        private String fileName;
-        private Long size; // in bytes
-    }
+        val fileName: String? = null,
+        val size: Long? = null, // in bytes
+    )
 
-    @Data
-    @NoArgsConstructor
-    @AllArgsConstructor
-    @Builder
-    public static class TelegramPublicationInfo {
+    data class TelegramPublicationInfo(
         @Field("telegram_message_id")
-        private String telegramMessageId;
+        val telegramMessageId: String? = null,
         @Field("telegram_channel_or_group_id")
-        private String telegramChannelOrGroupId;
+        val telegramChannelOrGroupId: String? = null,
         @Field("last_synced_at")
-        private LocalDateTime lastSyncedAt;
-    }
+        val lastSyncedAt: LocalDateTime? = null,
+    )
 
-    @Data
-    @NoArgsConstructor
-    @AllArgsConstructor
-    @Builder
-    public static class LinkedEntityInfo {
-        @Field("entity_type") // E.g., "Project", "Team", "Routine"
-        private String entityType;
+    data class LinkedEntityInfo(
+        @Field("entity_type")
+        val entityType: String? = null, // E.g., "Project", "Team", "Routine"
         @Field("entity_id")
-        private String entityId;
-    }
+        val entityId: String? = null,
+    )
 
     // --- Enums ---
-    public enum AuthorType { USER, TEAM }
-    public enum PostStatus { // Phase 1 Fixed Workflow Stages
-        DRAFT, PENDING_APPROVAL, PUBLISHED, SCHEDULED, ARCHIVED, REJECTED
-    }
-    public enum PostVisibility {
-        PUBLIC, UNLISTED, PRIVATE_TO_AUTHOR, TEAM_ONLY, PROJECT_MEMBERS_ONLY
-    }
-    public enum ContentBodyType { MARKDOWN, HTML, RICH_TEXT_JSON }
-    public enum MediaType { IMAGE, VIDEO, AUDIO, DOCUMENT, OTHER }
+    enum class AuthorType { USER, TEAM }
+
+    enum class PostStatus { DRAFT, PENDING_APPROVAL, PUBLISHED, SCHEDULED, ARCHIVED, REJECTED }
+
+    enum class PostVisibility { PUBLIC, UNLISTED, PRIVATE_TO_AUTHOR, TEAM_ONLY, PROJECT_MEMBERS_ONLY }
+
+    enum class ContentBodyType { MARKDOWN, HTML, RICH_TEXT_JSON }
+
+    enum class MediaType { IMAGE, VIDEO, AUDIO, DOCUMENT, OTHER }
 }

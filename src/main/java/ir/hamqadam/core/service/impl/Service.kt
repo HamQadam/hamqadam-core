@@ -3,33 +3,23 @@ package ir.hamqadam.core.service.impl
 import ir.hamqadam.core.exception.ResourceNotFoundException
 import ir.hamqadam.core.exception.ValidationException
 import ir.hamqadam.core.model.Comment
+import ir.hamqadam.core.model.Commentable
+import ir.hamqadam.core.model.Post
 import ir.hamqadam.core.model.User
 import ir.hamqadam.core.repository.CommentRepository
 import ir.hamqadam.core.repository.PostRepository
 import org.slf4j.LoggerFactory
-import org.springframework.data.annotation.Id
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
-import org.springframework.data.mongodb.core.mapping.Document
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
 
-sealed class Commentable {
-    abstract val id: String
-    val type: String get() = this::class.simpleName!!
-}
 
-@Document(collection = "posts")
-data class Post(
-    @Id
-    override val id: String,
-    val title: String,
-) : Commentable()
 
 @Service
 @Transactional
@@ -159,7 +149,7 @@ open class Service(
             )
 
         when (targetEntityType) {
-            Post::class.simpleName -> {
+            Post.TYPE -> {
                 postRepository.findById(targetEntityId).ifPresent { post ->
                     postRepository.save(
                         // Error because post is not a kotlin dataclass
