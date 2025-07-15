@@ -1,16 +1,15 @@
-package ir.hamqadam.core.repository;
+package ir.hamqadam.core.repository
 
-import ir.hamqadam.core.model.Comment;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.mongodb.repository.MongoRepository;
-import org.springframework.stereotype.Repository;
-
-import java.util.List;
+import ir.hamqadam.core.model.Comment
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
+import org.springframework.data.mongodb.repository.MongoRepository
+import org.springframework.data.mongodb.repository.Query
+import org.springframework.data.mongodb.repository.Update
+import org.springframework.stereotype.Repository
 
 @Repository
-public interface CommentRepository extends MongoRepository<Comment, String> {
-
+interface CommentRepository : MongoRepository<Comment, String> {
     /**
      * Finds all comments for a specific target entity, ordered by creation date.
      *
@@ -19,8 +18,11 @@ public interface CommentRepository extends MongoRepository<Comment, String> {
      * @param pageable         Pagination and sorting information (e.g., sort by createdAt).
      * @return A page of comments for the specified entity.
      */
-    Page<Comment> findByTargetEntityTypeAndTargetEntityId(
-            String targetEntityType, String targetEntityId, Pageable pageable);
+    fun findByTargetEntityTypeAndTargetEntityId(
+        targetEntityType: String,
+        targetEntityId: String,
+        pageable: Pageable,
+    ): Page<Comment>
 
     /**
      * Finds all comments for a specific target entity and status, ordered by creation date.
@@ -31,27 +33,40 @@ public interface CommentRepository extends MongoRepository<Comment, String> {
      * @param pageable         Pagination and sorting information (e.g., sort by createdAt).
      * @return A page of comments for the specified entity and status.
      */
-    Page<Comment> findByTargetEntityTypeAndTargetEntityIdAndStatus(
-            String targetEntityType, String targetEntityId, Comment.CommentStatus status, Pageable pageable);
-
+    fun findByTargetEntityTypeAndTargetEntityIdAndStatus(
+        targetEntityType: String,
+        targetEntityId: String,
+        status: Comment.CommentStatus,
+        pageable: Pageable,
+    ): Page<Comment>
 
     /**
      * Finds all replies to a specific parent comment.
      *
      * @param parentCommentId The ID of the parent comment.
+     * @param status           The status of the comment.
      * @param pageable        Pagination and sorting information.
      * @return A page of replies.
      */
-    Page<Comment> findByParentCommentIdAndStatus(String parentCommentId, Comment.CommentStatus status, Pageable pageable);
+    fun findByParentCommentIdAndStatus(
+        parentCommentId: String,
+        status: Comment.CommentStatus,
+        pageable: Pageable,
+    ): Page<Comment>
 
     /**
      * Finds comments by a specific author.
      *
      * @param authorUserId The ID of the author.
+     * @param status           The status of the comment.
      * @param pageable     Pagination information.
      * @return A page of comments made by the specified author.
      */
-    Page<Comment> findByAuthorUserIdAndStatus(String authorUserId, Comment.CommentStatus status, Pageable pageable);
+    fun findByAuthorUserIdAndStatus(
+        authorUserId: String,
+        status: Comment.CommentStatus,
+        pageable: Pageable,
+    ): Page<Comment>
 
     /**
      * Counts comments for a specific target entity and status.
@@ -60,6 +75,20 @@ public interface CommentRepository extends MongoRepository<Comment, String> {
      * @param status The status of the comment.
      * @return The number of comments.
      */
-    long countByTargetEntityTypeAndTargetEntityIdAndStatus(
-            String targetEntityType, String targetEntityId, Comment.CommentStatus status);
+
+    fun countByTargetEntityTypeAndTargetEntityIdAndStatus(
+        targetEntityType: String,
+        targetEntityId: String,
+        status: Comment.CommentStatus,
+    ): Long
+
+    /**
+     * Updates the thread ID of a comment.
+     *
+     * @param commentId The ID of the comment to update.
+     * @return The number of documents modified.
+     */
+    @Query("{ '_id' : ?0 }")
+    @Update("{ '\$set' : { 'thread_id' : ?0 } }")
+    fun updateThreadId(commentId: String): Long
 }
