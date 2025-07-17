@@ -1,23 +1,34 @@
-# Use official Eclipse Temurin Java 21 JDK as base image
-FROM eclipse-temurin:21-jdk as builder
+# ---------- BUILD STAGE ----------
+FROM maven:3.9-eclipse-temurin-21 AS builder
 
-# Set working directory
 WORKDIR /app
 
-# Copy build artifact (replace with actual JAR name if needed)
-COPY target/*.jar app.jar
+# Copy only the POM file to download dependencies
+COPY pom.xml .
 
-# Use a minimal runtime image
+# Download dependencies (will be cached unless pom.xml changes)
+RUN mvn dependency:go-offline -B
+
+# Now copy the rest of the source files
+COPY src ./src
+
+# Package the application (no tests)
+RUN mvn clean package -DskipTests
+
+# ---------- RUNTIME STAGE ----------
 FROM eclipse-temurin:21-jre
 
-# Set working directory in runtime container
 WORKDIR /app
 
-# Copy the JAR from the builder image
-COPY --from=builder /app/app.jar .
+# Copy the built JAR from the builder stage
+COPY --from=builder /app/target/*.jar app.jar
 
-# Expose the application port
-EXPOSE 8080
+# Set runtime profile via build-time ARG or override with ENV
+ARG SPRING_PROFILE=prod
+ENV SPRING_PROFILE=${SPRING_PROFILE}
 
-# Run the Spring Boot app with the default profile
-ENTRYPOINT ["java", "-jar", "app.jar"]
+# Optional: Optimize JVM inside containers
+ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0"
+
+# Start the Spring Boot app with the selected profile
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar --spring.profiles.active=$SPRING_PROFILE"]
