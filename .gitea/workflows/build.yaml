@@ -32,10 +32,13 @@ jobs:
 
           if [[ "$BRANCH_NAME" == "main" ]]; then
             echo "TAG=latest" >> $GITHUB_OUTPUT
+            echo "SPRING_PROFILE=prod" >> $GITHUB_OUTPUT
           elif [[ "$BRANCH_NAME" == "develop" ]]; then
             echo "TAG=staging" >> $GITHUB_OUTPUT
+            echo "SPRING_PROFILE=stage" >> $GITHUB_OUTPUT
           else
             echo "TAG=dev" >> $GITHUB_OUTPUT
+            echo "SPRING_PROFILE=dev" >> $GITHUB_OUTPUT
           fi
 
       - name: Build and Push Docker Image
@@ -46,7 +49,7 @@ jobs:
           push: true
           tags: registry.cityscape.ir/hamqadam-core:${{ steps.vars.outputs.TAG }}
           build-args: |
-            SPRING_PROFILE=${{ steps.vars.outputs.TAG }}
+            SPRING_PROFILE=${{ steps.vars.outputs.SPRING_PROFILE }}
           cache-from: type=registry,ref=registry.cityscape.ir/hamqadam-core:buildcache
           cache-to: type=registry,ref=registry.cityscape.ir/hamqadam-core:buildcache,mode=max
 
