@@ -28,7 +28,8 @@ public class TestNotificationServiceImpl {
     public List<NotificationUser> fetchTelegramUsers() {
         String url = telegramApiBaseUrl + "/users";
 
-        UserListResponse response = restTemplate.getForObject("http://bot-service/api/users", UserListResponse.class);
+        UserListResponse response = restTemplate.getForObject(url, UserListResponse.class);
+        assert response != null;
         List<NotificationUser> users = response.getUsers();
 
         return users != null ? users : Collections.emptyList();
