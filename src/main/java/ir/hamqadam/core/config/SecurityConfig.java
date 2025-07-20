@@ -87,6 +87,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // Public endpoints - Adjust these to your actual public paths
                         .requestMatchers("/api/v1/auth/**").permitAll()
+                        .requestMatchers("/api/v1/public/**").permitAll()
                         .requestMatchers("/v3/api-docs", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll() // OpenAPI/Swagger
                         .requestMatchers(HttpMethod.GET, "/api/v1/posts/**").permitAll() // Example: public posts
                         .requestMatchers(HttpMethod.GET, "/api/v1/users/search", "/api/v1/teams/search", "/api/v1/projects/search").permitAll() // Public search
