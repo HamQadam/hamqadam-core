@@ -32,7 +32,6 @@ public class EmailServiceImpl {
             MimeMessageHelper helper = new MimeMessageHelper(message, true);
 
             helper.setTo(to);
-            helper.setFrom("");
             helper.setSubject(subject);
             helper.setText(body, false); // true for HTML
             helper.setFrom(new InternetAddress(fromAddress, fromName));
