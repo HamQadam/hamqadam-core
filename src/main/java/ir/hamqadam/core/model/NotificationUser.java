@@ -8,7 +8,7 @@ import lombok.*;
 @NoArgsConstructor
 @Builder
 public class NotificationUser {
-    private Long chatId;
+    private Long chat_id;
     private String username;
-    private String fullName;
+    private String full_name;
 }

@@ -36,6 +36,7 @@ public class TestNotificationServiceImpl {
     }
 
     public String sendMessage(SendMessageRequest request) {
+        System.out.println("Sending message to: " + request.getRecipient() + "; " + request.getMessage());
         if (request.getRecipient().contains("@")) {
             // It's an email
             emailService.sendEmail(request.getRecipient(), "Notification", request.getMessage());
