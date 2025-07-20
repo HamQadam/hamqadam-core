@@ -1,6 +1,7 @@
 package ir.hamqadam.core.service.impl;
 
 
+import ir.hamqadam.core.controller.dto.UserListResponse;
 import ir.hamqadam.core.model.NotificationUser;
 import ir.hamqadam.core.model.SendMessageRequest;
 import ir.hamqadam.core.service.impl.EmailServiceImpl;
@@ -27,8 +28,10 @@ public class TestNotificationServiceImpl {
     public List<NotificationUser> fetchTelegramUsers() {
         String url = telegramApiBaseUrl + "/users";
 
-        ResponseEntity<NotificationUser[]> response = restTemplate.getForEntity(url, NotificationUser[].class);
-        return response.getBody() != null ? Arrays.asList(response.getBody()) : Collections.emptyList();
+        UserListResponse response = restTemplate.getForObject("http://bot-service/api/users", UserListResponse.class);
+        List<NotificationUser> users = response.getUsers();
+
+        return users != null ? users : Collections.emptyList();
     }
 
     public String sendMessage(SendMessageRequest request) {
