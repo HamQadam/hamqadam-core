@@ -2,12 +2,15 @@ package ir.hamqadam.core.controller.dto.auth
 
 import ir.hamqadam.core.controller.dto.user.UserResponseDTO
 import ir.hamqadam.core.model.shared.I18nString
+import jakarta.validation.Valid
 import jakarta.validation.constraints.Email
 import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Size
 
 data class UserRegistrationRequest(
-    @field:NotBlank(message = "{validation.fullName.notBlank}")
+    @field:Valid // Tells the validator to check the fields inside I18nString
+    @field:NotNull // You might still want to ensure the object itself isn't null
     val fullName: I18nString,
 
     @field:NotBlank(message = "{validation.email.notBlank}")

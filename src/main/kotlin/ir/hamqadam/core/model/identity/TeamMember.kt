@@ -12,8 +12,6 @@ import java.util.UUID
 @Table(name = "team_members")
 class TeamMember(
     @Id
-    val userId: UUID,
-
     // The User who is the member
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
