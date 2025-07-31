@@ -7,7 +7,10 @@ import ir.hamqadam.core.service.UserService
 import org.springframework.http.ResponseEntity
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.annotation.AuthenticationPrincipal
+import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.web.bind.annotation.*
+import java.nio.file.attribute.UserPrincipal
+import java.security.Principal
 import java.util.UUID
 
 @RestController
@@ -15,8 +18,8 @@ import java.util.UUID
 class UserController(private val userService: UserService) {
     @GetMapping("/me")
     @PreAuthorize("isAuthenticated()")
-    fun getCurrentUser(@AuthenticationPrincipal userDetails: org.springframework.security.core.userdetails.UserDetails): ResponseEntity<UserResponseDTO> {
-        val user = userService.findByEmail(userDetails.username).get()
+    fun getCurrentUser(principal: Principal): ResponseEntity<UserResponseDTO> {
+        val user = userService.findByEmail(principal.name).get()
         return ResponseEntity.ok(user.toResponseDTO())
     }
     // ... other endpoints like GET /{userId}, PUT /me, etc.

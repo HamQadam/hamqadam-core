@@ -58,7 +58,7 @@ class TeamServiceImpl(
             roles = mutableSetOf("ADMIN", "MEMBER"),
             joinDate = Instant.now(),
             statusInTeam = MemberStatus.ACTIVE,
-            userId = TODO()
+//            userId = TODO()
         )
 
         // Add the member to the team's list
@@ -74,13 +74,13 @@ class TeamServiceImpl(
     // This is a helper function now inside the service
     private fun Team.toResponseDTO(): TeamResponseDTO {
         // 1. Get all user IDs from the members list
-        val userIds = this.members.map { it.userId }
+        val userIds = this.members.map { it.user.id }
         // 2. Fetch all required User objects in a single query
         val users = userRepository.findAllById(userIds).associateBy { it.id }
 
         // 3. Map members to DTOs, using the fetched user data
         val memberDTOs = this.members.mapNotNull { member ->
-            users[member.userId]?.let { user ->
+            users[member.user.id]?.let { user ->
                 TeamMemberDTO(
                     user = user.toSummaryDTO(), // Use the global mapper
 //                    roles = member.roles,
@@ -102,12 +102,12 @@ class TeamServiceImpl(
         val team = teamRepository.findById(teamId).orElseThrow { ResourceNotFoundException("Team", "id", teamId) }
         val userToInvite = userRepository.findById(userIdToInvite).orElseThrow { ResourceNotFoundException("User", "id", userIdToInvite) }
 
-        if (team.members.any { it.userId == userToInvite.id }) {
+        if (team.members.any { it.user.id == userToInvite.id }) {
             throw ValidationException("User is already a member or has a pending invitation.")
         }
 
         val newMember = TeamMember(
-            userId = userToInvite.id,
+//            userId = userToInvite.id,
 //            roles = roles.ifEmpty { listOf("MEMBER") },
             joinDate = Instant.now(),
             statusInTeam = MemberStatus.INVITED,

@@ -22,7 +22,7 @@ import java.util.UUID
 @Entity
 @Table(name = "role_assignments")
 class RoleAssignment(
-    @Id @GeneratedValue(strategy = GenerationType.AUTO) val id: UUID = UUID.randomUUID(),
+    @Id val id: UUID = UUID.randomUUID(),
 
 
     @ManyToOne(fetch = FetchType.LAZY)
