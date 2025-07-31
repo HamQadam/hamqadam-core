@@ -1,0 +1,16 @@
+package ir.hamqadam.core
+
+import org.springframework.boot.autoconfigure.SpringBootApplication
+import org.springframework.boot.autoconfigure.domain.EntityScan
+import org.springframework.boot.runApplication
+import org.springframework.data.jpa.repository.config.EnableJpaRepositories
+
+@SpringBootApplication
+@EnableJpaRepositories(basePackages = ["ir.hamqadam.core.repository"]) // Explicitly tell Spring where to find repositories
+@EntityScan(basePackages = ["ir.hamqadam.core.model"])
+class HamqadamCoreApplication
+
+fun main(args: Array<String>) {
+    runApplication<HamqadamCoreApplication>(*args)
+}
+
