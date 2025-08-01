@@ -31,4 +31,4 @@ ENV SPRING_PROFILE=${SPRING_PROFILE}
 ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0"
 
 # Start the Spring Boot app with the selected profile
-ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar --spring.profiles.active=$SPRING_PROFILE"]
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar --spring.profiles.active=$SPRING_PROFILE --spring.config.location=$SPRING_CONFIG_LOCATION"]
