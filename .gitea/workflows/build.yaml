@@ -35,7 +35,7 @@ jobs:
             echo "SPRING_PROFILE=prod" >> $GITHUB_OUTPUT
           elif [[ "$BRANCH_NAME" == "develop" ]]; then
             echo "TAG=staging" >> $GITHUB_OUTPUT
-            echo "SPRING_PROFILE=stage" >> $GITHUB_OUTPUT
+            echo "SPRING_PROFILE=dev" >> $GITHUB_OUTPUT
           else
             echo "TAG=dev" >> $GITHUB_OUTPUT
             echo "SPRING_PROFILE=dev" >> $GITHUB_OUTPUT
