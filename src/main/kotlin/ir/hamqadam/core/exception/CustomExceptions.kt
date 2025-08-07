@@ -3,19 +3,26 @@ package ir.hamqadam.core.exception
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.ResponseStatus
 
-//@ResponseStatus(HttpStatus.NOT_FOUND)
-//class ResourceNotFoundException(val resourceName: String, val fieldName: String, val fieldValue: Any) :
+// @ResponseStatus(HttpStatus.NOT_FOUND)
+// class ResourceNotFoundException(val resourceName: String, val fieldName: String, val fieldValue: Any) :
 //    RuntimeException("$resourceName not found with $fieldName: '$fieldValue'")
 
 @ResponseStatus(HttpStatus.BAD_REQUEST)
-class BadRequestException(message: String, val errors: Map<String, String>? = null) : RuntimeException(message)
+class BadRequestException(
+    message: String,
+    val errors: Map<String, String>? = null,
+) : RuntimeException(message)
 
 @ResponseStatus(HttpStatus.BAD_REQUEST)
-class FileStorageException(message: String, val exception: Exception? = null) : RuntimeException(message)
+class FileStorageException(
+    message: String,
+    val exception: Exception? = null,
+) : RuntimeException(message)
 
 @ResponseStatus(HttpStatus.FORBIDDEN)
-class UnauthorizedException(message: String) : RuntimeException(message)
-
+class UnauthorizedException(
+    message: String,
+) : RuntimeException(message)
 
 /**
  * A custom exception thrown when a specific resource (e.g., a User, Project, or Team)
@@ -32,5 +39,5 @@ class UnauthorizedException(message: String) : RuntimeException(message)
 class ResourceNotFoundException(
     val resourceName: String,
     val fieldName: String,
-    val fieldValue: Any
+    val fieldValue: Any,
 ) : RuntimeException("$resourceName not found with $fieldName : '$fieldValue'")

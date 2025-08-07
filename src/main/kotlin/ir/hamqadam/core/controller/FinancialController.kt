@@ -9,25 +9,20 @@ import org.springframework.http.ResponseEntity
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.core.userdetails.UserDetails
-import org.springframework.web.bind.annotation.PatchMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
-import java.util.UUID
+import org.springframework.web.bind.annotation.*
+import java.util.*
 
 @RestController
 @RequestMapping("/api/v1/financials")
 class FinancialController(
     private val financialService: FinancialService,
-    private val userService: UserService
+    private val userService: UserService,
 ) {
     @PostMapping("/expenses")
     @PreAuthorize("hasAuthority('expense:create')")
     fun createExpense(
         @Valid @RequestBody request: ExpenseCreationRequest,
-        @AuthenticationPrincipal userDetails: UserDetails
+        @AuthenticationPrincipal userDetails: UserDetails,
     ): ResponseEntity<*> {
         val submitter = userService.findByEmail(userDetails.username).get()
         val createdExpense = financialService.createExpense(request, submitter)
@@ -38,7 +33,7 @@ class FinancialController(
     @PreAuthorize("@financialSecurityService.canApproveExpense(#expenseId, principal.username)")
     fun approveExpense(
         @PathVariable expenseId: UUID,
-        @AuthenticationPrincipal userDetails: UserDetails
+        @AuthenticationPrincipal userDetails: UserDetails,
     ): ResponseEntity<*> {
         val approver = userService.findByEmail(userDetails.username).get()
         val approvedExpense = financialService.approveExpense(expenseId, approver)

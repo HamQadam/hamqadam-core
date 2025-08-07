@@ -1,4 +1,4 @@
-package ir.hamqadam.core.security
+package ir.hamqadam.core.service
 
 import ir.hamqadam.core.repository.RoleAssignmentRepository
 import ir.hamqadam.core.repository.UserRepository
@@ -17,13 +17,12 @@ import org.springframework.transaction.annotation.Transactional
  * It integrates our custom User model with Spring's security framework.
  */
 @Service
-class UserDetailsServiceImpl(
+class UserDetailsService(
     private val userRepository: UserRepository,
-    private val roleAssignmentRepository: RoleAssignmentRepository
+    private val roleAssignmentRepository: RoleAssignmentRepository,
 ) : UserDetailsService {
-
     companion object {
-        private val logger: Logger = LoggerFactory.getLogger(UserDetailsServiceImpl::class.java)
+        private val logger: Logger = LoggerFactory.getLogger(this::class.java)
     }
 
     /**
@@ -34,35 +33,37 @@ class UserDetailsServiceImpl(
     override fun loadUserByUsername(username: String): UserDetails {
         logger.debug("Attempting to load user by username: {}", username)
 
-        val user = userRepository.findByEmail(username)
-            .orElseThrow {
-                logger.warn("User not found with email: {}", username)
-                UsernameNotFoundException("User not found with email: $username")
-            }
+        val user =
+            userRepository
+                .findByEmail(username)
+                .orElseThrow {
+                    logger.warn("User not found with email: {}", username)
+                    UsernameNotFoundException("User not found with email: $username")
+                }
 
         // Fetch all role assignments for the user
         val roleAssignments = roleAssignmentRepository.findByUser(user)
 
         // Collect all permissions from the user's roles
-        val authorities: Set<GrantedAuthority> = roleAssignments
-            .flatMap { assignment ->
-                // Each role can have multiple permissions
-                assignment.role.permissions.map { permission ->
-                    SimpleGrantedAuthority(permission.name)
-                }
-            }
-            .toSet() // Use a Set to avoid duplicate authorities
+        val authorities: Set<GrantedAuthority> =
+            roleAssignments
+                .flatMap { assignment ->
+                    // Each role can have multiple permissions
+                    assignment.role.permissions.map { permission ->
+                        SimpleGrantedAuthority(permission.name)
+                    }
+                }.toSet() // Use a Set to avoid duplicate authorities
 
         logger.info("Successfully loaded user '{}' with authorities: {}", username, authorities)
 
         return org.springframework.security.core.userdetails.User(
             user.email,
             user.passwordHash,
-            true, // enabled
-            true, // accountNonExpired
-            true, // credentialsNonExpired
-            true, // accountNonLocked
-            authorities
+            true,
+            true,
+            true,
+            true,
+            authorities,
         )
     }
 }

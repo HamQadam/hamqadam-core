@@ -5,7 +5,8 @@ package ir.hamqadam.core.model.shared
  * Used for polymorphic relationships where content can be created by different entity types.
  */
 enum class AuthorType {
-    USER, TEAM
+    USER,
+    TEAM,
 }
 
 /**
@@ -13,5 +14,7 @@ enum class AuthorType {
  * Provides a standardized way to reference different high-level contexts.
  */
 enum class AssignmentScope {
-    SYSTEM, TEAM, PROJECT
+    SYSTEM,
+    TEAM,
+    PROJECT,
 }
