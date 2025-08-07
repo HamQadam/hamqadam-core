@@ -41,3 +41,8 @@ class ResourceNotFoundException(
     val fieldName: String,
     val fieldValue: Any,
 ) : RuntimeException("$resourceName not found with $fieldName : '$fieldValue'")
+
+/**
+ * Used for kafka runtime errors
+ */
+class KafkaProcessException : RuntimeException()
