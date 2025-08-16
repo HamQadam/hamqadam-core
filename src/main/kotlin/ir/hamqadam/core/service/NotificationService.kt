@@ -24,11 +24,14 @@ class NotificationService(
      * @param telegramChatId The unique chat ID of the Telegram user.
      */
     fun sendLoginNotificationToBot(telegramChatId: String) {
-        val headers = createHeaders()
+        val headers = HttpHeaders()
+        headers.contentType = MediaType.APPLICATION_JSON
+        headers.set("X-API-Key", internalApiKey)
+
         val body = mapOf("chat_id" to telegramChatId)
         val entity = HttpEntity(body, headers)
         try {
-            restTemplate.postForEntity<String>("$botApiUrl/api/messages/login-notification", entity)
+            restTemplate.postForEntity<String>("$botApiUrl/api/notify/login", entity)
         } catch (e: Exception) {
             // Log the error but do not throw an exception to avoid breaking the main flow
             println("Failed to send login notification to bot for chat ID $telegramChatId: ${e.message}")
