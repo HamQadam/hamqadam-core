@@ -36,14 +36,14 @@ class ProjectService(
                 contentBody = request.description.fa ?: request.description.en ?: "", // **FIXED: Added contentBody**
                 postType = PostType.PROJECT_PROPOSAL,
                 authorType = AuthorType.USER,
-                id = null, // TODO(Fill with correct information)
+//                id = null, // TODO(Fill with correct information)
                 parentEntityId = null,
                 parentEntityType = null,
 //            authorId = null,
 //            sections = null,
-                status = null,
-                createdAt = null,
-                updatedAt = null,
+//                status = null,
+//                createdAt = null,
+//                updatedAt = null,
             )
         // Post is saved via cascade from Project
         val newProject =

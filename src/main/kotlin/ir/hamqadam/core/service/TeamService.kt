@@ -38,7 +38,7 @@ class TeamServiceImpl(
         creationRequest: TeamCreationRequestDTO,
         actingUser: User,
     ): Team {
-        if (teamRepository.existByHandle(creationRequest.handle)) {
+        if (teamRepository.existsByHandle(creationRequest.handle)) {
             throw ValidationException("Team handle already exists.")
         }
 

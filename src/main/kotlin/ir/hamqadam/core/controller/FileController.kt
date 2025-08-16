@@ -1,6 +1,7 @@
 package ir.hamqadam.core.controller
 
 import ir.hamqadam.core.exception.ResourceNotFoundException
+import ir.hamqadam.core.exception.UnauthorizedException
 import ir.hamqadam.core.model.content.Document
 import ir.hamqadam.core.repository.FileRepository
 import ir.hamqadam.core.service.FileStorageService
@@ -35,8 +36,11 @@ class FileController(
         @AuthenticationPrincipal userDetails: UserDetails,
     ): ResponseEntity<*> {
         validator.validate(parentEntityType, parentEntityId)
-        val uploader = userService.findByEmail(userDetails.username).get()
+        val uploader = userService.findByEmail(userDetails.username)
 
+        if (uploader == null) {
+            throw UnauthorizedException("User not found!")
+        }
         val storagePath = fileStorageService.storeFile(file, parentEntityType.lowercase())
 
         val fileEntity =

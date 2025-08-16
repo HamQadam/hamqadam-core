@@ -4,6 +4,8 @@ import ir.hamqadam.core.controller.dto.auth.AuthResponse
 import ir.hamqadam.core.controller.dto.auth.LoginRequest
 import ir.hamqadam.core.controller.dto.auth.UserRegistrationRequest
 import ir.hamqadam.core.controller.dto.user.UserResponseDTO
+import ir.hamqadam.core.exception.UnauthorizedException
+import ir.hamqadam.core.model.identity.User
 import ir.hamqadam.core.security.jwt.JwtTokenProvider
 import ir.hamqadam.core.service.UserService
 import jakarta.validation.Valid
@@ -42,7 +44,10 @@ class AuthController(
         SecurityContextHolder.getContext().authentication = authentication
         val jwt = tokenProvider.generateToken(authentication)
 
-        val user = userService.findByEmail(loginRequest.email) // TODO(handle null case)
+        val user: User? = userService.findByEmail(loginRequest.email) // TODO(handle null case)
+        if (user == null) {
+            throw UnauthorizedException("Username")
+        }
         return ResponseEntity.ok(AuthResponse(jwt, UserResponseDTO(user)))
     }
 }

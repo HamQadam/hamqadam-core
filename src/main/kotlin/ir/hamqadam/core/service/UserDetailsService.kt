@@ -36,10 +36,15 @@ class UserDetailsService(
         val user =
             userRepository
                 .findByEmail(username)
-                .orElseThrow {
-                    logger.warn("User not found with email: {}", username)
-                    UsernameNotFoundException("User not found with email: $username")
-                }
+//                .orElseThrow {
+//                    logger.warn("User not found with email: {}", username)
+//                    UsernameNotFoundException("User not found with email: $username")
+//                }
+
+        if (user == null) {
+            logger.warn("User not found with email: {}", username)
+            throw UsernameNotFoundException("User not found with email: $username")
+        }
 
         // Fetch all role assignments for the user
         val roleAssignments = roleAssignmentRepository.findByUser(user)

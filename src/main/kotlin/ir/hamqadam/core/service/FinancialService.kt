@@ -36,10 +36,10 @@ class FinancialService(
                 description = request.description,
                 status = ExpenseStatus.PENDING,
                 transactionDate = request.transactionDate,
-                id = null, // TODO(Use correct information here)
-                project = null,
-                shares = null,
-                createdAt = null,
+                id = TODO(),
+                project = TODO(),
+                shares = TODO(),
+                createdAt = TODO(),
             )
 
         if (!request.shares.isNullOrEmpty()) {

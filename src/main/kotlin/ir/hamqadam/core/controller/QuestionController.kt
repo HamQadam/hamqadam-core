@@ -1,5 +1,7 @@
 package ir.hamqadam.core.controller
 import ir.hamqadam.core.controller.dto.communication.QuestionCreationRequest
+import ir.hamqadam.core.exception.BadRequestException
+import ir.hamqadam.core.exception.UnauthorizedException
 import ir.hamqadam.core.service.QuestionService
 import ir.hamqadam.core.service.UserService
 import jakarta.validation.Valid
@@ -21,7 +23,10 @@ class QuestionController(
         @Valid @RequestBody request: QuestionCreationRequest,
         @AuthenticationPrincipal userDetails: org.springframework.security.core.userdetails.UserDetails
     ): ResponseEntity<*> {
-        val asker = userService.findByEmail(userDetails.username).get()
+        val asker = userService.findByEmail(userDetails.username)
+        if (asker == null) {
+            throw BadRequestException("Username not found!")
+        }
         val createdQuestion = questionService.askQuestion(request, asker)
         // Convert to DTO before returning
         return ResponseEntity(createdQuestion, HttpStatus.CREATED)

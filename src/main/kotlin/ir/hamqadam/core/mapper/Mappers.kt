@@ -4,6 +4,7 @@ import ir.hamqadam.core.controller.dto.common.UserSummaryDTO
 import ir.hamqadam.core.controller.dto.project.ProjectResponseDTO
 import ir.hamqadam.core.controller.dto.team.TeamMemberDTO
 import ir.hamqadam.core.controller.dto.team.TeamResponseDTO
+import ir.hamqadam.core.controller.dto.user.UserResponseDTO
 import ir.hamqadam.core.model.identity.Team
 import ir.hamqadam.core.model.identity.User
 import ir.hamqadam.core.model.workflow.Project
@@ -14,6 +15,18 @@ fun User.toSummaryDTO(): UserSummaryDTO {
         id = this.id.toString(),
         fullName = this.fullName,
         profilePictureUrl = this.profilePictureUrl
+    )
+}
+
+fun User.toResponseDTO(): UserResponseDTO {
+    return UserResponseDTO(
+        id = this.id.toString(),
+        fullName = this.fullName,
+        accountStatus = this.accountStatus,
+        createdAt = this.createdAt,
+        email = null,
+        bio = null,
+        skills = null,
     )
 }
 

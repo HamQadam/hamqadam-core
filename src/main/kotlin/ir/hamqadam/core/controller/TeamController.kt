@@ -3,10 +3,11 @@ package ir.hamqadam.core.controller
 import ir.hamqadam.core.controller.dto.team.TeamCreationRequestDTO
 import ir.hamqadam.core.controller.dto.team.TeamInviteRequestDTO
 import ir.hamqadam.core.controller.dto.team.TeamResponseDTO
+import ir.hamqadam.core.exception.BadRequestException
 import ir.hamqadam.core.model.identity.Team
 // ... other DTO imports
 import ir.hamqadam.core.model.identity.User
-import ir.hamqadam.core.service.TeamService
+import ir.hamqadam.core.service.TeamServiceImpl
 import ir.hamqadam.core.service.UserService
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
@@ -19,7 +20,7 @@ import java.util.UUID
 @RestController
 @RequestMapping("/api/v1/teams")
 class TeamController(
-    private val teamService: TeamService,
+    private val teamService: TeamServiceImpl,
     private val userService: UserService
 ) {
 
@@ -29,7 +30,10 @@ class TeamController(
         @Valid @RequestBody creationRequest: TeamCreationRequestDTO,
         @AuthenticationPrincipal userDetails: org.springframework.security.core.userdetails.UserDetails
     ): ResponseEntity<TeamResponseDTO> {
-        val actingUser = userService.findByEmail(userDetails.username).get() // User must exist
+        val actingUser = userService.findByEmail(userDetails.username) // User must exist
+        if (actingUser == null) {
+            throw BadRequestException("Username not found!")
+        }
         val newTeam = teamService.createTeam(creationRequest, actingUser)
         return ResponseEntity(newTeam.toResponseDTO(), HttpStatus.CREATED)
     }
@@ -41,7 +45,10 @@ class TeamController(
         @Valid @RequestBody inviteRequest: TeamInviteRequestDTO,
         @AuthenticationPrincipal userDetails: org.springframework.security.core.userdetails.UserDetails
     ): ResponseEntity<TeamResponseDTO> {
-        val actingUser = userService.findByEmail(userDetails.username).get()
+        val actingUser = userService.findByEmail(userDetails.username)
+        if (actingUser == null) {
+            throw BadRequestException("Username not found!")
+        }
         val updatedTeam = teamService.inviteUserToTeam(teamId, inviteRequest.userIdToInvite, inviteRequest.roles, actingUser)
         return ResponseEntity.ok(updatedTeam.toResponseDTO())
     }

@@ -2,6 +2,7 @@ package ir.hamqadam.core.controller
 
 import ir.hamqadam.core.controller.dto.project.ProjectCreationRequest
 import ir.hamqadam.core.controller.dto.project.ProjectResponseDTO
+import ir.hamqadam.core.exception.UnauthorizedException
 import ir.hamqadam.core.mapper.toResponseDTO
 import ir.hamqadam.core.mapper.toSummaryDTO
 import ir.hamqadam.core.service.ProjectService
@@ -26,7 +27,10 @@ class ProjectController(
         @Valid @RequestBody request: ProjectCreationRequest,
         @AuthenticationPrincipal userDetails: org.springframework.security.core.userdetails.UserDetails,
     ): ResponseEntity<ProjectResponseDTO> {
-        val creator = userService.findByEmail(userDetails.username).get()
+        val creator = userService.findByEmail(userDetails.username)
+        if (creator == null) {
+            throw UnauthorizedException("Username not found!")
+        }
         val newProject = projectService.createProject(request, creator)
         // Now this will work correctly by using the mapper
         return ResponseEntity(newProject.toResponseDTO(creator.toSummaryDTO()), HttpStatus.CREATED)

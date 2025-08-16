@@ -5,5 +5,5 @@ import org.springframework.data.jpa.repository.JpaRepository
 import java.util.*
 
 interface TeamRepository : JpaRepository<Team, UUID> {
-    fun existByHandle(handle: String): Boolean
+    fun existsByHandle(handle: String): Boolean
 }

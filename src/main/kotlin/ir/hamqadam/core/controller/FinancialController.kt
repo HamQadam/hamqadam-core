@@ -1,6 +1,7 @@
 package ir.hamqadam.core.controller
 
 import ir.hamqadam.core.controller.dto.financial.ExpenseCreationRequest
+import ir.hamqadam.core.exception.UnauthorizedException
 import ir.hamqadam.core.service.FinancialService
 import ir.hamqadam.core.service.UserService
 import jakarta.validation.Valid
@@ -24,7 +25,10 @@ class FinancialController(
         @Valid @RequestBody request: ExpenseCreationRequest,
         @AuthenticationPrincipal userDetails: UserDetails,
     ): ResponseEntity<*> {
-        val submitter = userService.findByEmail(userDetails.username).get()
+        val submitter = userService.findByEmail(userDetails.username)
+        if (submitter == null) {
+            throw UnauthorizedException("Username not found!")
+        }
         val createdExpense = financialService.createExpense(request, submitter)
         return ResponseEntity(createdExpense, HttpStatus.CREATED) // Return DTO in real app
     }
@@ -35,7 +39,10 @@ class FinancialController(
         @PathVariable expenseId: UUID,
         @AuthenticationPrincipal userDetails: UserDetails,
     ): ResponseEntity<*> {
-        val approver = userService.findByEmail(userDetails.username).get()
+        val approver = userService.findByEmail(userDetails.username)
+        if (approver == null) {
+            throw UnauthorizedException("Username not found!")
+        }
         val approvedExpense = financialService.approveExpense(expenseId, approver)
         return ResponseEntity.ok(approvedExpense) // Return DTO
     }
