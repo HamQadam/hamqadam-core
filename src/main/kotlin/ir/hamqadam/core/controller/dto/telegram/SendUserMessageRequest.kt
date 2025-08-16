@@ -6,9 +6,9 @@ import jakarta.validation.constraints.NotNull
 
 data class SendUserMessageRequest(
     @field:NotBlank
-    val chatId: String,
+    val chatId: String = "",
     @field:NotBlank
-    val messageText: String,
+    val messageText: String = "",
     val replyToMessageId: Int? = null,
     val parseMode: String? = null
 )

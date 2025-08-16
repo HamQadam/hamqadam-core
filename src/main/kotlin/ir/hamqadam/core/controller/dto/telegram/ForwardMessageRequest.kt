@@ -6,9 +6,9 @@ import jakarta.validation.constraints.NotNull
 
 data class ForwardMessageRequest(
     @field:NotBlank
-    val fromChatId: String,
+    val fromChatId: String = "",
     @field:NotNull
-    val messageId: Int,
+    val messageId: Int = 0,
     @field:NotBlank
-    val toChatId: String
+    val toChatId: String = ""
 )

@@ -11,15 +11,15 @@ import jakarta.validation.constraints.Size
 data class UserRegistrationRequest(
     @field:Valid // Tells the validator to check the fields inside I18nString
     @field:NotNull // You might still want to ensure the object itself isn't null
-    val fullName: I18nString,
+    val fullName: I18nString = I18nString("", "", ""),
 
     @field:NotBlank(message = "{validation.email.notBlank}")
     @field:Email(message = "{validation.email.invalid}")
-    val email: String,
+    val email: String = "",
 
     @field:NotBlank(message = "{validation.password.notBlank}")
     @field:Size(min = 8, message = "{validation.password.size}")
-    val password: String
+    val password: String = "",
 )
 
 data class LoginRequest(
