@@ -12,4 +12,7 @@ interface UserRepository : JpaRepository<User, UUID> {
     fun findByTelegramId(chatId: String): Optional<User>
 
     fun existsByTelegramId(chatId: String): Boolean
+
+    // New method: Find all users with a non-null telegramId
+    fun findAllByTelegramIdIsNotNull(): List<User>
 }
