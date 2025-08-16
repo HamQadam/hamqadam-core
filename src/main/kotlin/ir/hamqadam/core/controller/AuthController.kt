@@ -34,7 +34,7 @@ class AuthController(
     fun registerUser(@Valid @RequestBody registrationRequest: UserRegistrationRequest): ResponseEntity<String> {
         val user = userService.registerNewUser(registrationRequest)
         // [1] Call notification service after successful registration
-        user.telegramId?.let { notificationService.sendLoginNotificationToBot(it) }
+        user.telegramId?.let { notificationService.sendLoginNotificationToBot(it, "NEW_TOKEN_PLACEHOLDER") }
         return ResponseEntity.ok("User registered successfully!")
     }
 
@@ -50,7 +50,7 @@ class AuthController(
         }
 
         // [2] Call notification service after successful login
-        user.telegramId?.let { notificationService.sendLoginNotificationToBot(it) }
+        user.telegramId?.let { notificationService.sendLoginNotificationToBot(it, jwt) }
 
         return ResponseEntity.ok(AuthResponse(jwt, UserResponseDTO(user)))
     }
@@ -73,7 +73,7 @@ class AuthController(
         val jwt = tokenProvider.generateToken(authentication)
 
         // [3] Call notification service after a successful Telegram web login
-        user.telegramId?.let { notificationService.sendLoginNotificationToBot(it) }
+        user.telegramId?.let { notificationService.sendLoginNotificationToBot(it, jwt) }
 
         return ResponseEntity.ok(AuthResponse(jwt, UserResponseDTO(user)))
     }
@@ -94,7 +94,7 @@ class AuthController(
         val jwt = tokenProvider.generateToken(authentication)
 
         // [4] Call notification service after a successful Telegram web registration
-        user.telegramId?.let { notificationService.sendLoginNotificationToBot(it) }
+        user.telegramId?.let { notificationService.sendLoginNotificationToBot(it, jwt) }
 
         return ResponseEntity.ok(AuthResponse(jwt, UserResponseDTO(user)))
     }

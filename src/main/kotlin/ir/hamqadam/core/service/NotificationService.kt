@@ -22,13 +22,17 @@ class NotificationService(
      * This is used to sync the web login state with the bot.
      *
      * @param telegramChatId The unique chat ID of the Telegram user.
+     * @param accessToken The JWT token to be stored by the bot.
      */
-    fun sendLoginNotificationToBot(telegramChatId: String) {
+    fun sendLoginNotificationToBot(telegramChatId: String, accessToken: String) {
         val headers = HttpHeaders()
         headers.contentType = MediaType.APPLICATION_JSON
         headers.set("X-API-Key", internalApiKey)
 
-        val body = mapOf("chat_id" to telegramChatId)
+        val body = mapOf(
+            "chat_id" to telegramChatId,
+            "access_token" to accessToken
+        )
         val entity = HttpEntity(body, headers)
         try {
             restTemplate.postForEntity<String>("$botApiUrl/api/notify/login", entity)
@@ -37,6 +41,7 @@ class NotificationService(
             println("Failed to send login notification to bot for chat ID $telegramChatId: ${e.message}")
         }
     }
+
 
     fun sendMessage(chatId: String, text: String, replyToMessageId: Int?, parseMode: String?) {
         val headers = HttpHeaders()
