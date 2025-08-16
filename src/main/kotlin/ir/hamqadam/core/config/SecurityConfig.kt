@@ -52,7 +52,7 @@ class SecurityConfig(
     fun corsConfigurationSource(): CorsConfigurationSource {
         val configuration = CorsConfiguration()
         // IMPORTANT: In production, restrict this to your frontend's domain.
-        configuration.allowedOrigins = listOf("http://localhost:3000", "http://localhost:4200", "https://hamqadam.cityscape.ir")
+        configuration.allowedOrigins = listOf("http://localhost:3000", "http://localhost:4200", "https://hamqadam.cityscape.ir", "https://stage.hamqadam.cityscape.ir")
         configuration.allowedMethods = listOf("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
         configuration.allowedHeaders = listOf("*")
         configuration.allowCredentials = true
