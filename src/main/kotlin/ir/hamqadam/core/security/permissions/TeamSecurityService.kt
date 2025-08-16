@@ -5,17 +5,21 @@ import ir.hamqadam.core.repository.UserRepository
 import org.springframework.security.core.userdetails.UsernameNotFoundException
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import java.util.UUID
+import java.util.*
 
 @Service("teamSecurityService") // The bean name must match the one used in @PreAuthorize
 @Transactional(readOnly = true)
 class TeamSecurityService(
     private val userRepository: UserRepository,
-    private val roleAssignmentRepository: RoleAssignmentRepository
+    private val roleAssignmentRepository: RoleAssignmentRepository,
 ) {
-    fun isTeamAdmin(teamId: UUID, username: String): Boolean {
-        val user = userRepository.findByEmail(username)
-            .orElseThrow { UsernameNotFoundException("User not found") }
+    fun isTeamAdmin(
+        teamId: UUID,
+        username: String,
+    ): Boolean {
+        val user =
+            userRepository.findByEmail(username)
+                ?: throw UsernameNotFoundException("User not found")
 
         // Check if a role assignment exists for this user, with the scope "TEAM",
         // the given teamId, and the role "TEAM_ADMIN".
@@ -23,7 +27,7 @@ class TeamSecurityService(
             user = user,
             scope = "TEAM",
             scopeId = teamId,
-            roleName = "TEAM_ADMIN"
+            roleName = "TEAM_ADMIN",
         )
     }
 }

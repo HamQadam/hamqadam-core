@@ -4,7 +4,6 @@ import ir.hamqadam.core.controller.dto.common.UserSummaryDTO
 import ir.hamqadam.core.controller.dto.project.ProjectResponseDTO
 import ir.hamqadam.core.controller.dto.team.TeamMemberDTO
 import ir.hamqadam.core.controller.dto.team.TeamResponseDTO
-import ir.hamqadam.core.controller.dto.user.UserResponseDTO
 import ir.hamqadam.core.model.identity.Team
 import ir.hamqadam.core.model.identity.User
 import ir.hamqadam.core.model.workflow.Project
@@ -42,18 +41,5 @@ fun Team.toResponseDTO(memberDetails: List<TeamMemberDTO>): TeamResponseDTO {
         members = memberDetails, // Pass the enriched list of members
         createdAt = this.createdAt,
         updatedAt = this.updatedAt
-    )
-}
-
-// Add this new mapper function
-fun User.toResponseDTO(): UserResponseDTO {
-    return UserResponseDTO(
-        id = this.id.toString(),
-        fullName = this.fullName,
-        email = this.email,
-        bio = this.bio,
-        skills = this.skills,
-        accountStatus = this.accountStatus,
-        createdAt = this.createdAt
     )
 }

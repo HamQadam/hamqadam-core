@@ -1,4 +1,5 @@
 package ir.hamqadam.core.security.permissions
+
 import ir.hamqadam.core.repository.ExpenseRepository
 import ir.hamqadam.core.repository.RoleAssignmentRepository
 import ir.hamqadam.core.repository.UserRepository
@@ -11,10 +12,13 @@ import java.util.*
 class FinancialSecurityService(
     private val userRepository: UserRepository,
     private val expenseRepository: ExpenseRepository,
-    private val roleAssignmentRepository: RoleAssignmentRepository
+    private val roleAssignmentRepository: RoleAssignmentRepository,
 ) {
-    fun canApproveExpense(expenseId: UUID, username: String): Boolean {
-        val user = userRepository.findByEmail(username).orElse(null) ?: return false
+    fun canApproveExpense(
+        expenseId: UUID,
+        username: String,
+    ): Boolean {
+        val user = userRepository.findByEmail(username) ?: return false
         val expense = expenseRepository.findById(expenseId).orElse(null) ?: return true // Let service handle 404
 
         // Check if user has PROJECT_ADMIN or TEAM_ADMIN role in the expense's parent scope
@@ -22,7 +26,7 @@ class FinancialSecurityService(
             user,
             expense.parentEntityType,
             expense.parentEntityId,
-            listOf("PROJECT_ADMIN", "TEAM_ADMIN")
+            listOf("PROJECT_ADMIN", "TEAM_ADMIN"),
         )
     }
 }

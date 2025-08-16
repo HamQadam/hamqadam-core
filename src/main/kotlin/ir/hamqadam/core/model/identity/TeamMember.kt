@@ -2,7 +2,6 @@ package ir.hamqadam.core.model.identity
 
 import jakarta.persistence.*
 import java.time.Instant
-import java.util.UUID
 
 /**
  * TeamMember is now a first-class Entity.
@@ -23,7 +22,7 @@ class TeamMember(
     val team: Team,
 
     @Enumerated(EnumType.STRING)
-    var statusInTeam: MemberStatus,
+    val statusInTeam: MemberStatus,
 
     val joinDate: Instant,
 
