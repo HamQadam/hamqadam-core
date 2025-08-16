@@ -24,7 +24,7 @@ class User(
     val id: UUID = UUID.randomUUID(),
 
     @Column(unique = true)
-    val telegramId: String?,
+    var telegramId: String?,
 
     @Column(unique = true)
     val email: String?,

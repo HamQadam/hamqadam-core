@@ -1,11 +1,18 @@
 package ir.hamqadam.core.service
 
+import ir.hamqadam.core.controller.dto.auth.TelegramRegisterCompleteRequest
 import ir.hamqadam.core.controller.dto.auth.UserRegistrationRequest
+import ir.hamqadam.core.exception.BadRequestException
+import ir.hamqadam.core.exception.UnauthorizedException
+import ir.hamqadam.core.model.auth.TelegramTempToken
+import ir.hamqadam.core.model.identity.AccountStatus
 import ir.hamqadam.core.model.identity.User
 import ir.hamqadam.core.model.rbac.RoleAssignment
 import ir.hamqadam.core.model.shared.AssignmentScope
+import ir.hamqadam.core.model.shared.I18nString
 import ir.hamqadam.core.repository.RoleAssignmentRepository
 import ir.hamqadam.core.repository.RoleRepository
+import ir.hamqadam.core.repository.TelegramTempTokenRepository
 import ir.hamqadam.core.repository.UserRepository
 import jakarta.validation.ValidationException
 import org.slf4j.Logger
@@ -13,6 +20,8 @@ import org.slf4j.LoggerFactory
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.time.Instant
+import java.time.LocalDateTime
 import java.util.*
 import kotlin.jvm.optionals.getOrNull
 
@@ -23,46 +32,149 @@ class UserService(
     private val passwordEncoder: PasswordEncoder,
     private val roleAssignmentRepository: RoleAssignmentRepository,
     private val roleRepository: RoleRepository,
+    private val telegramTempTokenRepository: TelegramTempTokenRepository
 ) {
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
+    /**
+     * Registers a new user with default role assignment.
+     * Throws an exception if the email is already in use.
+     *
+     * @param registrationRequest The DTO containing user registration details.
+     * @return The newly created User entity.
+     */
     fun registerNewUser(registrationRequest: UserRegistrationRequest): User {
         if (userRepository.existsByEmail(registrationRequest.email)) {
             throw ValidationException("auth.email.inUse")
         }
 
-        val savedUser =
-            userRepository.save(
-                User(
-                    email = registrationRequest.email,
-                    passwordHash = passwordEncoder.encode(registrationRequest.password),
-                    fullName = registrationRequest.fullName,
-                    telegramId = null,
-                    bio = null,
-                    skills = null,
-                ),
-            )
+        val newUser = User(
+            email = registrationRequest.email,
+            passwordHash = passwordEncoder.encode(registrationRequest.password),
+            fullName = registrationRequest.fullName,
+            telegramId = null,
+            bio = null,
+            skills = null,
+        )
 
-        // Assign default "USER" role
-        roleRepository.findByName("USER").ifPresent { userRole ->
-            val assignment =
-                RoleAssignment(
-                    user = savedUser,
-                    role = userRole,
-                    scope = AssignmentScope.SYSTEM, // Use the enum correctly
-                    scopeId = null, // System-wide role
-                )
-            roleAssignmentRepository.save(assignment)
-        }
+        val savedUser = userRepository.save(newUser)
+
+        assignDefaultUserRole(savedUser)
 
         logger.info("Registered new user with email: ${savedUser.email} and assigned USER role.")
+        return savedUser
+    }
+
+    /**
+     * Creates a temporary, one-time-use token for Telegram login/registration.
+     *
+     * @param chatId The unique Telegram chat ID.
+     * @return The generated temporary token string.
+     */
+    fun createTelegramTempToken(chatId: String): String {
+        val tempToken = TelegramTempToken(
+            chatId = chatId,
+            token = passwordEncoder.encode(chatId + LocalDateTime.now())
+        )
+        telegramTempTokenRepository.save(tempToken)
+        return tempToken.token
+    }
+
+    /**
+     * Finds and validates a user based on a one-time Telegram token.
+     *
+     * @param tempToken The temporary token received from the Telegram bot link.
+     * @return The User entity associated with the token.
+     * @throws UnauthorizedException If the token is invalid, expired, or no user is found.
+     */
+    @Transactional(readOnly = true)
+    fun findUserByTelegramTempToken(tempToken: String): User {
+        val tokenRecord = telegramTempTokenRepository.findByToken(tempToken)
+            .orElseThrow { UnauthorizedException("Invalid or expired token.") }
+
+        if (tokenRecord.expiresAt.isBefore(LocalDateTime.now())) {
+            telegramTempTokenRepository.delete(tokenRecord)
+            throw UnauthorizedException("Token has expired.")
+        }
+
+        val user = userRepository.findByTelegramId(tokenRecord.chatId)
+            .orElseThrow { UnauthorizedException("No user found for this token.") }
+
+        // Token is used, delete it to prevent reuse
+        telegramTempTokenRepository.delete(tokenRecord)
+        return user
+    }
+
+    /**
+     * Handles registration for a user coming from Telegram.
+     * If an account with the email already exists, it links the Telegram ID.
+     * Otherwise, it creates a new user account.
+     *
+     * @param request The DTO containing registration details and the temporary token.
+     * @return The User entity (newly created or updated).
+     */
+    fun registerNewUserFromTelegram(request: TelegramRegisterCompleteRequest): User {
+        val tokenRecord = telegramTempTokenRepository.findByToken(request.tempToken)
+            .orElseThrow { UnauthorizedException("Invalid or expired token.") }
+
+        if (tokenRecord.expiresAt.isBefore(LocalDateTime.now())) {
+            telegramTempTokenRepository.delete(tokenRecord)
+            throw UnauthorizedException("Token has expired.")
+        }
+
+        // Check if an account with this Telegram ID already exists
+        if (userRepository.existsByTelegramId(tokenRecord.chatId)) {
+            throw BadRequestException("An account is already linked to this Telegram ID.")
+        }
+
+        // Check if a user with this email already exists
+        val existingUser = userRepository.findByEmail(request.email)
+
+        val savedUser: User
+
+        if (existingUser != null) {
+            // Case 1: Existing user without a Telegram ID
+            existingUser.telegramId = tokenRecord.chatId
+            savedUser = userRepository.save(existingUser)
+            logger.info("Linked Telegram ID to existing user: ${savedUser.email}")
+        } else {
+            // Case 2: New user. Create a new account and link Telegram ID.
+            val newUser = User(
+                email = request.email,
+                passwordHash = passwordEncoder.encode(request.password),
+                telegramId = tokenRecord.chatId,
+                fullName = I18nString(en = request.username, fa = request.username, ar = request.username),
+                bio = null,
+                skills = null,
+                accountStatus = AccountStatus.ACTIVE,
+                createdAt = Instant.now(),
+                updatedAt = Instant.now(),
+            )
+            savedUser = userRepository.save(newUser)
+            assignDefaultUserRole(savedUser)
+            logger.info("Registered new user from Telegram with email: ${savedUser.email}")
+        }
+
+        // Token is used, delete it to prevent reuse
+        telegramTempTokenRepository.delete(tokenRecord)
         return savedUser
     }
 
     @Transactional(readOnly = true)
     fun findByEmail(email: String): User? = userRepository.findByEmail(email)
 
-    //    why is this uuid?
     @Transactional(readOnly = true)
     fun findById(id: UUID): User? = userRepository.findById(id).getOrNull()
+
+    private fun assignDefaultUserRole(user: User) {
+        roleRepository.findByName("USER").ifPresent { userRole ->
+            val assignment = RoleAssignment(
+                user = user,
+                role = userRole,
+                scope = AssignmentScope.SYSTEM,
+                scopeId = null,
+            )
+            roleAssignmentRepository.save(assignment)
+        }
+    }
 }

@@ -24,8 +24,29 @@ data class UserRegistrationRequest(
 
 data class LoginRequest(
     @field:NotBlank @field:Email
-    val email: String,
+    val email: String = "",
 
     @field:NotBlank
-    val password: String
+    val password: String = ""
+)
+
+data class TelegramLoginStartRequest(
+    @field:NotBlank
+    val chatId: String = ""
+)
+
+data class TelegramRegisterStartRequest(
+    @field:NotBlank
+    val chatId: String = ""
+)
+
+data class TelegramRegisterCompleteRequest(
+    @field:NotBlank
+    val tempToken: String = "",
+    @field:NotBlank
+    val email: String = "",
+    @field:NotBlank
+    val username: String = "",
+    @field:NotBlank
+    val password: String = ""
 )

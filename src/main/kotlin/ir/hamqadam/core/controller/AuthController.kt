@@ -1,53 +1,85 @@
 package ir.hamqadam.core.controller
 
-import ir.hamqadam.core.controller.dto.auth.AuthResponse
-import ir.hamqadam.core.controller.dto.auth.LoginRequest
-import ir.hamqadam.core.controller.dto.auth.UserRegistrationRequest
+import ir.hamqadam.core.controller.dto.auth.*
 import ir.hamqadam.core.controller.dto.user.UserResponseDTO
 import ir.hamqadam.core.exception.UnauthorizedException
 import ir.hamqadam.core.model.identity.User
 import ir.hamqadam.core.security.jwt.JwtTokenProvider
+import ir.hamqadam.core.service.UserDetailsService
 import ir.hamqadam.core.service.UserService
 import jakarta.validation.Valid
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.ResponseEntity
 import org.springframework.security.authentication.AuthenticationManager
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
 import org.springframework.security.core.context.SecurityContextHolder
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
+import java.net.URI
 
 @RestController
 @RequestMapping("/api/v1/auth")
 class AuthController(
     private val authenticationManager: AuthenticationManager,
     private val userService: UserService,
-    private val tokenProvider: JwtTokenProvider, // **FIXED: Removed duplicate injection**
+    private val userDetailsService: UserDetailsService, // Injected for getting authorities
+    private val tokenProvider: JwtTokenProvider,
+    @Value("\${hamqadam.url.frontend.base}") private val frontendBaseUrl: String,
+    @Value("\${hamqadam.url.frontend.login}") private val frontendLoginPath: String,
+    @Value("\${hamqadam.url.frontend.register}") private val frontendRegisterPath: String
 ) {
+    // EXISTING ENDPOINTS (UNCHANGED)
     @PostMapping("/register")
-    fun registerUser(
-        @Valid @RequestBody registrationRequest: UserRegistrationRequest,
-    ): ResponseEntity<String> {
+    fun registerUser(@Valid @RequestBody registrationRequest: UserRegistrationRequest): ResponseEntity<String> {
         userService.registerNewUser(registrationRequest)
         return ResponseEntity.ok("User registered successfully!")
     }
 
     @PostMapping("/login")
-    fun authenticateUser(
-        @Valid @RequestBody loginRequest: LoginRequest,
-    ): ResponseEntity<AuthResponse> {
+    fun authenticateUser(@Valid @RequestBody loginRequest: LoginRequest): ResponseEntity<AuthResponse> {
         val authentication =
-            authenticationManager.authenticate(
-                UsernamePasswordAuthenticationToken(loginRequest.email, loginRequest.password),
-            )
+            authenticationManager.authenticate(UsernamePasswordAuthenticationToken(loginRequest.email, loginRequest.password))
         SecurityContextHolder.getContext().authentication = authentication
         val jwt = tokenProvider.generateToken(authentication)
-
-        val user: User? = userService.findByEmail(loginRequest.email) // TODO(handle null case)
+        val user: User? = userService.findByEmail(loginRequest.email)
         if (user == null) {
-            throw UnauthorizedException("Username")
+            throw UnauthorizedException("User not found")
         }
+        return ResponseEntity.ok(AuthResponse(jwt, UserResponseDTO(user)))
+    }
+
+    // NEW ENDPOINTS FOR TELEGRAM INTEGRATION
+
+    @PostMapping("/telegram/login/start")
+    fun startTelegramLogin(@Valid @RequestBody telegramLoginStartRequest: TelegramLoginStartRequest): ResponseEntity<TelegramLoginStartResponse> {
+        val tempToken = userService.createTelegramTempToken(telegramLoginStartRequest.chatId)
+        val loginUrl = "$frontendBaseUrl$frontendLoginPath?token=$tempToken"
+        return ResponseEntity.ok(TelegramLoginStartResponse(loginUrl))
+    }
+
+    @GetMapping("/telegram/login/verify")
+    fun verifyTelegramLogin(@RequestParam tempToken: String): ResponseEntity<AuthResponse> {
+        val user = userService.findUserByTelegramTempToken(tempToken)
+        val userDetails = userDetailsService.loadUserByUsername(user.email!!) // Get authorities from user
+        val authentication = UsernamePasswordAuthenticationToken(userDetails, null, userDetails.authorities)
+        SecurityContextHolder.getContext().authentication = authentication
+        val jwt = tokenProvider.generateToken(authentication)
+        return ResponseEntity.ok(AuthResponse(jwt, UserResponseDTO(user)))
+    }
+
+    @PostMapping("/telegram/register/start")
+    fun startTelegramRegister(@Valid @RequestBody telegramRegisterStartRequest: TelegramRegisterStartRequest): ResponseEntity<TelegramRegisterStartResponse> {
+        val tempToken = userService.createTelegramTempToken(telegramRegisterStartRequest.chatId)
+        val registerUrl = "$frontendBaseUrl$frontendRegisterPath?token=$tempToken"
+        return ResponseEntity.ok(TelegramRegisterStartResponse(registerUrl))
+    }
+
+    @PostMapping("/telegram/register/complete")
+    fun completeTelegramRegister(@Valid @RequestBody telegramRegisterCompleteRequest: TelegramRegisterCompleteRequest): ResponseEntity<AuthResponse> {
+        val user = userService.registerNewUserFromTelegram(telegramRegisterCompleteRequest)
+        val userDetails = userDetailsService.loadUserByUsername(user.email!!)
+        val authentication = UsernamePasswordAuthenticationToken(userDetails, null, userDetails.authorities)
+        SecurityContextHolder.getContext().authentication = authentication
+        val jwt = tokenProvider.generateToken(authentication)
         return ResponseEntity.ok(AuthResponse(jwt, UserResponseDTO(user)))
     }
 }

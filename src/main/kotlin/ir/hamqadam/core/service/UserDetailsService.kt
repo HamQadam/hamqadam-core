@@ -33,18 +33,11 @@ class UserDetailsService(
     override fun loadUserByUsername(username: String): UserDetails {
         logger.debug("Attempting to load user by username: {}", username)
 
-        val user =
-            userRepository
-                .findByEmail(username)
-//                .orElseThrow {
-//                    logger.warn("User not found with email: {}", username)
-//                    UsernameNotFoundException("User not found with email: $username")
-//                }
-
-        if (user == null) {
-            logger.warn("User not found with email: {}", username)
-            throw UsernameNotFoundException("User not found with email: $username")
-        }
+        val user = userRepository.findByEmail(username)
+            ?: run {
+                logger.warn("User not found with email: {}", username)
+                throw UsernameNotFoundException("User not found with email: $username")
+            }
 
         // Fetch all role assignments for the user
         val roleAssignments = roleAssignmentRepository.findByUser(user)
@@ -57,7 +50,7 @@ class UserDetailsService(
                     assignment.role.permissions.map { permission ->
                         SimpleGrantedAuthority(permission.name)
                     }
-                }.toSet() // Use a Set to avoid duplicate authorities
+                }.toSet()
 
         logger.info("Successfully loaded user '{}' with authorities: {}", username, authorities)
 
