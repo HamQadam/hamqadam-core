@@ -5,6 +5,7 @@ import ir.hamqadam.core.controller.dto.user.UserResponseDTO
 import ir.hamqadam.core.exception.UnauthorizedException
 import ir.hamqadam.core.model.identity.User
 import ir.hamqadam.core.security.jwt.JwtTokenProvider
+import ir.hamqadam.core.service.NotificationService
 import ir.hamqadam.core.service.UserDetailsService
 import ir.hamqadam.core.service.UserService
 import jakarta.validation.Valid
@@ -23,6 +24,7 @@ class AuthController(
     private val userService: UserService,
     private val userDetailsService: UserDetailsService, // Injected for getting authorities
     private val tokenProvider: JwtTokenProvider,
+    private val notificationService: NotificationService,
     @Value("\${hamqadam.url.frontend.base}") private val frontendBaseUrl: String,
     @Value("\${hamqadam.url.frontend.login}") private val frontendLoginPath: String,
     @Value("\${hamqadam.url.frontend.register}") private val frontendRegisterPath: String
@@ -30,7 +32,9 @@ class AuthController(
     // EXISTING ENDPOINTS (UNCHANGED)
     @PostMapping("/register")
     fun registerUser(@Valid @RequestBody registrationRequest: UserRegistrationRequest): ResponseEntity<String> {
-        userService.registerNewUser(registrationRequest)
+        val user = userService.registerNewUser(registrationRequest)
+        // [1] Call notification service after successful registration
+        user.telegramId?.let { notificationService.sendLoginNotificationToBot(it) }
         return ResponseEntity.ok("User registered successfully!")
     }
 
@@ -44,6 +48,10 @@ class AuthController(
         if (user == null) {
             throw UnauthorizedException("User not found")
         }
+
+        // [2] Call notification service after successful login
+        user.telegramId?.let { notificationService.sendLoginNotificationToBot(it) }
+
         return ResponseEntity.ok(AuthResponse(jwt, UserResponseDTO(user)))
     }
 
@@ -63,6 +71,10 @@ class AuthController(
         val authentication = UsernamePasswordAuthenticationToken(userDetails, null, userDetails.authorities)
         SecurityContextHolder.getContext().authentication = authentication
         val jwt = tokenProvider.generateToken(authentication)
+
+        // [3] Call notification service after a successful Telegram web login
+        user.telegramId?.let { notificationService.sendLoginNotificationToBot(it) }
+
         return ResponseEntity.ok(AuthResponse(jwt, UserResponseDTO(user)))
     }
 
@@ -80,6 +92,10 @@ class AuthController(
         val authentication = UsernamePasswordAuthenticationToken(userDetails, null, userDetails.authorities)
         SecurityContextHolder.getContext().authentication = authentication
         val jwt = tokenProvider.generateToken(authentication)
+
+        // [4] Call notification service after a successful Telegram web registration
+        user.telegramId?.let { notificationService.sendLoginNotificationToBot(it) }
+
         return ResponseEntity.ok(AuthResponse(jwt, UserResponseDTO(user)))
     }
 }
