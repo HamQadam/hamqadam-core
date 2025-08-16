@@ -1,28 +1,21 @@
 // src/main/kotlin/ir/hamqadam/core/service/NotificationService.kt
 package ir.hamqadam.core.service
 
-import ir.hamqadam.core.controller.dto.telegram.ForwardMessageRequest
-import ir.hamqadam.core.controller.dto.telegram.SendPhotoRequest
-import ir.hamqadam.core.controller.dto.telegram.SendUserMessageRequest
-import ir.hamqadam.core.controller.dto.telegram.SendVideoRequest
 import org.springframework.beans.factory.annotation.Value
-import org.springframework.http.HttpEntity
-import org.springframework.http.HttpHeaders
-import org.springframework.http.MediaType
 import org.springframework.stereotype.Service
 import org.springframework.web.client.RestTemplate
 import org.springframework.web.client.postForEntity
+import org.springframework.http.HttpHeaders
+import org.springframework.http.HttpEntity
+import org.springframework.http.MediaType
 
-/**
- * Service to send notifications and messages to the Telegram bot backend.
- * This service acts as a secure intermediary between the Core API and the bot.
- */
 @Service
 class NotificationService(
     @Value("\${hamqadam.url.bot-api}") private val botApiUrl: String,
     @Value("\${hamqadam.bot.api-key}") private val internalApiKey: String
 ) {
     private val restTemplate = RestTemplate()
+
 
     /**
      * Sends a login notification to the Telegram bot for a specific user.
@@ -42,69 +35,33 @@ class NotificationService(
         }
     }
 
-    /**
-     * Sends a text message to a specified Telegram chat.
-     *
-     * @param request The DTO containing chat details and message content.
-     */
-    fun sendMessage(request: SendUserMessageRequest) {
-        val headers = createHeaders()
+    fun sendMessage(chatId: String, text: String, replyToMessageId: Int?, parseMode: String?) {
+        val headers = HttpHeaders()
+        headers.contentType = MediaType.APPLICATION_JSON
+        headers.set("X-API-Key", internalApiKey)
+
         val body = mapOf(
-            "chat_id" to request.chatId,
-            "message" to request.messageText,
-            "reply_to_message_id" to request.replyToMessageId,
-            "parse_mode" to request.parseMode
+            "chat_id" to chatId,
+            "message" to text,
+            "reply_to_message_id" to replyToMessageId,
+            "parse_mode" to parseMode
         )
+
         val entity = HttpEntity(body, headers)
         restTemplate.postForEntity<String>("$botApiUrl/api/messages/send", entity)
     }
 
-    /**
-     * Sends a photo to a specified Telegram chat.
-     *
-     * @param request The DTO containing chat details, photo URL, and optional caption.
-     */
-    fun sendPhoto(request: SendPhotoRequest) {
-        val headers = createHeaders()
-        val body = mapOf(
-            "chat_id" to request.chatId,
-            "photo_url" to request.photoUrl,
-            "caption" to request.caption,
-            "reply_to_message_id" to request.replyToMessageId
-        )
-        val entity = HttpEntity(body, headers)
-        restTemplate.postForEntity<String>("$botApiUrl/api/messages/send_photo", entity)
-    }
+    fun forwardMessage(fromChatId: String, messageId: Int, toChatId: String) {
+        val headers = HttpHeaders()
+        headers.contentType = MediaType.APPLICATION_JSON
+        headers.set("X-API-Key", internalApiKey)
 
-    /**
-     * Sends a video to a specified Telegram chat.
-     *
-     * @param request The DTO containing chat details, video URL, and optional caption.
-     */
-    fun sendVideo(request: SendVideoRequest) {
-        val headers = createHeaders()
         val body = mapOf(
-            "chat_id" to request.chatId,
-            "video_url" to request.videoUrl,
-            "caption" to request.caption,
-            "reply_to_message_id" to request.replyToMessageId
+            "from_chat_id" to fromChatId,
+            "message_id" to messageId,
+            "to_chat_id" to toChatId
         )
-        val entity = HttpEntity(body, headers)
-        restTemplate.postForEntity<String>("$botApiUrl/api/messages/send_video", entity)
-    }
 
-    /**
-     * Forwards a message from one Telegram chat to another.
-     *
-     * @param request The DTO containing source and destination chat IDs and the message ID.
-     */
-    fun forwardMessage(request: ForwardMessageRequest) {
-        val headers = createHeaders()
-        val body = mapOf(
-            "from_chat_id" to request.fromChatId,
-            "message_id" to request.messageId,
-            "to_chat_id" to request.toChatId
-        )
         val entity = HttpEntity(body, headers)
         restTemplate.postForEntity<String>("$botApiUrl/api/messages/forward", entity)
     }
