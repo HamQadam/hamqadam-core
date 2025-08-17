@@ -25,7 +25,7 @@ class RestExceptionHandler {
     ): ResponseEntity<ErrorDetails> {
         val errorDetails =
             ErrorDetails(
-                timestamp = Date.from(Instant.now()),
+                timestamp = Instant.now(), // FIXED
                 status = HttpStatus.NOT_FOUND.value(),
                 error = "Not Found",
                 message = ex.message ?: "Resource was not found.",
@@ -74,7 +74,7 @@ class RestExceptionHandler {
     ): ResponseEntity<ErrorDetails> {
         val errorDetails =
             ErrorDetails(
-                timestamp = Date.from(Instant.now()),
+                timestamp = Instant.now(), // FIXED
                 status = HttpStatus.INTERNAL_SERVER_ERROR.value(),
                 error = "Internal Server Error",
                 message = "An unexpected error occurred. Please contact support.",
@@ -90,7 +90,9 @@ class RestExceptionHandler {
 }
 
 // Data classes for structured error responses
-// data class ErrorDetails(val timestamp: Instant, val status: Int, val error: String, val message: String, val path: String)
+// FIXED: Uncommented the data class
+data class ErrorDetails(val timestamp: Instant, val status: Int, val error: String, val message: String, val path: String)
+
 data class ValidationErrorDetails(
     val timestamp: Instant,
     val status: Int,

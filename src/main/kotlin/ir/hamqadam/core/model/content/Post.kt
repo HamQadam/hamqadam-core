@@ -1,6 +1,5 @@
 package ir.hamqadam.core.model.content
 
-import Section
 import ir.hamqadam.core.model.identity.User
 import ir.hamqadam.core.model.shared.AuthorType
 import ir.hamqadam.core.model.shared.I18nString
@@ -12,15 +11,7 @@ import java.util.UUID
 
 /**
  * A versatile polymorphic content entity.
- *
- * A Post can exist independently (e.g., a blog article) or belong to another
- * entity like a Project or Team (e.g., a project description).
- * This "parent" relationship is managed via two fields:
- * - `parentEntityId`: Stores the UUID of the parent.
- * - `parentEntityType`: A string discriminator (e.g., "PROJECT", "TEAM")
- * to identify the parent's table.
- *
- * This approach avoids complex inheritance mapping and keeps the model flexible.
+ * A Post can exist independently or belong to another entity like a Project.
  */
 @Entity
 @Table(name = "posts")
@@ -28,17 +19,17 @@ class Post(
     @Id @GeneratedValue(strategy = GenerationType.AUTO)
     val id: UUID = UUID.randomUUID(),
 
-    // --- Polymorphic Parent Link ---
-    val parentEntityId: UUID?,
-    @Column(length = 50)
-    val parentEntityType: String?, // e.g., "PROJECT", "TEAM"
+    // --- Polymorphic Parent Link (FIXED: Changed to var) ---
+    @Column(name = "parent_entity_id")
+    var parentEntityId: UUID?,
+
+    @Column(name = "parent_entity_type", length = 50)
+    var parentEntityType: String?,
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     val postType: PostType,
 
-//    // --- Polymorphic Author Link ---
-//    val authorId: UUID,
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     val authorType: AuthorType,
@@ -47,31 +38,22 @@ class Post(
     @Column(columnDefinition = "jsonb", nullable = false)
     var title: I18nString,
 
-//    @OneToMany(mappedBy = "post", cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.LAZY)
-//    @OrderBy("displayOrder ASC")
-//    val sections: MutableList<Section> = mutableListOf(),
-
-
-    // --- AUTHOR FIX ---
-    // The authorId and authorType fields are now correctly represented by this single relationship
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "author_id", nullable = false)
     val author: User,
 
-
-    // Use TEXT type for potentially long content
     @Lob
     @Column(columnDefinition = "TEXT", nullable = false)
-    var contentBody: String, // Assuming content is Markdown or similar, not i18n for now.
-
+    var contentBody: String,
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    var status: PostStatus = PostStatus.DRAFT, // DRAFT, PUBLISHED, ARCHIVED
+    var status: PostStatus = PostStatus.DRAFT,
 
     @Column(nullable = false, updatable = false)
     val createdAt: Instant = Instant.now(),
-    var updatedAt: Instant = Instant.now(),
+
+    var updatedAt: Instant = Instant.now()
 )
 
 enum class PostType {

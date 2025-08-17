@@ -9,7 +9,7 @@ import ir.hamqadam.core.model.identity.Team
 import ir.hamqadam.core.model.identity.User
 import ir.hamqadam.core.model.workflow.Project
 
-// Using Kotlin Extension Functions for clean mapping
+// User Mappers
 fun User.toSummaryDTO(): UserSummaryDTO {
     return UserSummaryDTO(
         id = this.id.toString(),
@@ -22,14 +22,15 @@ fun User.toResponseDTO(): UserResponseDTO {
     return UserResponseDTO(
         id = this.id.toString(),
         fullName = this.fullName,
+        email = this.email,
+        bio = this.bio,
+        skills = this.skills,
         accountStatus = this.accountStatus,
         createdAt = this.createdAt,
-        email = null,
-        bio = null,
-        skills = null,
     )
 }
 
+// Project Mapper
 fun Project.toResponseDTO(creatorSummary: UserSummaryDTO): ProjectResponseDTO {
     return ProjectResponseDTO(
         id = this.id,
@@ -42,16 +43,14 @@ fun Project.toResponseDTO(creatorSummary: UserSummaryDTO): ProjectResponseDTO {
     )
 }
 
-// Mapper for Team entity to its Response DTO
-// Note: This implementation assumes you will fetch user details for members separately
-// to avoid N+1 query problems. For simplicity, it's not shown here.
+// Team Mapper
 fun Team.toResponseDTO(memberDetails: List<TeamMemberDTO>): TeamResponseDTO {
     return TeamResponseDTO(
         id = this.id,
         handle = this.handle,
         name = this.name,
         logoUrl = this.logoUrl,
-        members = memberDetails, // Pass the enriched list of members
+        members = memberDetails,
         createdAt = this.createdAt,
         updatedAt = this.updatedAt
     )

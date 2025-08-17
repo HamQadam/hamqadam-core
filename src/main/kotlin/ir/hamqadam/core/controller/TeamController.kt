@@ -1,26 +1,25 @@
 package ir.hamqadam.core.controller
 
+import ir.hamqadam.core.controller.dto.common.ApiResponse
 import ir.hamqadam.core.controller.dto.team.TeamCreationRequestDTO
 import ir.hamqadam.core.controller.dto.team.TeamInviteRequestDTO
 import ir.hamqadam.core.controller.dto.team.TeamResponseDTO
 import ir.hamqadam.core.exception.BadRequestException
-import ir.hamqadam.core.model.identity.Team
-// ... other DTO imports
-import ir.hamqadam.core.model.identity.User
-import ir.hamqadam.core.service.TeamServiceImpl
+import ir.hamqadam.core.service.TeamService
 import ir.hamqadam.core.service.UserService
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.annotation.AuthenticationPrincipal
+import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.web.bind.annotation.*
 import java.util.UUID
 
 @RestController
 @RequestMapping("/api/v1/teams")
 class TeamController(
-    private val teamService: TeamServiceImpl,
+    private val teamService: TeamService,
     private val userService: UserService
 ) {
 
@@ -28,14 +27,17 @@ class TeamController(
     @PreAuthorize("isAuthenticated()")
     fun createTeam(
         @Valid @RequestBody creationRequest: TeamCreationRequestDTO,
-        @AuthenticationPrincipal userDetails: org.springframework.security.core.userdetails.UserDetails
-    ): ResponseEntity<TeamResponseDTO> {
-        val actingUser = userService.findByEmail(userDetails.username) // User must exist
-        if (actingUser == null) {
-            throw BadRequestException("Username not found!")
-        }
+        @AuthenticationPrincipal userDetails: UserDetails
+    ): ResponseEntity<ApiResponse<TeamResponseDTO>> {
+        val actingUser = userService.findByEmail(userDetails.username)
+            ?: throw BadRequestException("Acting user not found.")
+
         val newTeam = teamService.createTeam(creationRequest, actingUser)
-        return ResponseEntity(newTeam.toResponseDTO(), HttpStatus.CREATED)
+        val responseDto = teamService.convertTeamToResponseDTO(newTeam) // Use service method for conversion
+
+        return ResponseEntity
+            .status(HttpStatus.CREATED)
+            .body(ApiResponse.success(responseDto))
     }
 
     @PostMapping("/{teamId}/invitations")
@@ -43,27 +45,16 @@ class TeamController(
     fun inviteUser(
         @PathVariable teamId: UUID,
         @Valid @RequestBody inviteRequest: TeamInviteRequestDTO,
-        @AuthenticationPrincipal userDetails: org.springframework.security.core.userdetails.UserDetails
-    ): ResponseEntity<TeamResponseDTO> {
+        @AuthenticationPrincipal userDetails: UserDetails
+    ): ResponseEntity<ApiResponse<TeamResponseDTO>> {
         val actingUser = userService.findByEmail(userDetails.username)
-        if (actingUser == null) {
-            throw BadRequestException("Username not found!")
-        }
+            ?: throw BadRequestException("Acting user not found.")
+
         val updatedTeam = teamService.inviteUserToTeam(teamId, inviteRequest.userIdToInvite, inviteRequest.roles, actingUser)
-        return ResponseEntity.ok(updatedTeam.toResponseDTO())
+        val responseDto = teamService.convertTeamToResponseDTO(updatedTeam)
+
+        return ResponseEntity.ok(ApiResponse.success(responseDto))
     }
 
-    // ... Implement all other endpoints from the Java version, such as:
-    // GET /{teamIdOrHandle}
-    // PUT /{teamId}
-    // DELETE /{teamId}/members/{memberId}
-    // POST /{teamId}/join
-    // ... etc.
-
-    private fun Team.toResponseDTO(): TeamResponseDTO? {
-        // Mapper logic to convert Entity to DTO
-        // This is where you would enrich the members list with user details
-        // for a better response, avoiding N+1 queries.
-        return null
-    }
+    // Other endpoints like GET /{teamId}, etc. would follow the same pattern
 }
