@@ -2,9 +2,15 @@ package ir.hamqadam.core.controller.gamification
 
 import ir.hamqadam.core.dto.common.ApiResponse
 import ir.hamqadam.core.dto.gamification.KudosCreationRequest
+import ir.hamqadam.core.dto.gamification.KudosResponseDTO
 import ir.hamqadam.core.exception.UnauthorizedException
-import ir.hamqadam.core.service.gamification.KudosService
+import ir.hamqadam.core.mapper.toSummaryDTO
+import ir.hamqadam.core.model.gamification.Kudos
 import ir.hamqadam.core.service.auth.UserService
+import ir.hamqadam.core.service.gamification.KudosService
+import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.security.SecurityRequirement
+import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -18,21 +24,36 @@ import org.springframework.web.bind.annotation.RestController
 
 @RestController
 @RequestMapping("/api/v1/gamification")
-class GamificationController (
+@Tag(name = "Gamification", description = "Endpoints for gamification features like Kudos.")
+@SecurityRequirement(name = "bearerAuth")
+class GamificationController(
     private val kudosService: KudosService,
     private val userService: UserService
 ) {
-    @PostMapping
+    @PostMapping("/kudos")
     @PreAuthorize("isAuthenticated()")
+    @Operation(summary = "Give kudos to another user")
     fun giveKudos(
         @Valid @RequestBody request: KudosCreationRequest,
         @AuthenticationPrincipal userDetails: UserDetails
-    ): ResponseEntity<ApiResponse<*>> {
+    ): ResponseEntity<ApiResponse<KudosResponseDTO>> {
         val giver = userService.findByEmail(userDetails.username)
-            ?: throw UnauthorizedException("User not found.")
+            ?: throw UnauthorizedException("auth.user.notFound")
 
         val kudos = kudosService.giveKudos(request, giver)
-        // In a real app, you'd return a KudosResponseDTO
-        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.Companion.success(kudos))
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(kudos.toDto()))
+    }
+
+    // --- Helper DTO Mapper ---
+    private fun Kudos.toDto(): KudosResponseDTO {
+        return KudosResponseDTO(
+            id = this.id,
+            giver = this.giver.toSummaryDTO(),
+            receiver = this.receiver.toSummaryDTO(),
+            message = this.message,
+            parentEntityId = this.scopeId,
+            parentEntityType = this.scopeType?.name, // This might need refinement based on service logic
+            createdAt = this.createdAt
+        )
     }
 }

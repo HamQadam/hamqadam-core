@@ -30,7 +30,7 @@ class Expense(
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "project_id")
-    val project: Project?,
+    val project: Project? = null,
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "submitted_by_user_id", nullable = false)

@@ -1,4 +1,4 @@
-package ir.hamqadam.core.service.security.jwt
+package ir.hamqadam.core.security.jwt
 
 import jakarta.servlet.FilterChain
 import jakarta.servlet.http.HttpServletRequest
@@ -30,9 +30,13 @@ class JwtAuthenticationFilter(
                 val username = claims.subject
 
                 // ** Extract authorities from the token's claims **
-                val authorities = (claims["auth"] as String).split(",")
-                    .map { SimpleGrantedAuthority(it) }
-                    .toList()
+                val authClaim = claims["auth"]
+                val authorities = if (authClaim is String && authClaim.isNotBlank()) {
+                    authClaim.split(",").map { SimpleGrantedAuthority(it.trim()) }
+                } else {
+                    // Return an empty list if the claim is missing or invalid
+                    emptyList()
+                }
 
                 // Create authentication object without a database call for authorities
                 val authentication = UsernamePasswordAuthenticationToken(

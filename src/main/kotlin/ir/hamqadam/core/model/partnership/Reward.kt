@@ -1,3 +1,5 @@
+package ir.hamqadam.core.model.partnership
+
 import jakarta.persistence.*
 import java.math.BigDecimal
 

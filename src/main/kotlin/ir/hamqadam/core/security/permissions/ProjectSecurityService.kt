@@ -1,4 +1,4 @@
-package ir.hamqadam.core.service.security.permissions
+package ir.hamqadam.core.security.permissions
 import ir.hamqadam.core.repository.rbac.RoleAssignmentRepository
 import ir.hamqadam.core.repository.identity.UserRepository
 import org.springframework.stereotype.Service

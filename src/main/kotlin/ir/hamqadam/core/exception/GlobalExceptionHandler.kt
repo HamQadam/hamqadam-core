@@ -8,6 +8,7 @@ import org.springframework.context.MessageSource
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.security.authentication.BadCredentialsException
+import org.springframework.security.authorization.AuthorizationDeniedException
 import org.springframework.security.core.AuthenticationException
 import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ControllerAdvice
@@ -115,6 +116,47 @@ class GlobalExceptionHandler(
         )
         return ResponseEntity(ApiResponse.failure(apiError), HttpStatus.FORBIDDEN)
     }
+
+    /**
+     * [NEW] Handles AccessDeniedException thrown by Spring Security's @PreAuthorize.
+     * This ensures that a proper 403 Forbidden response is sent instead of a 500 Internal Server Error.
+     * Returns HTTP 403 (Forbidden).
+     */
+    @ExceptionHandler(AccessDeniedException::class)
+    fun handleAccessDeniedException(
+        ex: AccessDeniedException,
+        request: WebRequest,
+    ): ResponseEntity<ApiResponse<Nothing>> {
+        logger.warn("Access Denied: User does not have the required authorities. Message: {}", ex.message)
+        val message = getMessage("error.accessDenied.default", request.locale)
+        val apiError = ApiError(
+            status = HttpStatus.FORBIDDEN.value(),
+            message = message
+        )
+        return ResponseEntity(ApiResponse.failure(apiError), HttpStatus.FORBIDDEN)
+    }
+
+
+    /**
+     * [NEW] Handles AuthorizationException thrown by Spring Security's @PreAuthorize.
+     * This ensures that a proper 403 Forbidden response is sent instead of a 500 Internal Server Error.
+     * Returns HTTP 403 (Forbidden).
+     */
+    @ExceptionHandler(AuthorizationDeniedException::class)
+    fun handleAuthorizationDeniedException(
+        ex: AuthorizationDeniedException,
+        request: WebRequest,
+    ): ResponseEntity<ApiResponse<Nothing>> {
+        logger.warn("Authorization Denied: User does not have the required authorities. Message: {}", ex.message)
+        val message = getMessage("error.accessDenied.default", request.locale)
+        val apiError = ApiError(
+            status = HttpStatus.FORBIDDEN.value(),
+            message = message
+        )
+        return ResponseEntity(ApiResponse.failure(apiError), HttpStatus.FORBIDDEN)
+    }
+
+
 
     /**
      * A catch-all handler for any other unhandled exceptions.

@@ -1,3 +1,5 @@
+package ir.hamqadam.core.model.partnership
+
 import ir.hamqadam.core.model.identity.User
 import jakarta.persistence.*
 import java.time.LocalDate

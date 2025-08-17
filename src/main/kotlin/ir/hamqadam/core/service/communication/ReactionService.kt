@@ -7,14 +7,20 @@ import ir.hamqadam.core.repository.communication.ReactionRepository
 import ir.hamqadam.core.service.BaseService
 import ir.hamqadam.core.service.util.PolymorphicTargetValidator
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
 
 @Service
+@Transactional
 class ReactionService(
     private val repository: ReactionRepository,
     private val validator: PolymorphicTargetValidator
 ) : BaseService<Reaction, UUID>(repository, "Reaction") {
 
+    /**
+     * Adds a reaction to an entity. If the user has already reacted to the same entity,
+     * it updates the reaction type.
+     */
     fun addOrUpdateReaction(request: ReactionRequest, reacter: User): Reaction {
         validator.validate(request.parentEntityType, request.parentEntityId)
 
@@ -27,10 +33,11 @@ class ReactionService(
                 reacter = reacter,
                 parentEntityId = request.parentEntityId,
                 parentEntityType = request.parentEntityType.uppercase(),
-                reactionType = request.reactionType
+                reactionType = request.reactionType.uppercase()
             )
         )
-        reaction.reactionType = request.reactionType // Update type if it exists
+        // Update type if it already exists
+        reaction.reactionType = request.reactionType.uppercase()
 
         return repository.save(reaction)
     }

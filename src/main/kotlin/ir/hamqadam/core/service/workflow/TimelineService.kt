@@ -1,11 +1,14 @@
 package ir.hamqadam.core.service.workflow
 
 import ir.hamqadam.core.model.identity.User
+import ir.hamqadam.core.model.workflow.Timeline
+import ir.hamqadam.core.model.workflow.TimelineEntry
 import ir.hamqadam.core.repository.workflow.TimelineEntryRepository
 import ir.hamqadam.core.repository.workflow.TimelineRepository
 import ir.hamqadam.core.service.BaseService
 import ir.hamqadam.core.service.notification.NotificationManager
 import org.springframework.stereotype.Service
+import java.time.Instant
 import java.util.UUID
 
 @Service
@@ -30,7 +33,9 @@ class TimelineService(
             timeline = timeline,
             entryEntityType = entryEntityType.uppercase(),
             entryEntityId = entryEntityId,
-            titleOverride = titleOverride
+            titleOverride = titleOverride,
+            startTime = Instant.now(),
+            endTime = null,
             // startTime and endTime would be set based on the entity
         )
         val savedEntry = timelineEntryRepository.save(entry)

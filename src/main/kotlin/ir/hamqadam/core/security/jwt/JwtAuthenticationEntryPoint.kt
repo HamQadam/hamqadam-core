@@ -1,4 +1,4 @@
-package ir.hamqadam.core.service.security.jwt
+package ir.hamqadam.core.security.jwt
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import jakarta.servlet.http.HttpServletRequest

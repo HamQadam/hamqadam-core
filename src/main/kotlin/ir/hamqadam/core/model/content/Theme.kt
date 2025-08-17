@@ -1,3 +1,5 @@
+package ir.hamqadam.core.model.content
+
 import jakarta.persistence.*
 import java.time.Instant
 import java.util.UUID

@@ -33,7 +33,7 @@ class Team(
     // **FIXED: This is now a standard One-to-Many relationship**
     @OneToMany(mappedBy = "team", cascade = [CascadeType.ALL], orphanRemoval = true)
     val members: MutableList<TeamMember> = mutableListOf(),
-    var logoUrl: String?,
+    var logoUrl: String? = null,
     @Enumerated(EnumType.STRING)
     val status: TeamStatus = TeamStatus.ACTIVE,
     @Column(nullable = false, updatable = false)

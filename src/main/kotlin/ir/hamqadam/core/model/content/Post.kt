@@ -21,10 +21,10 @@ class Post(
 
     // --- Polymorphic Parent Link (FIXED: Changed to var) ---
     @Column(name = "parent_entity_id")
-    var parentEntityId: UUID?,
+    var parentEntityId: UUID? = null,
 
     @Column(name = "parent_entity_type", length = 50)
-    var parentEntityType: String?,
+    var parentEntityType: String? = null,
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

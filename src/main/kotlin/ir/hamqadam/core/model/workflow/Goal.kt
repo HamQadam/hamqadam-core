@@ -1,3 +1,5 @@
+package ir.hamqadam.core.model.workflow
+
 import ir.hamqadam.core.model.workflow.Project
 import jakarta.persistence.Column
 import jakarta.persistence.Entity

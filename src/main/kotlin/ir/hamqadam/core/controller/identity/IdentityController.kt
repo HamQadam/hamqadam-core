@@ -4,76 +4,109 @@ import ir.hamqadam.core.dto.common.ApiResponse
 import ir.hamqadam.core.dto.identity.TeamCreationRequestDTO
 import ir.hamqadam.core.dto.identity.TeamInviteRequestDTO
 import ir.hamqadam.core.dto.identity.TeamResponseDTO
+import ir.hamqadam.core.dto.identity.TeamUpdateRequestDTO
 import ir.hamqadam.core.dto.identity.UserResponseDTO
 import ir.hamqadam.core.exception.BadRequestException
 import ir.hamqadam.core.mapper.toResponseDTO
 import ir.hamqadam.core.service.identity.TeamService
 import ir.hamqadam.core.service.auth.UserService
+import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.responses.ApiResponses
+import io.swagger.v3.oas.annotations.responses.ApiResponse as SwaggerApiResponse
+import io.swagger.v3.oas.annotations.security.SecurityRequirement
+import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.core.userdetails.UserDetails
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import java.security.Principal
 import java.util.UUID
 
 @RestController
 @RequestMapping("/api/v1/identity")
+@Tag(name = "Identity", description = "Endpoints for managing users and teams.")
+@SecurityRequirement(name = "bearerAuth")
 class IdentityController (
     private val teamService: TeamService,
     private val userService: UserService
 ) {
 
+    @Operation(summary = "Get current user profile", description = "Fetches the profile information of the currently authenticated user.")
+    @ApiResponses(value = [
+        SwaggerApiResponse(responseCode = "200", description = "Successful retrieval"),
+        SwaggerApiResponse(responseCode = "401", description = "Unauthorized")
+    ])
     @GetMapping("/me")
     @PreAuthorize("isAuthenticated()")
-    fun getCurrentUser(principal: Principal): ResponseEntity<UserResponseDTO> {
+    fun getCurrentUser(principal: Principal): ResponseEntity<ApiResponse<UserResponseDTO>> {
         val user = userService.findByEmail(principal.name)
-        if (user == null) {
-            throw BadRequestException("Username not found!")
-        }
-        return ResponseEntity.ok(user.toResponseDTO())
+            ?: throw BadRequestException("auth.user.notFound")
+        return ResponseEntity.ok(ApiResponse.success(user.toResponseDTO()))
     }
-    // ... other endpoints like GET /{userId}, PUT /me, etc.
 
-    @PostMapping
-    @PreAuthorize("isAuthenticated()")
+    @Operation(summary = "Create a new team", description = "Creates a new team and sets the creator as the admin.")
+    @ApiResponses(value = [
+        SwaggerApiResponse(responseCode = "201", description = "Team created successfully"),
+        SwaggerApiResponse(responseCode = "400", description = "Invalid input, e.g., handle already exists"),
+        SwaggerApiResponse(responseCode = "401", description = "Unauthorized")
+    ])
+    @PostMapping("/teams")
+    @PreAuthorize("isAuthenticated()") // Or a more specific permission like "team:create"
     fun createTeam(
         @Valid @RequestBody creationRequest: TeamCreationRequestDTO,
         @AuthenticationPrincipal userDetails: UserDetails
     ): ResponseEntity<ApiResponse<TeamResponseDTO>> {
         val actingUser = userService.findByEmail(userDetails.username)
-            ?: throw BadRequestException("Acting user not found.")
+            ?: throw BadRequestException("auth.user.notFound")
 
         val newTeam = teamService.createTeam(creationRequest, actingUser)
-        val responseDto = teamService.convertTeamToResponseDTO(newTeam) // Use service method for conversion
+        val responseDto = teamService.convertTeamToResponseDTO(newTeam)
 
         return ResponseEntity
             .status(HttpStatus.CREATED)
-            .body(ApiResponse.Companion.success(responseDto))
+            .body(ApiResponse.success(responseDto))
     }
 
-    @PostMapping("/{teamId}/invitations")
-    @PreAuthorize("@teamSecurityService.canInviteToTeam(#teamId, principal.username)")
+    @Operation(summary = "Update a team", description = "Updates a team's information. Requires 'TEAM_ADMIN' role.")
+    @ApiResponses(value = [
+        SwaggerApiResponse(responseCode = "200", description = "Team updated successfully"),
+        SwaggerApiResponse(responseCode = "403", description = "Forbidden, user is not a team admin"),
+        SwaggerApiResponse(responseCode = "404", description = "Team not found")
+    ])
+    @PutMapping("/teams/{teamId}")
+    @PreAuthorize("@teamSecurityService.isTeamAdmin(#teamId, principal.username)")
+    fun updateTeam(
+        @PathVariable teamId: UUID,
+        @Valid @RequestBody updateRequest: TeamUpdateRequestDTO
+    ): ResponseEntity<ApiResponse<TeamResponseDTO>> {
+        val updatedTeam = teamService.updateTeam(teamId, updateRequest)
+        val responseDto = teamService.convertTeamToResponseDTO(updatedTeam)
+        return ResponseEntity.ok(ApiResponse.success(responseDto))
+    }
+
+    @Operation(summary = "Invite a user to a team", description = "Sends an invitation to a user to join a team. Requires 'TEAM_ADMIN' role.")
+    @ApiResponses(value = [
+        SwaggerApiResponse(responseCode = "200", description = "Invitation sent successfully"),
+        SwaggerApiResponse(responseCode = "400", description = "User is already a member"),
+        SwaggerApiResponse(responseCode = "403", description = "Forbidden, user is not a team admin"),
+        SwaggerApiResponse(responseCode = "404", description = "Team or user not found")
+    ])
+    @PostMapping("/teams/{teamId}/invitations")
+    @PreAuthorize("@teamSecurityService.isTeamAdmin(#teamId, principal.username)")
     fun inviteUser(
         @PathVariable teamId: UUID,
         @Valid @RequestBody inviteRequest: TeamInviteRequestDTO,
         @AuthenticationPrincipal userDetails: UserDetails
     ): ResponseEntity<ApiResponse<TeamResponseDTO>> {
         val actingUser = userService.findByEmail(userDetails.username)
-            ?: throw BadRequestException("Acting user not found.")
+            ?: throw BadRequestException("auth.user.notFound")
 
         val updatedTeam = teamService.inviteUserToTeam(teamId, inviteRequest.userIdToInvite, inviteRequest.roles, actingUser)
         val responseDto = teamService.convertTeamToResponseDTO(updatedTeam)
 
-        return ResponseEntity.ok(ApiResponse.Companion.success(responseDto))
+        return ResponseEntity.ok(ApiResponse.success(responseDto))
     }
-
-    // Other endpoints like GET /{teamId}, etc. would follow the same pattern
 }

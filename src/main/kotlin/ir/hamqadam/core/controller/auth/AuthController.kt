@@ -14,7 +14,8 @@ import ir.hamqadam.core.model.identity.User
 import ir.hamqadam.core.service.notification.NotificationService
 import ir.hamqadam.core.service.auth.UserDetailsService
 import ir.hamqadam.core.service.auth.UserService
-import ir.hamqadam.core.service.security.jwt.JwtTokenProvider
+import ir.hamqadam.core.security.jwt.JwtTokenProvider
+import ir.hamqadam.core.service.rbac.RbacService
 import jakarta.validation.Valid
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.ResponseEntity
@@ -36,6 +37,7 @@ class AuthController(
     private val userService: UserService,
     private val userDetailsService: UserDetailsService, // Injected for getting authorities
     private val tokenProvider: JwtTokenProvider,
+    private val rbacService: RbacService,
     private val notificationService: NotificationService,
     @Value("\${hamqadam.url.frontend.base}") private val frontendBaseUrl: String,
     @Value("\${hamqadam.url.frontend.login}") private val frontendLoginPath: String,
@@ -69,7 +71,8 @@ class AuthController(
         // [2] Call notification service after successful login
         user.telegramId?.let { notificationService.sendLoginNotificationToBot(it, jwt) }
 
-        return ResponseEntity.ok(AuthResponse(jwt, UserResponseDTO(user)))
+        val roles = rbacService.getUserRoles(user)
+        return ResponseEntity.ok(AuthResponse(jwt, roles, UserResponseDTO(user)))
     }
 
     // NEW ENDPOINTS FOR TELEGRAM INTEGRATION
@@ -92,7 +95,8 @@ class AuthController(
         // [3] Call notification service after a successful Telegram web login
         user.telegramId?.let { notificationService.sendLoginNotificationToBot(it, jwt) }
 
-        return ResponseEntity.ok(AuthResponse(jwt, UserResponseDTO(user)))
+        val roles = rbacService.getUserRoles(user)
+        return ResponseEntity.ok(AuthResponse(jwt, roles, UserResponseDTO(user)))
     }
 
     @PostMapping("/telegram/register/start")
@@ -113,7 +117,9 @@ class AuthController(
         // [4] Call notification service after a successful Telegram web registration
         user.telegramId?.let { notificationService.sendLoginNotificationToBot(it, jwt) }
 
-        return ResponseEntity.ok(AuthResponse(jwt, UserResponseDTO(user)))
+        val roles = rbacService.getUserRoles(user)
+
+        return ResponseEntity.ok(AuthResponse(jwt, roles, UserResponseDTO(user)))
     }
 
     @GetMapping("/verify-email")

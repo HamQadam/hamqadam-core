@@ -10,11 +10,6 @@ import org.springframework.boot.CommandLineRunner
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 
-/**
- * A component that runs on application startup to seed the database with essential data,
- * such as permissions and roles. This ensures that the application has the necessary
- * RBAC structure to function correctly from the very beginning.
- */
 @Component
 class DataInitializer(
     private val permissionRepository: PermissionRepository,
@@ -27,65 +22,75 @@ class DataInitializer(
 
     @Transactional
     override fun run(vararg args: String?) {
-        logger.info("Starting database initialization...")
+        logger.info("Starting database initialization for RBAC...")
 
-        // 1. Create all necessary permissions
+        // 1. Create all necessary permissions with more granularity
         val permissions = createPermissions(
+            // User & System Permissions
+            "admin:access",       // Access to admin panel
+            "user:read",          // View user profiles
+
+            // Project Permissions
             "project:create", "project:read", "project:update", "project:delete",
+            "project:manage_members",
+
+            // Team Permissions
             "team:create", "team:read", "team:update", "team:delete",
             "team:manage_members",
-            "financial:read", "financial:manage"
+
+            // Task Permissions
+            "task:create", "task:assign", "task:update_status",
+
+            // Financial Permissions
+            "expense:create", "expense:read", "expense:approve", "expense:reject",
+
+            // Admin Permissions
+            "admin:access", "admin:read", "admin:update", "admin:delete", "admin:manage_members",
         )
 
         // 2. Create roles and assign permissions to them
-        createRoleIfNotExists("USER", "Default role for all registered users", setOf(
-            permissions.first { it.name == "project:read" }
-        )) // project:read
-        createRoleIfNotExists("ADMIN", "System administrator with all permissions", permissions.toSet())
-        createRoleIfNotExists("TEAM_ADMIN", "Administrator of a specific team", setOf(
+        val userPermissions = setOf(
+            permissions.first { it.name == "project:read" },
             permissions.first { it.name == "team:read" },
-            permissions.first { it.name == "team:update" },
-            permissions.first { it.name == "team:manage_members" }
-        ))
+            permissions.first { it.name == "user:read" },
+            permissions.first { it.name == "expense:create" }
+        )
+        createRoleIfNotExists("USER", "Default role for all registered users", userPermissions)
 
-        logger.info("Database initialization complete.")
+        val projectAdminPermissions = permissions.filter { it.name.startsWith("project:") || it.name.startsWith("task:") }.toSet()
+        createRoleIfNotExists("PROJECT_ADMIN", "Administrator of a specific project", projectAdminPermissions)
+
+        val teamAdminPermissions = permissions.filter { it.name.startsWith("team:") }.toSet()
+        createRoleIfNotExists("TEAM_ADMIN", "Administrator of a specific team", teamAdminPermissions)
+
+        // System Admin gets all permissions
+        createRoleIfNotExists("ADMIN", "System administrator with all permissions", permissions.toSet())
+
+        logger.info("RBAC initialization complete.")
     }
 
-
+    // createPermissions and createRoleIfNotExists methods remain the same
     private fun createPermissions(vararg names: String): Set<Permission> {
         val permissions = names.map { name ->
-            // findByName() returns an Optional<Permission>
-            // Use .orElseGet() to either get the existing permission
-            // or create and save a new one if it doesn't exist.
             permissionRepository.findByName(name).orElseGet {
                 permissionRepository.save(Permission(name = name))
             }
-        }.toSet() // This will now correctly be a Set<Permission>
+        }.toSet()
 
         logger.info("Ensured ${permissions.size} permissions exist.")
         return permissions
     }
 
     private fun createRoleIfNotExists(name: String, description: String, permissions: Set<Permission>) {
-        // Use findByName which returns an Optional, then check if it's empty.
         if (roleRepository.findByName(name).isEmpty) {
-            // 1. Create the Role entity with an EMPTY set of permissions first.
             val newRole = Role(
                 name = name,
                 description = description,
                 permissions = mutableSetOf()
             )
-
-            // 2. Save the Role. Now it exists in the database and is managed by JPA.
             val savedRole = roleRepository.save(newRole)
-
-            // 3. Now, add the permissions to the managed entity.
             savedRole.permissions.addAll(permissions)
-
-            // 4. Save again. This time, JPA knows the Role exists and will
-            // correctly update the join table with the new permission links.
             roleRepository.save(savedRole)
-
             logger.info("Created role: {}", name)
         }
     }

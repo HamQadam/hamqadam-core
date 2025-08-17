@@ -24,10 +24,10 @@ class User(
     val id: UUID = UUID.randomUUID(),
 
     @Column(unique = true)
-    var telegramId: String?,
+    var telegramId: String? = null,
 
     @Column(unique = true)
-    val email: String?,
+    val email: String? = null,
 
     var passwordHash: String? = null,
 
@@ -40,7 +40,7 @@ class User(
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb")
-    var bio: I18nString?,
+    var bio: I18nString? = null,
 
     @Enumerated(EnumType.STRING)
     var accountStatus: AccountStatus = AccountStatus.PENDING_VERIFICATION,
@@ -48,7 +48,7 @@ class User(
     // Storing a list of simple strings in a jsonb array
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb")
-    var skills: List<String>?,
+    var skills: List<String>? = null,
 
     @Column(nullable = false, updatable = false)
     val createdAt: Instant = Instant.now(),

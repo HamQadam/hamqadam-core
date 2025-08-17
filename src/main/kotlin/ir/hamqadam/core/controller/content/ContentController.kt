@@ -1,31 +1,29 @@
 package ir.hamqadam.core.controller.content
 
 import ir.hamqadam.core.dto.common.ApiResponse
-import ir.hamqadam.core.dto.content.CommentCreationRequest
-import ir.hamqadam.core.dto.content.PostCreationRequest
-import ir.hamqadam.core.dto.content.PostDto
-import ir.hamqadam.core.dto.content.ReactionRequest
+import ir.hamqadam.core.dto.content.*
 import ir.hamqadam.core.exception.UnauthorizedException
+import ir.hamqadam.core.mapper.toSummaryDTO
+import ir.hamqadam.core.service.auth.UserService
+import ir.hamqadam.core.service.communication.ReactionService
 import ir.hamqadam.core.service.content.CommentService
 import ir.hamqadam.core.service.content.PostService
-import ir.hamqadam.core.service.communication.ReactionService
-import ir.hamqadam.core.service.auth.UserService
+import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.security.SecurityRequirement
+import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.core.userdetails.UserDetails
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
-import java.util.UUID
+import org.springframework.web.bind.annotation.*
+import java.util.*
 
 @RestController
 @RequestMapping("/api/v1/content")
+@Tag(name = "Content", description = "Endpoints for managing posts, comments, and reactions.")
+@SecurityRequirement(name = "bearerAuth")
 class ContentController(
     private val postService: PostService,
     private val commentService: CommentService,
@@ -35,33 +33,77 @@ class ContentController(
     // --- POST Endpoints ---
     @PostMapping("/posts")
     @PreAuthorize("isAuthenticated()")
-    fun createPost(@Valid @RequestBody request: PostCreationRequest, @AuthenticationPrincipal userDetails: UserDetails): ResponseEntity<ApiResponse<PostDto>> {
-        val author = userService.findByEmail(userDetails.username) ?: throw UnauthorizedException("User not found")
+    @Operation(summary = "Create a new post")
+    fun createPost(@Valid @RequestBody request: PostCreationRequest, @AuthenticationPrincipal userDetails: UserDetails): ResponseEntity<ApiResponse<PostResponseDTO>> {
+        val author = userService.findByEmail(userDetails.username) ?: throw UnauthorizedException("auth.user.notFound")
         val post = postService.createPost(request, author)
-        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.Companion.success(post.toDto()))
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(post.toDto()))
     }
 
     @GetMapping("/posts/{id}")
-    fun getPost(@PathVariable id: UUID): ResponseEntity<ApiResponse<PostDto>> {
+    @PreAuthorize("isAuthenticated()") // Or make it public depending on requirements
+    @Operation(summary = "Get a post by ID")
+    fun getPost(@PathVariable id: UUID): ResponseEntity<ApiResponse<PostResponseDTO>> {
         val post = postService.findById(id)
-        return ResponseEntity.ok(ApiResponse.Companion.success(post.toDto()))
+        return ResponseEntity.ok(ApiResponse.success(post.toDto()))
     }
 
-    // --- COMMENT Endpoints ---
+    // --- COMMENT Endpoints (from previous step) ---
     @PostMapping("/comments")
     @PreAuthorize("isAuthenticated()")
-    fun addComment(@Valid @RequestBody request: CommentCreationRequest, @AuthenticationPrincipal userDetails: UserDetails): ResponseEntity<ApiResponse<CommentDto>> {
-        val author = userService.findByEmail(userDetails.username) ?: throw UnauthorizedException("User not found")
+    @Operation(summary = "Add a comment to an entity")
+    fun addComment(@Valid @RequestBody request: CommentCreationRequest, @AuthenticationPrincipal userDetails: UserDetails): ResponseEntity<ApiResponse<CommentResponseDTO>> {
+        val author = userService.findByEmail(userDetails.username) ?: throw UnauthorizedException("auth.user.notFound")
         val comment = commentService.addComment(request, author)
-        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.Companion.success(comment.toDto()))
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(comment.toDto()))
     }
 
     // --- REACTION Endpoints ---
     @PostMapping("/reactions")
     @PreAuthorize("isAuthenticated()")
-    fun addReaction(@Valid @RequestBody request: ReactionRequest, @AuthenticationPrincipal userDetails: UserDetails): ResponseEntity<ApiResponse<ReactionDto>> {
-        val reacter = userService.findByEmail(userDetails.username) ?: throw UnauthorizedException("User not found")
+    @Operation(summary = "Add or update a reaction to an entity")
+    fun addReaction(@Valid @RequestBody request: ReactionRequest, @AuthenticationPrincipal userDetails: UserDetails): ResponseEntity<ApiResponse<ReactionResponseDTO>> {
+        val reacter = userService.findByEmail(userDetails.username) ?: throw UnauthorizedException("auth.user.notFound")
         val reaction = reactionService.addOrUpdateReaction(request, reacter)
-        return ResponseEntity.ok(ApiResponse.Companion.success(reaction.toDto()))
+        return ResponseEntity.ok(ApiResponse.success(reaction.toDto()))
+    }
+
+    // --- Helper DTO Mappers ---
+    // (In a real project, these would be in a dedicated mapper file)
+    private fun ir.hamqadam.core.model.content.Post.toDto(): PostResponseDTO {
+        return PostResponseDTO(
+            id = this.id,
+            title = this.title,
+            contentBody = this.contentBody,
+            author = this.author.toSummaryDTO(),
+            postType = this.postType,
+            status = this.status,
+            parentEntityId = this.parentEntityId,
+            parentEntityType = this.parentEntityType,
+            createdAt = this.createdAt,
+            updatedAt = this.updatedAt
+        )
+    }
+
+    private fun ir.hamqadam.core.model.content.Comment.toDto(): CommentResponseDTO {
+        return CommentResponseDTO(
+            id = this.id,
+            content = this.content,
+            author = this.author.toSummaryDTO(),
+            parentEntityId = this.parentEntityId,
+            parentEntityType = this.parentEntityType,
+            parentCommentId = this.parentComment?.id,
+            createdAt = this.createdAt
+        )
+    }
+
+    private fun ir.hamqadam.core.model.communication.Reaction.toDto(): ReactionResponseDTO {
+        return ReactionResponseDTO(
+            id = this.id,
+            reactionType = this.reactionType,
+            reacter = this.reacter.toSummaryDTO(),
+            parentEntityId = this.parentEntityId,
+            parentEntityType = this.parentEntityType
+        )
     }
 }

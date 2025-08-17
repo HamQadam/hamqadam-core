@@ -13,7 +13,7 @@ class Poll(
     @Column(nullable = false) var question: String,
     @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "creator_id", nullable = false) val creator: User,
     @OneToMany(mappedBy = "poll", cascade = [CascadeType.ALL], orphanRemoval = true) var options: MutableList<PollOption> = mutableListOf(),
-    var closesAt: Instant?,
+    var closesAt: Instant? = null,
     val createdAt: Instant = Instant.now()
 )
 

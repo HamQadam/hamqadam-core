@@ -1,3 +1,5 @@
+package ir.hamqadam.core.model.reporting
+
 import ir.hamqadam.core.model.identity.User
 import ir.hamqadam.core.model.workflow.Project
 import jakarta.persistence.Column
