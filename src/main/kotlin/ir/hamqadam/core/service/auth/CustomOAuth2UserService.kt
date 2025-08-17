@@ -3,8 +3,8 @@ package ir.hamqadam.core.service.auth
 import ir.hamqadam.core.model.identity.AccountStatus
 import ir.hamqadam.core.model.identity.User
 import ir.hamqadam.core.model.shared.I18nString
-import ir.hamqadam.core.repository.UserRepository
-import ir.hamqadam.core.service.UserService
+import ir.hamqadam.core.repository.identity.UserRepository
+import ir.hamqadam.core.service.auth.UserService
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest
 import org.springframework.security.oauth2.core.user.OAuth2User

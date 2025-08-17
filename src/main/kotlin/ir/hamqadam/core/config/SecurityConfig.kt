@@ -1,7 +1,7 @@
 package ir.hamqadam.core.config
 
-import ir.hamqadam.core.security.jwt.JwtAuthenticationEntryPoint
-import ir.hamqadam.core.security.jwt.JwtAuthenticationFilter
+import ir.hamqadam.core.service.security.jwt.JwtAuthenticationEntryPoint
+import ir.hamqadam.core.service.security.jwt.JwtAuthenticationFilter
 import ir.hamqadam.core.service.auth.CustomOAuth2UserService
 import ir.hamqadam.core.service.auth.OAuth2AuthenticationSuccessHandler
 import org.springframework.context.annotation.Bean

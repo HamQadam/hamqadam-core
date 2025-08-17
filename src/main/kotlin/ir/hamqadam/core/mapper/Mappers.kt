@@ -1,10 +1,10 @@
 package ir.hamqadam.core.mapper
 
-import ir.hamqadam.core.controller.dto.common.UserSummaryDTO
-import ir.hamqadam.core.controller.dto.project.ProjectResponseDTO
-import ir.hamqadam.core.controller.dto.team.TeamMemberDTO
-import ir.hamqadam.core.controller.dto.team.TeamResponseDTO
-import ir.hamqadam.core.controller.dto.user.UserResponseDTO
+import ir.hamqadam.core.dto.common.UserSummaryDTO
+import ir.hamqadam.core.dto.workflow.ProjectResponseDTO
+import ir.hamqadam.core.dto.identity.TeamMemberDTO
+import ir.hamqadam.core.dto.identity.TeamResponseDTO
+import ir.hamqadam.core.dto.identity.UserResponseDTO
 import ir.hamqadam.core.model.identity.Team
 import ir.hamqadam.core.model.identity.User
 import ir.hamqadam.core.model.workflow.Project

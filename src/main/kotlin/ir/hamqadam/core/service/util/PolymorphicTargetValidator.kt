@@ -2,6 +2,11 @@ package ir.hamqadam.core.service.util
 import ir.hamqadam.core.exception.BadRequestException
 import ir.hamqadam.core.exception.ResourceNotFoundException
 import ir.hamqadam.core.repository.*
+import ir.hamqadam.core.repository.communication.QuestionRepository
+import ir.hamqadam.core.repository.content.CommentRepository
+import ir.hamqadam.core.repository.content.PostRepository
+import ir.hamqadam.core.repository.workflow.ProjectRepository
+import ir.hamqadam.core.repository.workflow.TaskRepository
 import org.springframework.stereotype.Component
 import java.util.*
 

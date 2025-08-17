@@ -1,8 +1,7 @@
 package ir.hamqadam.core.service.auth
 
-import ir.hamqadam.core.repository.UserRepository
-import ir.hamqadam.core.security.jwt.JwtTokenProvider
-import ir.hamqadam.core.service.UserDetailsService
+import ir.hamqadam.core.service.security.jwt.JwtTokenProvider
+import ir.hamqadam.core.service.auth.UserDetailsService
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.beans.factory.annotation.Value

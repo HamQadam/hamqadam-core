@@ -1,3 +1,4 @@
+import ir.hamqadam.core.model.workflow.TimelineVisibility
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
@@ -29,4 +30,3 @@ class Timeline(
     @Enumerated(EnumType.STRING) @Column(nullable = false) var visibility: TimelineVisibility = TimelineVisibility.PRIVATE,
     val createdAt: Instant = Instant.now()
 )
-enum class TimelineVisibility { PRIVATE, MEMBERS_ONLY, PUBLIC }
