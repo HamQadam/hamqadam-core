@@ -1,0 +1,97 @@
+package ir.hamqadam.core.config
+
+import ir.hamqadam.core.model.rbac.Permission
+import ir.hamqadam.core.model.rbac.Role
+import ir.hamqadam.core.repository.rbac.PermissionRepository
+import ir.hamqadam.core.repository.rbac.RoleRepository
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
+import org.springframework.boot.CommandLineRunner
+import org.springframework.stereotype.Component
+import org.springframework.transaction.annotation.Transactional
+
+@Component
+class DataInitializer(
+    private val permissionRepository: PermissionRepository,
+    private val roleRepository: RoleRepository
+) : CommandLineRunner {
+
+    companion object {
+        private val logger: Logger = LoggerFactory.getLogger(DataInitializer::class.java)
+    }
+
+    @Transactional
+    override fun run(vararg args: String?) {
+        logger.info("Starting database initialization for RBAC...")
+
+        // 1. Create all necessary permissions with more granularity
+        val permissions = createPermissions(
+            // User & System Permissions
+            "admin:access",       // Access to admin panel
+            "user:read",          // View user profiles
+
+            // Project Permissions
+            "project:create", "project:read", "project:update", "project:delete",
+            "project:manage_members",
+
+            // Team Permissions
+            "team:create", "team:read", "team:update", "team:delete",
+            "team:manage_members",
+
+            // Task Permissions
+            "task:create", "task:assign", "task:update_status",
+
+            // Financial Permissions
+            "expense:create", "expense:read", "expense:approve", "expense:reject",
+
+            // Admin Permissions
+            "admin:access", "admin:read", "admin:update", "admin:delete", "admin:manage_members",
+        )
+
+        // 2. Create roles and assign permissions to them
+        val userPermissions = setOf(
+            permissions.first { it.name == "project:read" },
+            permissions.first { it.name == "team:read" },
+            permissions.first { it.name == "user:read" },
+            permissions.first { it.name == "expense:create" }
+        )
+        createRoleIfNotExists("USER", "Default role for all registered users", userPermissions)
+
+        val projectAdminPermissions = permissions.filter { it.name.startsWith("project:") || it.name.startsWith("task:") }.toSet()
+        createRoleIfNotExists("PROJECT_ADMIN", "Administrator of a specific project", projectAdminPermissions)
+
+        val teamAdminPermissions = permissions.filter { it.name.startsWith("team:") }.toSet()
+        createRoleIfNotExists("TEAM_ADMIN", "Administrator of a specific team", teamAdminPermissions)
+
+        // System Admin gets all permissions
+        createRoleIfNotExists("ADMIN", "System administrator with all permissions", permissions.toSet())
+
+        logger.info("RBAC initialization complete.")
+    }
+
+    // createPermissions and createRoleIfNotExists methods remain the same
+    private fun createPermissions(vararg names: String): Set<Permission> {
+        val permissions = names.map { name ->
+            permissionRepository.findByName(name).orElseGet {
+                permissionRepository.save(Permission(name = name))
+            }
+        }.toSet()
+
+        logger.info("Ensured ${permissions.size} permissions exist.")
+        return permissions
+    }
+
+    private fun createRoleIfNotExists(name: String, description: String, permissions: Set<Permission>) {
+        if (roleRepository.findByName(name).isEmpty) {
+            val newRole = Role(
+                name = name,
+                description = description,
+                permissions = mutableSetOf()
+            )
+            val savedRole = roleRepository.save(newRole)
+            savedRole.permissions.addAll(permissions)
+            roleRepository.save(savedRole)
+            logger.info("Created role: {}", name)
+        }
+    }
+}

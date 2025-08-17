@@ -1,0 +1,114 @@
+package ir.hamqadam.core.controller.workflow
+
+import ir.hamqadam.core.dto.common.ApiResponse
+import ir.hamqadam.core.dto.workflow.*
+import ir.hamqadam.core.exception.UnauthorizedException
+import ir.hamqadam.core.mapper.toSummaryDTO
+import ir.hamqadam.core.service.auth.UserService
+import ir.hamqadam.core.service.workflow.ProjectService
+import ir.hamqadam.core.service.workflow.TaskService
+import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.security.SecurityRequirement
+import io.swagger.v3.oas.annotations.tags.Tag
+import jakarta.validation.Valid
+import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
+import org.springframework.security.access.prepost.PreAuthorize
+import org.springframework.security.core.annotation.AuthenticationPrincipal
+import org.springframework.security.core.userdetails.UserDetails
+import org.springframework.web.bind.annotation.*
+import java.util.*
+
+@RestController
+@RequestMapping("/api/v1/workflow")
+@Tag(name = "Workflow", description = "Endpoints for managing projects and tasks.")
+@SecurityRequirement(name = "bearerAuth")
+class WorkflowController(
+    private val userService: UserService,
+    private val projectService: ProjectService,
+    private val taskService: TaskService
+) {
+    // --- PROJECT Endpoints ---
+
+    @PostMapping("/projects")
+    @PreAuthorize("hasAuthority('project:create')")
+    @Operation(summary = "Create a new project")
+    fun createProject(
+        @Valid @RequestBody request: ProjectCreationRequest,
+        @AuthenticationPrincipal userDetails: UserDetails
+    ): ResponseEntity<ApiResponse<ProjectResponseDTO>> {
+        val creator = userService.findByEmail(userDetails.username)
+            ?: throw UnauthorizedException("auth.user.notFound")
+
+        val newProject = projectService.createProject(request, creator)
+        val responseDto = ProjectResponseDTO(
+            id = newProject.id,
+            name = newProject.name,
+            descriptivePostId = newProject.descriptivePost.id,
+            status = newProject.status.name,
+            creator = creator.toSummaryDTO(),
+            createdAt = newProject.createdAt,
+            updatedAt = newProject.updatedAt
+        )
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(responseDto))
+    }
+
+    @GetMapping("/projects/{id}")
+    @PreAuthorize("hasAuthority('project:read')")
+    @Operation(summary = "Get a project by its ID")
+    fun getProjectById(@PathVariable id: UUID): ResponseEntity<ApiResponse<ProjectResponseDTO>> {
+        val project = projectService.findById(id)
+        val creator = project.descriptivePost.author
+        val responseDto = ProjectResponseDTO(
+            id = project.id,
+            name = project.name,
+            descriptivePostId = project.descriptivePost.id,
+            status = project.status.name,
+            creator = creator.toSummaryDTO(),
+            createdAt = project.createdAt,
+            updatedAt = project.updatedAt
+        )
+        return ResponseEntity.ok(ApiResponse.success(responseDto))
+    }
+
+    // --- TASK Endpoints ---
+
+    @PostMapping("/tasks")
+    @PreAuthorize("@projectSecurityService.canManageProject(#request.projectId, principal.username)")
+    @Operation(summary = "Create a new task in a project")
+    fun createTask(
+        @Valid @RequestBody request: TaskCreationRequest,
+        @AuthenticationPrincipal userDetails: UserDetails
+    ): ResponseEntity<ApiResponse<TaskResponseDTO>> {
+        val creator = userService.findByEmail(userDetails.username)
+            ?: throw UnauthorizedException("auth.user.notFound")
+        val task = taskService.createTask(request, creator)
+        val response = TaskResponseDTO(
+            id = task.id,
+            title = task.title,
+            status = task.status,
+            project = ProjectSummaryDTO(task.project.id, task.project.name),
+            assignee = task.assignee?.toSummaryDTO(),
+            createdAt = task.createdAt,
+            updatedAt = task.updatedAt
+        )
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(response))
+    }
+
+    @GetMapping("/tasks/{id}")
+    @PreAuthorize("isAuthenticated()") // In a real scenario, check if user is a member of the task's project
+    @Operation(summary = "Get a task by its ID")
+    fun getTaskById(@PathVariable id: UUID): ResponseEntity<ApiResponse<TaskResponseDTO>> {
+        val task = taskService.findById(id)
+        val response = TaskResponseDTO(
+            id = task.id,
+            title = task.title,
+            status = task.status,
+            project = ProjectSummaryDTO(task.project.id, task.project.name),
+            assignee = task.assignee?.toSummaryDTO(),
+            createdAt = task.createdAt,
+            updatedAt = task.updatedAt
+        )
+        return ResponseEntity.ok(ApiResponse.success(response))
+    }
+}
