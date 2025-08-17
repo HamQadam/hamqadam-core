@@ -15,6 +15,7 @@ import org.springframework.security.authentication.AuthenticationManager
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.web.bind.annotation.*
+import org.springframework.web.servlet.view.RedirectView
 import java.net.URI
 
 @RestController
@@ -97,5 +98,13 @@ class AuthController(
         user.telegramId?.let { notificationService.sendLoginNotificationToBot(it, jwt) }
 
         return ResponseEntity.ok(AuthResponse(jwt, UserResponseDTO(user)))
+    }
+
+    @GetMapping("/verify-email")
+    fun verifyEmail(@RequestParam("token") token: String): RedirectView {
+        userService.verifyUser(token)
+        // Redirect to a frontend page that shows a "verification successful" message
+        val redirectUrl = "$frontendBaseUrl$frontendLoginPath?verified=true"
+        return RedirectView(redirectUrl)
     }
 }

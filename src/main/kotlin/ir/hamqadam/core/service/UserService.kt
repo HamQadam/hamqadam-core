@@ -5,6 +5,7 @@ import ir.hamqadam.core.controller.dto.auth.UserRegistrationRequest
 import ir.hamqadam.core.exception.BadRequestException
 import ir.hamqadam.core.exception.UnauthorizedException
 import ir.hamqadam.core.model.auth.TelegramTempToken
+import ir.hamqadam.core.model.auth.VerificationToken
 import ir.hamqadam.core.model.identity.AccountStatus
 import ir.hamqadam.core.model.identity.User
 import ir.hamqadam.core.model.rbac.RoleAssignment
@@ -14,6 +15,7 @@ import ir.hamqadam.core.repository.RoleAssignmentRepository
 import ir.hamqadam.core.repository.RoleRepository
 import ir.hamqadam.core.repository.TelegramTempTokenRepository
 import ir.hamqadam.core.repository.UserRepository
+import ir.hamqadam.core.repository.VerificationTokenRepository
 import jakarta.validation.ValidationException
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -22,6 +24,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
 import java.time.LocalDateTime
+import java.time.temporal.ChronoUnit
 import java.util.*
 import kotlin.jvm.optionals.getOrNull
 
@@ -32,7 +35,9 @@ class UserService(
     private val passwordEncoder: PasswordEncoder,
     private val roleAssignmentRepository: RoleAssignmentRepository,
     private val roleRepository: RoleRepository,
-    private val telegramTempTokenRepository: TelegramTempTokenRepository
+    private val telegramTempTokenRepository: TelegramTempTokenRepository,
+    private val verificationTokenRepository: VerificationTokenRepository,
+    private val emailService: EmailService // Inject new EmailService
 ) {
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
@@ -52,16 +57,20 @@ class UserService(
             email = registrationRequest.email,
             passwordHash = passwordEncoder.encode(registrationRequest.password),
             fullName = registrationRequest.fullName,
+            accountStatus = AccountStatus.PENDING_VERIFICATION, // Status is pending now
             telegramId = null,
             bio = null,
             skills = null,
         )
 
         val savedUser = userRepository.save(newUser)
-
         assignDefaultUserRole(savedUser)
 
-        logger.info("Registered new user with email: ${savedUser.email} and assigned USER role.")
+        // Send verification email
+        val token = createVerificationToken(savedUser)
+        emailService.sendVerificationEmail(savedUser.email!!, token)
+
+        logger.info("Registered new user with email: {} and sent verification email.", savedUser.email)
         return savedUser
     }
 
@@ -166,7 +175,38 @@ class UserService(
     @Transactional(readOnly = true)
     fun findById(id: UUID): User? = userRepository.findById(id).getOrNull()
 
-    private fun assignDefaultUserRole(user: User) {
+
+    fun verifyUser(token: String): User {
+        val verificationToken = verificationTokenRepository.findByToken(token)
+            .orElseThrow { BadRequestException("Invalid verification token.") }
+
+        if (verificationToken.expiryDate.isBefore(Instant.now())) {
+            throw BadRequestException("Verification token has expired.")
+        }
+
+        val user = verificationToken.user
+        user.accountStatus = AccountStatus.ACTIVE
+        userRepository.save(user)
+
+        // Delete the token so it cannot be used again
+        verificationTokenRepository.delete(verificationToken)
+
+        logger.info("User with email {} has been successfully verified.", user.email)
+        return user
+    }
+
+    private fun createVerificationToken(user: User): String {
+        val token = UUID.randomUUID().toString()
+        val verificationToken = VerificationToken(
+            token = token,
+            user = user,
+            expiryDate = Instant.now().plus(24, ChronoUnit.HOURS) // Token valid for 24 hours
+        )
+        verificationTokenRepository.save(verificationToken)
+        return token
+    }
+
+    public fun assignDefaultUserRole(user: User) {
         roleRepository.findByName("USER").ifPresent { userRole ->
             val assignment = RoleAssignment(
                 user = user,

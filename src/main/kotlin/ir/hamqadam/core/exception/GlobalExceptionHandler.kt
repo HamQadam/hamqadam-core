@@ -75,6 +75,12 @@ class GlobalExceptionHandler(
         return ResponseEntity(ApiResponse.failure(apiError), HttpStatus.FORBIDDEN)
     }
 
+
+
+    /**
+     * A catch-all handler for any other unhandled exceptions.
+     * Returns HTTP 500 (Internal Server Error).
+     */
     @ExceptionHandler(Exception::class)
     fun handleGlobalException(
         ex: Exception,
@@ -87,6 +93,7 @@ class GlobalExceptionHandler(
         )
         return ResponseEntity(ApiResponse.failure(apiError), HttpStatus.INTERNAL_SERVER_ERROR)
     }
+
 
     /**
      * Retrieves a localized message from the message source.
