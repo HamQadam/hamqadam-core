@@ -7,18 +7,47 @@ import org.slf4j.LoggerFactory
 import org.springframework.context.MessageSource
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.security.authentication.BadCredentialsException
+import org.springframework.security.core.AuthenticationException
 import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ControllerAdvice
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.context.request.WebRequest
 import java.util.*
 
+/**
+ * The single, centralized global exception handler for the entire application.
+ * It provides consistent, structured JSON error responses for all types of exceptions.
+ */
 @ControllerAdvice
 class GlobalExceptionHandler(
     private val messageSource: MessageSource,
 ) {
     val logger: Logger = LoggerFactory.getLogger(GlobalExceptionHandler::class.java)
 
+    /**
+     * Handles authentication failures, such as bad credentials.
+     * This is the FIX for the 500 error on login failure.
+     * Returns HTTP 401 (Unauthorized).
+     */
+    @ExceptionHandler(value = [AuthenticationException::class, BadCredentialsException::class])
+    fun handleAuthenticationException(
+        ex: Exception, // Catching the parent is enough
+        request: WebRequest,
+    ): ResponseEntity<ApiResponse<Nothing>> {
+        logger.warn("Authentication failed: {}", ex.message)
+        val message = getMessage("auth.user.notFound", request.locale) // Use a generic message for security
+        val apiError = ApiError(
+            status = HttpStatus.UNAUTHORIZED.value(),
+            message = message
+        )
+        return ResponseEntity(ApiResponse.failure(apiError), HttpStatus.UNAUTHORIZED)
+    }
+
+    /**
+     * Handles cases where a requested resource is not found.
+     * Returns HTTP 404 (Not Found).
+     */
     @ExceptionHandler(ResourceNotFoundException::class)
     fun handleResourceNotFoundException(
         ex: ResourceNotFoundException,
@@ -33,6 +62,10 @@ class GlobalExceptionHandler(
         return ResponseEntity(ApiResponse.failure(apiError), HttpStatus.NOT_FOUND)
     }
 
+    /**
+     * Handles general bad requests.
+     * Returns HTTP 400 (Bad Request).
+     */
     @ExceptionHandler(BadRequestException::class)
     fun handleBadRequestException(
         ex: BadRequestException,
@@ -47,6 +80,10 @@ class GlobalExceptionHandler(
         return ResponseEntity(ApiResponse.failure(apiError), HttpStatus.BAD_REQUEST)
     }
 
+    /**
+     * Handles validation errors from @Valid annotation on DTOs.
+     * Returns HTTP 400 (Bad Request).
+     */
     @ExceptionHandler(MethodArgumentNotValidException::class)
     fun handleMethodArgumentNotValid(
         ex: MethodArgumentNotValidException,
@@ -62,20 +99,22 @@ class GlobalExceptionHandler(
         return ResponseEntity(ApiResponse.failure(apiError), HttpStatus.BAD_REQUEST)
     }
 
+    /**
+     * Handles authorization failures where a user is authenticated but not permitted.
+     * Returns HTTP 403 (Forbidden).
+     */
     @ExceptionHandler(UnauthorizedException::class)
     fun handleUnauthorizedException(
         ex: UnauthorizedException,
         request: WebRequest,
     ): ResponseEntity<ApiResponse<Nothing>> {
-        logger.warn("Unauthorized access attempt: {}", ex.message)
+        logger.warn("Authorization failed (Forbidden): {}", ex.message)
         val apiError = ApiError(
             status = HttpStatus.FORBIDDEN.value(),
             message = ex.message ?: getMessage("error.accessDenied.default", request.locale)
         )
         return ResponseEntity(ApiResponse.failure(apiError), HttpStatus.FORBIDDEN)
     }
-
-
 
     /**
      * A catch-all handler for any other unhandled exceptions.
@@ -86,7 +125,7 @@ class GlobalExceptionHandler(
         ex: Exception,
         request: WebRequest,
     ): ResponseEntity<ApiResponse<Nothing>> {
-        logger.error("An unexpected error occurred: ", ex)
+        logger.error("An unexpected internal server error occurred: ", ex)
         val apiError = ApiError(
             status = HttpStatus.INTERNAL_SERVER_ERROR.value(),
             message = getMessage("error.unexpected.default", request.locale)
@@ -94,11 +133,6 @@ class GlobalExceptionHandler(
         return ResponseEntity(ApiResponse.failure(apiError), HttpStatus.INTERNAL_SERVER_ERROR)
     }
 
-
-    /**
-     * Retrieves a localized message from the message source.
-     * FIXED: Ensures a non-null string is always returned.
-     */
     private fun getMessage(code: String, locale: Locale, vararg args: Any): String {
         return messageSource.getMessage(code, args, "An unexpected error occurred.", locale).orEmpty()
     }
