@@ -3,6 +3,7 @@ package ir.hamqadam.core.config
 import ir.hamqadam.core.security.jwt.JwtAuthenticationEntryPoint
 import ir.hamqadam.core.security.jwt.JwtAuthenticationFilter
 import ir.hamqadam.core.service.auth.CustomOAuth2UserService
+import ir.hamqadam.core.service.auth.OAuth2AuthenticationFailureHandler
 import ir.hamqadam.core.service.auth.OAuth2AuthenticationSuccessHandler
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -37,7 +38,8 @@ class SecurityConfig(
     private val jwtAuthenticationEntryPoint: JwtAuthenticationEntryPoint,
     private val jwtAuthenticationFilter: JwtAuthenticationFilter,
     private val customOAuth2UserService: CustomOAuth2UserService,
-    private val oAuth2AuthenticationSuccessHandler: OAuth2AuthenticationSuccessHandler
+    private val oAuth2AuthenticationSuccessHandler: OAuth2AuthenticationSuccessHandler,
+    private val oAuth2AuthenticationFailureHandler: OAuth2AuthenticationFailureHandler // <-- Inject the new handler
 ) {
 
     @Bean
@@ -84,7 +86,7 @@ class SecurityConfig(
             .authorizeHttpRequests { auth ->
                 auth
                     // Public endpoints for authentication, registration, and API docs
-                    .requestMatchers("/api/v1/auth/**", "/oauth2/**", "/login/**").permitAll()
+                    .requestMatchers("/api/v1/auth/**", "/oauth2/**", "/login/oauth2/code/**").permitAll()
                     .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**", "/v3/api-docs").permitAll()
                     // Any other request must be authenticated
                     .anyRequest().authenticated()
@@ -93,8 +95,7 @@ class SecurityConfig(
                 oauth2
                     .userInfoEndpoint { it.userService(customOAuth2UserService) }
                     .successHandler(oAuth2AuthenticationSuccessHandler)
-                // You can add a failure handler as well
-                // .failureHandler(oAuth2AuthenticationFailureHandler)
+                    .failureHandler(oAuth2AuthenticationFailureHandler)
             }
 
         // Add the JWT filter before the standard UsernamePasswordAuthenticationFilter
