@@ -23,14 +23,6 @@ class JwtAuthenticationFilter(
         response: HttpServletResponse,
         filterChain: FilterChain
     ) {
-        // *** START OF THE FIX ***
-        // If the request is for OAuth2, skip JWT processing entirely.
-        if (request.servletPath.startsWith("/login/oauth2/") || request.servletPath.startsWith("/oauth2/")) {
-            filterChain.doFilter(request, response)
-            return
-        }
-        // *** END OF THE FIX ***
-
         try {
             val jwt = getJwtFromRequest(request)
             if (StringUtils.hasText(jwt) && tokenProvider.validateToken(jwt)) {
