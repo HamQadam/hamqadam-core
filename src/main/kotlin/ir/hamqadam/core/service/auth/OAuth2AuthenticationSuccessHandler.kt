@@ -24,6 +24,9 @@ class OAuth2AuthenticationSuccessHandler(
         response: HttpServletResponse,
         authentication: Authentication
     ) {
+        print("-------------- Success --------------")
+        print(authentication.name)
+        print(authentication.principal.toString())
         // The principal is an OAuth2User, not UserDetails.
         val oAuth2User = authentication.principal as OAuth2User
         val email = oAuth2User.attributes["email"] as String
