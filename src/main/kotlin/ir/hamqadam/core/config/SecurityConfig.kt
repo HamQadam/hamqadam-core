@@ -102,7 +102,7 @@ class SecurityConfig(
                         it.authorizationRequestRepository(httpCookieOAuth2AuthorizationRequestRepository) // <-- استفاده از مخزن کوکی
                     }
                     .redirectionEndpoint{
-                        it.baseUri("/oauth2/callback/*") // مسیر بازگشت از گوگل
+                        it.baseUri("/login/oauth2/code/*") // مسیر بازگشت از گوگل
                     }
                     .userInfoEndpoint { it.userService(customOAuth2UserService) }
                     .successHandler(oAuth2AuthenticationSuccessHandler)
