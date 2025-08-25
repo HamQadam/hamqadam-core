@@ -22,9 +22,12 @@ class CustomOAuth2UserService(
 
     @Transactional
     override fun loadUser(userRequest: OAuth2UserRequest): OAuth2User {
+        print("------------------------- loading user -------------------------")
         val oAuth2User = super.loadUser(userRequest)
         val attributes = oAuth2User.attributes
         val email = attributes["email"] as String? ?: throw IllegalArgumentException("Email not found from OAuth2 provider")
+
+        print(email)
 
         // Find or create the user in your local database
         val user = userRepository.findByEmail(email) ?: registerNewOAuth2User(attributes)
