@@ -1,5 +1,6 @@
 package ir.hamqadam.core.config
 
+import ir.hamqadam.core.security.HttpCookieOAuth2AuthorizationRequestRepository
 import ir.hamqadam.core.security.jwt.JwtAuthenticationEntryPoint
 import ir.hamqadam.core.security.jwt.JwtAuthenticationFilter
 import ir.hamqadam.core.service.auth.CustomOAuth2UserService
@@ -39,7 +40,8 @@ class SecurityConfig(
     private val jwtAuthenticationFilter: JwtAuthenticationFilter,
     private val customOAuth2UserService: CustomOAuth2UserService,
     private val oAuth2AuthenticationSuccessHandler: OAuth2AuthenticationSuccessHandler,
-    private val oAuth2AuthenticationFailureHandler: OAuth2AuthenticationFailureHandler // <-- Inject the new handler
+    private val oAuth2AuthenticationFailureHandler: OAuth2AuthenticationFailureHandler, // <-- Inject the new handler
+    private val httpCookieOAuth2AuthorizationRequestRepository: HttpCookieOAuth2AuthorizationRequestRepository // <-- تزریق مخزن جدید
 ) {
 
     @Bean
@@ -74,6 +76,10 @@ class SecurityConfig(
             .cors { it.configurationSource(corsConfigurationSource()) }
             // ** 2. Disable CSRF as we are using JWT (stateless) **
             .csrf { it.disable() }
+            .formLogin { it.disable() } // Disable default form login
+            .httpBasic { it.disable() } // Disable HTTP Basic
+            .formLogin { it.disable() }
+            .httpBasic { it.disable() }
             // ** 3. Configure exception handling for authentication **
             .exceptionHandling {
                 it.authenticationEntryPoint(jwtAuthenticationEntryPoint)
@@ -93,6 +99,13 @@ class SecurityConfig(
             }
             .oauth2Login { oauth2 ->
                 oauth2
+                    .authorizationEndpoint {
+                        it.baseUri("/oauth2/authorize") // مسیر شروع لاگین
+                        it.authorizationRequestRepository(httpCookieOAuth2AuthorizationRequestRepository) // <-- استفاده از مخزن کوکی
+                    }
+                    .redirectionEndpoint{
+                        it.baseUri("/login/oauth2/code/*") // مسیر بازگشت از گوگل
+                    }
                     .userInfoEndpoint { it.userService(customOAuth2UserService) }
                     .successHandler(oAuth2AuthenticationSuccessHandler)
                     .failureHandler(oAuth2AuthenticationFailureHandler)
