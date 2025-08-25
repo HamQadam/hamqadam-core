@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.security.core.Authentication
+import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.security.oauth2.core.user.OAuth2User
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler
 import org.springframework.stereotype.Component
@@ -22,20 +23,15 @@ class OAuth2AuthenticationSuccessHandler(
         response: HttpServletResponse,
         authentication: Authentication
     ) {
-        val oAuth2User = authentication.principal as OAuth2User
-        val email = oAuth2User.attributes["email"] as String
+        // Now, authentication.principal will be the UserDetails object loaded by your UserDetailsService
+        val userDetails = authentication.principal as UserDetails
 
-        // Load user details to get authorities
-        val userDetails = userDetailsService.loadUserByUsername(email)
+        // The JwtTokenProvider expects an Authentication object, so we can pass the one we have
+        val token = jwtTokenProvider.generateToken(authentication)
 
-        // Create a new Authentication object for token generation
-        val authForToken = org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
-            userDetails, null, userDetails.authorities
-        )
-
-        val token = jwtTokenProvider.generateToken(authForToken)
         val targetUrl = UriComponentsBuilder.fromUriString(frontendBaseUrl)
-            .queryParam("token", token)
+            .path("/login") // Redirect to the login page which can handle the token
+            .queryParam("oauth_token", token) // Use a distinct query param
             .build().toUriString()
 
         clearAuthenticationAttributes(request)
