@@ -18,6 +18,7 @@ import io.swagger.v3.oas.annotations.tags.Tag
 import ir.hamqadam.core.dto.identity.UserProfileUpdateRequestDTO
 import ir.hamqadam.core.exception.UnauthorizedException
 import ir.hamqadam.core.repository.identity.UserRepository
+import ir.hamqadam.core.service.identity.IdentityService
 import jakarta.validation.Valid
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
