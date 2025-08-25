@@ -15,6 +15,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses
 import io.swagger.v3.oas.annotations.responses.ApiResponse as SwaggerApiResponse
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag
+import ir.hamqadam.core.dto.identity.UserProfileUpdateRequestDTO
+import ir.hamqadam.core.exception.UnauthorizedException
 import ir.hamqadam.core.repository.identity.UserRepository
 import jakarta.validation.Valid
 import org.springframework.data.domain.Page
@@ -36,10 +38,12 @@ class IdentityController (
     private val teamService: TeamService,
     private val userService: UserService,
     private val userRepository: UserRepository,
+    private val identityService: IdentityService // Inject new service
 ) {
 
     @GetMapping("/users")
     @Operation(summary = "List all users (paginated)")
+    @PreAuthorize("hasAuthority('admin:access')") // Secure this endpoint
     fun getAllUsers(pageable: Pageable): ResponseEntity<ApiResponse<Page<UserResponseDTO>>> {
         val usersPage = userRepository.findAll(pageable).map { it.toResponseDTO() }
         return ResponseEntity.ok(ApiResponse.success(usersPage))
@@ -56,6 +60,18 @@ class IdentityController (
         val user = userService.findByEmail(principal.name)
             ?: throw BadRequestException("auth.user.notFound")
         return ResponseEntity.ok(ApiResponse.success(user.toResponseDTO()))
+    }
+
+    @PutMapping("/me")
+    @PreAuthorize("isAuthenticated()")
+    @Operation(summary = "Update current user's profile")
+    fun updateCurrentUser(
+        principal: Principal,
+        @Valid @RequestBody request: UserProfileUpdateRequestDTO
+    ): ResponseEntity<ApiResponse<UserResponseDTO>> {
+        val user = userService.findByEmail(principal.name) ?: throw UnauthorizedException("auth.user.notFound")
+        val updatedUser = identityService.updateUserProfile(user, request)
+        return ResponseEntity.ok(ApiResponse.success(updatedUser.toResponseDTO()))
     }
 
     @Operation(summary = "Create a new team", description = "Creates a new team and sets the creator as the admin.")

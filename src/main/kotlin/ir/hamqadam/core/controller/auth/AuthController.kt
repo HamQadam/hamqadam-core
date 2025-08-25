@@ -1,5 +1,6 @@
 package ir.hamqadam.core.controller.auth
 
+import io.swagger.v3.oas.annotations.Operation
 import ir.hamqadam.core.dto.auth.AuthResponse
 import ir.hamqadam.core.dto.auth.LoginRequest
 import ir.hamqadam.core.dto.auth.TelegramLoginStartRequest
@@ -8,7 +9,9 @@ import ir.hamqadam.core.dto.auth.TelegramRegisterCompleteRequest
 import ir.hamqadam.core.dto.auth.TelegramRegisterStartRequest
 import ir.hamqadam.core.dto.auth.TelegramRegisterStartResponse
 import ir.hamqadam.core.dto.auth.UserRegistrationRequest
+import ir.hamqadam.core.dto.common.ApiResponse
 import ir.hamqadam.core.dto.identity.UserResponseDTO
+import ir.hamqadam.core.exception.BadRequestException
 import ir.hamqadam.core.exception.UnauthorizedException
 import ir.hamqadam.core.model.identity.User
 import ir.hamqadam.core.service.notification.NotificationService
@@ -128,5 +131,22 @@ class AuthController(
         // Redirect to a frontend page that shows a "verification successful" message
         val redirectUrl = "$frontendBaseUrl$frontendLoginPath?verified=true"
         return RedirectView(redirectUrl)
+    }
+
+    @PostMapping("/password/forgot")
+    @Operation(summary = "Initiate password reset")
+    fun forgotPassword(@RequestBody request: Map<String, String>): ResponseEntity<ApiResponse<String>> {
+        val email = request["email"] ?: throw BadRequestException("Email is required.")
+        userService.forgotPassword(email)
+        return ResponseEntity.ok(ApiResponse.success("If the email exists, a reset link has been sent."))
+    }
+
+    @PostMapping("/password/reset")
+    @Operation(summary = "Reset password using a token")
+    fun resetPassword(@RequestBody request: Map<String, String>): ResponseEntity<ApiResponse<String>> {
+        val token = request["token"] ?: throw BadRequestException("Token is required.")
+        val password = request["password"] ?: throw BadRequestException("Password is required.")
+        userService.resetPassword(token, password)
+        return ResponseEntity.ok(ApiResponse.success("Password has been reset successfully."))
     }
 }
