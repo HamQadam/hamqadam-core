@@ -1,7 +1,9 @@
 package ir.hamqadam.core.config
 
+import ir.hamqadam.core.model.information.Form
 import ir.hamqadam.core.model.rbac.Permission
 import ir.hamqadam.core.model.rbac.Role
+import ir.hamqadam.core.repository.FormRepository
 import ir.hamqadam.core.repository.rbac.PermissionRepository
 import ir.hamqadam.core.repository.rbac.RoleRepository
 import org.slf4j.Logger
@@ -13,7 +15,8 @@ import org.springframework.transaction.annotation.Transactional
 @Component
 class DataInitializer(
     private val permissionRepository: PermissionRepository,
-    private val roleRepository: RoleRepository
+    private val roleRepository: RoleRepository,
+    private val formRepository: FormRepository // Inject FormRepository
 ) : CommandLineRunner {
 
     companion object {
@@ -67,6 +70,21 @@ class DataInitializer(
         createRoleIfNotExists("ADMIN", "System administrator with all permissions", permissions.toSet())
 
         logger.info("RBAC initialization complete.")
+
+
+
+        logger.info("Initializing dynamic forms...")
+        createFormIfNotExists("hamaqaz-registration", "Hamaqaz Registration Form")
+        createFormIfNotExists("hamaqaz-professionals", "Hamaqaz Professionals Application")
+        createFormIfNotExists("feedback", "User Feedback Form")
+        logger.info("Form initialization complete.")
+    }
+
+    private fun createFormIfNotExists(key: String, title: String) {
+        if (formRepository.findByFormKey(key).isEmpty) {
+            formRepository.save(Form(formKey = key, title = title))
+            logger.info("Created form: {}", key)
+        }
     }
 
     // createPermissions and createRoleIfNotExists methods remain the same

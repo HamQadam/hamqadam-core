@@ -78,16 +78,14 @@ class SecurityConfig(
             .csrf { it.disable() }
             .formLogin { it.disable() } // Disable default form login
             .httpBasic { it.disable() } // Disable HTTP Basic
-            .formLogin { it.disable() }
-            .httpBasic { it.disable() }
+            // ** 4. Make session management stateless **
+            .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
             // ** 3. Configure exception handling for authentication **
             .exceptionHandling {
                 it.authenticationEntryPoint(jwtAuthenticationEntryPoint)
                 // Optionally, add a custom access denied handler
                 // it.accessDeniedHandler(customAccessDeniedHandler())
             }
-            // ** 4. Make session management stateless **
-            .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
             // ** 5. Define authorization rules **
             .authorizeHttpRequests { auth ->
                 auth
