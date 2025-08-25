@@ -81,7 +81,7 @@ class SecurityConfig(
                 // it.accessDeniedHandler(customAccessDeniedHandler())
             }
             // ** 4. Make session management stateless **
-            .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
+//            .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
             // ** 5. Define authorization rules **
             .authorizeHttpRequests { auth ->
                 auth
