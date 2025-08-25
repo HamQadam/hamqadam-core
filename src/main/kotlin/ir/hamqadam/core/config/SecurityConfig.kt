@@ -6,6 +6,7 @@ import ir.hamqadam.core.security.jwt.JwtAuthenticationFilter
 import ir.hamqadam.core.service.auth.CustomOAuth2UserService
 import ir.hamqadam.core.service.auth.OAuth2AuthenticationFailureHandler
 import ir.hamqadam.core.service.auth.OAuth2AuthenticationSuccessHandler
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.security.authentication.AuthenticationManager
@@ -21,6 +22,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration
 import org.springframework.web.cors.CorsConfigurationSource
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource
+import org.springframework.session.web.http.DefaultCookieSerializer
+import org.springframework.session.web.http.CookieSerializer
 
 /**
  * Main security configuration class for the application.
@@ -41,7 +44,8 @@ class SecurityConfig(
     private val customOAuth2UserService: CustomOAuth2UserService,
     private val oAuth2AuthenticationSuccessHandler: OAuth2AuthenticationSuccessHandler,
     private val oAuth2AuthenticationFailureHandler: OAuth2AuthenticationFailureHandler, // <-- Inject the new handler
-    private val httpCookieOAuth2AuthorizationRequestRepository: HttpCookieOAuth2AuthorizationRequestRepository // <-- تزریق مخزن جدید
+    private val httpCookieOAuth2AuthorizationRequestRepository: HttpCookieOAuth2AuthorizationRequestRepository, // <-- تزریق مخزن جدید
+    @Value("\${hamqadam.url.core.domain}") private val coreDomain: String
 ) {
 
     @Bean
@@ -50,6 +54,17 @@ class SecurityConfig(
     @Bean
     fun authenticationManager(authenticationConfiguration: AuthenticationConfiguration): AuthenticationManager {
         return authenticationConfiguration.authenticationManager
+    }
+
+    // Add this bean to one of your @Configuration classes
+    @Bean
+    fun cookieSerializer(): CookieSerializer {
+        val serializer = DefaultCookieSerializer()
+        serializer.setSameSite("None")
+        // You might need to explicitly set other properties too
+         serializer.setUseSecureCookie(true) // Recommended
+         serializer.setDomainName(coreDomain) // Use if you have subdomains
+        return serializer
     }
 
     /**
