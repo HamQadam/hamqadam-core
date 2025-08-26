@@ -57,7 +57,7 @@ class UserDetailsService(
 
         return User(
             user.email,
-            user.passwordHash,
+            user.passwordHash ?: "",
             true,
             true,
             true,
