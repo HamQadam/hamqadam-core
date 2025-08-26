@@ -2,6 +2,7 @@ package ir.hamqadam.core.exception
 
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.ResponseStatus
+import javax.security.sasl.AuthenticationException
 
 // @ResponseStatus(HttpStatus.NOT_FOUND)
 // class ResourceNotFoundException(val resourceName: String, val fieldName: String, val fieldValue: Any) :
@@ -46,3 +47,11 @@ class ResourceNotFoundException(
  * Used for kafka runtime errors
  */
 class KafkaProcessException : RuntimeException()
+
+
+/**
+ * Custom exception for OAuth2 processing errors.
+ */
+class OAuth2AuthenticationProcessingException(msg: String, cause: Throwable?) : AuthenticationException(msg, cause) {
+    constructor(msg: String) : this(msg, null)
+}

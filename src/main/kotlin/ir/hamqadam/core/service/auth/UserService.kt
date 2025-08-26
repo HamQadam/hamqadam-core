@@ -7,6 +7,7 @@ import ir.hamqadam.core.exception.UnauthorizedException
 import ir.hamqadam.core.model.auth.TelegramTempToken
 import ir.hamqadam.core.model.auth.VerificationToken
 import ir.hamqadam.core.model.identity.AccountStatus
+import ir.hamqadam.core.model.identity.AuthProvider
 import ir.hamqadam.core.model.identity.User
 import ir.hamqadam.core.model.rbac.RoleAssignment
 import ir.hamqadam.core.model.shared.AssignmentScope
@@ -62,6 +63,7 @@ class UserService(
             telegramId = null,
             bio = null,
             skills = null,
+            authProvider = AuthProvider.LOCAL
         )
 
         val savedUser = userRepository.save(newUser)
@@ -159,6 +161,7 @@ class UserService(
                 accountStatus = AccountStatus.ACTIVE,
                 createdAt = Instant.now(),
                 updatedAt = Instant.now(),
+                authProvider = AuthProvider.LOCAL
             )
             savedUser = userRepository.save(newUser)
             assignDefaultUserRole(savedUser)
