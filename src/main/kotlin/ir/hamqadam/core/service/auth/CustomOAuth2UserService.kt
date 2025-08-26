@@ -95,7 +95,7 @@ class CustomOAuth2UserService(
     private fun registerNewUser(userRequest: OAuth2UserRequest, userInfo: OAuth2UserInfo, email: String): User {
         val newUser = User(
             email = email, // <-- Use the provided email (real or placeholder)
-            passwordHash = null, // No password for OAuth2 users
+            passwordHash = "", // No password for OAuth2 users
             fullName = I18nString(en = userInfo.getName(), fa = userInfo.getName(), ar = userInfo.getName()),
             profilePictureUrl = userInfo.getImageUrl(),
             accountStatus = AccountStatus.ACTIVE, // Automatically active for OAuth users
