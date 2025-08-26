@@ -45,6 +45,11 @@ class User(
     @Enumerated(EnumType.STRING)
     var accountStatus: AccountStatus = AccountStatus.PENDING_VERIFICATION,
 
+    @Enumerated(EnumType.STRING)
+    var authProvider: AuthProvider? = AuthProvider.LOCAL,
+
+    var providerId: String? = null,
+
     // Storing a list of simple strings in a jsonb array
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb")
@@ -61,4 +66,15 @@ class User(
 
 enum class AccountStatus {
     ACTIVE, INACTIVE, SUSPENDED, PENDING_VERIFICATION
+}
+
+/**
+ * Enum for different OAuth2 providers.
+ * NOTE: Ensure your User entity has a field `authProvider: AuthProvider?`
+ */
+enum class AuthProvider {
+    LOCAL,
+    GOOGLE,
+    GITHUB,
+    LINKEDIN
 }

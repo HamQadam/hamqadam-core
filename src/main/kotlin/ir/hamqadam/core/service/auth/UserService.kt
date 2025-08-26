@@ -7,6 +7,7 @@ import ir.hamqadam.core.exception.UnauthorizedException
 import ir.hamqadam.core.model.auth.TelegramTempToken
 import ir.hamqadam.core.model.auth.VerificationToken
 import ir.hamqadam.core.model.identity.AccountStatus
+import ir.hamqadam.core.model.identity.AuthProvider
 import ir.hamqadam.core.model.identity.User
 import ir.hamqadam.core.model.rbac.RoleAssignment
 import ir.hamqadam.core.model.shared.AssignmentScope
@@ -62,6 +63,7 @@ class UserService(
             telegramId = null,
             bio = null,
             skills = null,
+            authProvider = AuthProvider.LOCAL
         )
 
         val savedUser = userRepository.save(newUser)
@@ -159,6 +161,7 @@ class UserService(
                 accountStatus = AccountStatus.ACTIVE,
                 createdAt = Instant.now(),
                 updatedAt = Instant.now(),
+                authProvider = AuthProvider.LOCAL
             )
             savedUser = userRepository.save(newUser)
             assignDefaultUserRole(savedUser)
@@ -170,6 +173,44 @@ class UserService(
         return savedUser
     }
 
+
+    /**
+     * Initiates the password reset process for a user.
+     * Generates a unique token and sends it via email.
+     *
+     * @param email The user's email address.
+     */
+    fun forgotPassword(email: String) {
+        val user = userRepository.findByEmail(email) ?: return // Silently fail for non-existing users for security
+        val token = createVerificationToken(user, isPasswordReset = true)
+        emailService.sendPasswordResetEmail(user.email!!, token)
+    }
+
+    /**
+     * Resets a user's password using a valid token.
+     *
+     * @param token The password reset token.
+     * @param newPassword The new password to set.
+     * @throws BadRequestException if the token is invalid or expired.
+     */
+    fun resetPassword(token: String, newPassword: String) {
+        val verificationToken = verificationTokenRepository.findByToken(token)
+            .orElseThrow { BadRequestException("auth.errors.invalidResetToken") }
+
+        if (verificationToken.expiryDate.isBefore(Instant.now())) {
+            verificationTokenRepository.delete(verificationToken)
+            throw BadRequestException("auth.errors.invalidResetToken") // Token expired
+        }
+
+        val user = verificationToken.user
+        user.passwordHash = passwordEncoder.encode(newPassword)
+        userRepository.save(user)
+
+        // Invalidate the token after use
+        verificationTokenRepository.delete(verificationToken)
+    }
+
+
     @Transactional(readOnly = true)
     fun findByEmail(email: String): User? = userRepository.findByEmail(email)
 
@@ -177,6 +218,13 @@ class UserService(
     fun findById(id: UUID): User? = userRepository.findById(id).getOrNull()
 
 
+    /**
+     * Verifies a user's email address using a valid token.
+     *
+     * @param token The email verification token.
+     * @return The verified User entity.
+     * @throws BadRequestException if the token is invalid or expired.
+     */
     fun verifyUser(token: String): User {
         val verificationToken = verificationTokenRepository.findByToken(token)
             .orElseThrow { BadRequestException("Invalid verification token.") }
@@ -196,12 +244,13 @@ class UserService(
         return user
     }
 
-    private fun createVerificationToken(user: User): String {
+    private fun createVerificationToken(user: User, isPasswordReset: Boolean = false): String {
         val token = UUID.randomUUID().toString()
+        val expiryDurationHours = if (isPasswordReset) 1 else 24 // Shorter expiry for password reset
         val verificationToken = VerificationToken(
             token = token,
             user = user,
-            expiryDate = Instant.now().plus(24, ChronoUnit.HOURS) // Token valid for 24 hours
+            expiryDate = Instant.now().plus(expiryDurationHours.toLong(), ChronoUnit.HOURS)
         )
         verificationTokenRepository.save(verificationToken)
         return token
