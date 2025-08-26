@@ -1,5 +1,6 @@
 package ir.hamqadam.core.service.auth
 
+import ir.hamqadam.core.aop.LoggingAspect
 import ir.hamqadam.core.exception.OAuth2AuthenticationProcessingException
 import ir.hamqadam.core.model.identity.AccountStatus
 import ir.hamqadam.core.model.identity.AuthProvider
@@ -8,6 +9,8 @@ import ir.hamqadam.core.model.shared.I18nString
 import ir.hamqadam.core.repository.identity.UserRepository
 import ir.hamqadam.core.service.auth.oauth2.user.OAuth2UserInfo
 import ir.hamqadam.core.service.auth.oauth2.user.OAuth2UserInfoFactory
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import org.springframework.context.annotation.Lazy
 import org.springframework.security.authentication.InternalAuthenticationServiceException
 import org.springframework.security.core.AuthenticationException
@@ -30,6 +33,8 @@ class CustomOAuth2UserService(
     private val userDetailsService: UserDetailsService // Use your existing UserDetailsService
 ) : DefaultOAuth2UserService() {
 
+    val logger: Logger = LoggerFactory.getLogger(DefaultOAuth2UserService::class.java)
+
     @Transactional
     override fun loadUser(userRequest: OAuth2UserRequest): OAuth2User {
         val oAuth2User = super.loadUser(userRequest)
@@ -46,6 +51,9 @@ class CustomOAuth2UserService(
         val providerId = userRequest.clientRegistration.registrationId
         val userInfo = OAuth2UserInfoFactory.getOAuth2UserInfo(providerId, oAuth2User.attributes)
 
+        logger.warn(providerId)
+        logger.warn(oAuth2User.toString())
+        logger.warn(userInfo.toString())
         if (userInfo.getEmail().isBlank()) {
             throw OAuth2AuthenticationProcessingException("Email not found from OAuth2 provider.")
         }
