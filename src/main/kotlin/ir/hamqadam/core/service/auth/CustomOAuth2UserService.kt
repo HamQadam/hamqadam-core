@@ -51,14 +51,12 @@ class CustomOAuth2UserService(
         val providerId = userRequest.clientRegistration.registrationId
         val userInfo = OAuth2UserInfoFactory.getOAuth2UserInfo(providerId, oAuth2User.attributes)
 
-        logger.warn(providerId)
-        logger.warn(oAuth2User.toString())
-        logger.warn(userInfo.toString())
-        if (userInfo.getEmail().isBlank()) {
-            throw OAuth2AuthenticationProcessingException("Email not found from OAuth2 provider.")
+
+        val emailToUse = userInfo.getEmail().ifBlank {
+            "${providerId}_${userInfo.getId()}@cityscape.ir"
         }
 
-        val userOptional = userRepository.findByEmail(userInfo.getEmail())
+        val userOptional = userRepository.findByEmail(emailToUse)
         val user: User
 
         if (userOptional != null) {
@@ -75,7 +73,8 @@ class CustomOAuth2UserService(
             updateExistingUser(user, userInfo)
         } else {
             // Case 2: User does not exist, register a new one
-            user = registerNewUser(userRequest, userInfo)
+            // --- CHANGE: Pass the generated email to the register method ---
+            user = registerNewUser(userRequest, userInfo, emailToUse)
         }
 
         // After finding/creating the user, load their details using your existing UserDetailsService
@@ -93,9 +92,9 @@ class CustomOAuth2UserService(
         )
     }
 
-    private fun registerNewUser(userRequest: OAuth2UserRequest, userInfo: OAuth2UserInfo): User {
+    private fun registerNewUser(userRequest: OAuth2UserRequest, userInfo: OAuth2UserInfo, email: String): User {
         val newUser = User(
-            email = userInfo.getEmail(),
+            email = email, // <-- Use the provided email (real or placeholder)
             passwordHash = null, // No password for OAuth2 users
             fullName = I18nString(en = userInfo.getName(), fa = userInfo.getName(), ar = userInfo.getName()),
             profilePictureUrl = userInfo.getImageUrl(),
