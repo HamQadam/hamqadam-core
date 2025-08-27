@@ -24,12 +24,12 @@ class FormService(
         val form = formRepository.findByFormKey(request.formKey)
             .orElseThrow { ResourceNotFoundException("Form", "key", request.formKey) }
 
-        val formDataJson = objectMapper.writeValueAsString(request.formData)
+//        val formDataJson = objectMapper.writeValueAsString(request.formData)
 
         val submission = FormSubmission(
             form = form,
             user = user,
-            formData = formDataJson
+            formData = request.formData
         )
         return formSubmissionRepository.save(submission)
     }
@@ -43,7 +43,8 @@ class FormService(
                 id = it.id,
                 formKey = it.form.formKey,
                 user = it.user?.toSummaryDTO(),
-                formData = objectMapper.readValue(it.formData),
+//                formData = objectMapper.readValue(it.formData),
+                formData = it.formData,
                 createdAt = it.createdAt
             )
         }

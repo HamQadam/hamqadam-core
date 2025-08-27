@@ -1,6 +1,8 @@
 package ir.hamqadam.core.model.information
 
 import jakarta.persistence.*
+import org.hibernate.annotations.JdbcTypeCode
+import org.hibernate.type.SqlTypes
 import java.time.Instant
 import java.util.UUID
 
@@ -42,9 +44,9 @@ class FormSubmission(
     @JoinColumn(name = "user_id") // Can be null for anonymous submissions
     val user: ir.hamqadam.core.model.identity.User?,
 
-    @Lob
-    @Column(columnDefinition = "jsonb", nullable = false)
-    var formData: String, // Storing serialized JSON
+    @JdbcTypeCode(SqlTypes.JSON) // <-- این انوتیشن به Hibernate می‌گوید این فیلد از نوع JSON است
+    @Column(columnDefinition = "jsonb")
+    var formData: Map<String, Any>, // Storing serialized JSON
 
     @Column(nullable = false, updatable = false)
     val createdAt: Instant = Instant.now()
