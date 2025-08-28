@@ -25,7 +25,7 @@ import java.util.UUID
 @Entity
 @Table(name = "expenses")
 class Expense(
-    @Id @GeneratedValue(strategy = GenerationType.AUTO)
+    @Id
     val id: UUID = UUID.randomUUID(),
 
     @ManyToOne(fetch = FetchType.LAZY)

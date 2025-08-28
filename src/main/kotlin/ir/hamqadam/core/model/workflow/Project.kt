@@ -22,7 +22,7 @@ import java.util.UUID
 @Entity
 @Table(name = "projects")
 class Project(
-    @Id @GeneratedValue(strategy = GenerationType.AUTO)
+    @Id
     val id: UUID = UUID.randomUUID(),
 
     @JdbcTypeCode(SqlTypes.JSON)

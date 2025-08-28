@@ -27,7 +27,7 @@ import java.util.UUID
     uniqueConstraints = [UniqueConstraint(columnNames = ["user_id", "scopeType", "scopeId"])]
 )
 class UserScore(
-    @Id @GeneratedValue(strategy = GenerationType.AUTO)
+    @Id
     val id: UUID = UUID.randomUUID(),
 
     @ManyToOne(fetch = FetchType.LAZY)

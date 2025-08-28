@@ -19,7 +19,7 @@ import java.util.UUID
 @Entity
 @Table(name = "timeline_entries")
 class TimelineEntry(
-    @Id @GeneratedValue(strategy = GenerationType.AUTO)
+    @Id
     val id: UUID = UUID.randomUUID(),
 
     @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "timeline_id", nullable = false) val timeline: Timeline,

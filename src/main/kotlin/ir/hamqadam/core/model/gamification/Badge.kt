@@ -14,7 +14,7 @@ import java.util.UUID
 @Entity
 @Table(name = "badges")
 class Badge(
-    @Id @GeneratedValue(strategy = GenerationType.AUTO)
+    @Id
     val id: UUID = UUID.randomUUID(),
 
     @Column(unique = true, nullable = false)

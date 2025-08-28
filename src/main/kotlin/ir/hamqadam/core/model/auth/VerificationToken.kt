@@ -11,7 +11,7 @@ import java.util.UUID
 @Entity
 @Table(name = "verification_tokens")
 class VerificationToken(
-    @Id @GeneratedValue(strategy = GenerationType.AUTO)
+    @Id
     val id: UUID = UUID.randomUUID(),
 
     @Column(nullable = false, unique = true)

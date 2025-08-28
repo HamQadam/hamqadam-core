@@ -19,7 +19,7 @@ import java.util.UUID
 @Entity
 @Table(name = "team_pulses")
 class TeamPulse(
-    @Id @GeneratedValue(strategy = GenerationType.AUTO)
+    @Id
     val id: UUID = UUID.randomUUID(),
 
     @ManyToOne(fetch = FetchType.LAZY)

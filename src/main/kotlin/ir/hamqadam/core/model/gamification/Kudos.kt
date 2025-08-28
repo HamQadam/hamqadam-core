@@ -23,7 +23,7 @@ import java.util.UUID
 @Entity
 @Table(name = "kudos")
 class Kudos(
-    @Id @GeneratedValue(strategy = GenerationType.AUTO)
+    @Id
     val id: UUID = UUID.randomUUID(),
 
     @ManyToOne(fetch = FetchType.LAZY)

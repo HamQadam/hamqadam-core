@@ -12,7 +12,7 @@ import java.util.UUID
 @Entity
 @Table(name = "routines")
 class Routine(
-    @Id @GeneratedValue(strategy = GenerationType.AUTO)
+    @Id
     val id: UUID = UUID.randomUUID(),
 
     @Column(nullable = false)
