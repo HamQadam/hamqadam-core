@@ -16,6 +16,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.annotation.AuthenticationPrincipal
+import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.web.bind.annotation.*
 import java.util.*
@@ -34,7 +35,13 @@ class ContentController(
     @PostMapping("/posts")
     @PreAuthorize("isAuthenticated()")
     @Operation(summary = "Create a new post")
-    fun createPost(@Valid @RequestBody request: PostCreationRequest, @AuthenticationPrincipal userDetails: UserDetails): ResponseEntity<ApiResponse<PostResponseDTO>> {
+    fun createPost(@Valid @RequestBody request: PostCreationRequest): ResponseEntity<ApiResponse<PostResponseDTO>> {
+        val authentication = SecurityContextHolder.getContext().authentication
+        val userDetails = authentication.principal as UserDetails?
+        if (userDetails == null) {
+            throw UnauthorizedException("User not authenticated")
+        }
+
         val author = userService.findByEmail(userDetails.username) ?: throw UnauthorizedException("auth.user.notFound")
         val post = postService.createPost(request, author)
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(post.toDto()))
@@ -52,7 +59,12 @@ class ContentController(
     @PostMapping("/comments")
     @PreAuthorize("isAuthenticated()")
     @Operation(summary = "Add a comment to an entity")
-    fun addComment(@Valid @RequestBody request: CommentCreationRequest, @AuthenticationPrincipal userDetails: UserDetails): ResponseEntity<ApiResponse<CommentResponseDTO>> {
+    fun addComment(@Valid @RequestBody request: CommentCreationRequest): ResponseEntity<ApiResponse<CommentResponseDTO>> {
+        val authentication = SecurityContextHolder.getContext().authentication
+        val userDetails = authentication.principal as UserDetails?
+        if (userDetails == null) {
+            throw UnauthorizedException("User not authenticated")
+        }
         val author = userService.findByEmail(userDetails.username) ?: throw UnauthorizedException("auth.user.notFound")
         val comment = commentService.addComment(request, author)
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(comment.toDto()))
@@ -62,7 +74,12 @@ class ContentController(
     @PostMapping("/reactions")
     @PreAuthorize("isAuthenticated()")
     @Operation(summary = "Add or update a reaction to an entity")
-    fun addReaction(@Valid @RequestBody request: ReactionRequest, @AuthenticationPrincipal userDetails: UserDetails): ResponseEntity<ApiResponse<ReactionResponseDTO>> {
+    fun addReaction(@Valid @RequestBody request: ReactionRequest): ResponseEntity<ApiResponse<ReactionResponseDTO>> {
+        val authentication = SecurityContextHolder.getContext().authentication
+        val userDetails = authentication.principal as UserDetails?
+        if (userDetails == null) {
+            throw UnauthorizedException("User not authenticated")
+        }
         val reacter = userService.findByEmail(userDetails.username) ?: throw UnauthorizedException("auth.user.notFound")
         val reaction = reactionService.addOrUpdateReaction(request, reacter)
         return ResponseEntity.ok(ApiResponse.success(reaction.toDto()))

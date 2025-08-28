@@ -16,6 +16,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.annotation.AuthenticationPrincipal
+import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
@@ -35,8 +36,12 @@ class GamificationController(
     @Operation(summary = "Give kudos to another user")
     fun giveKudos(
         @Valid @RequestBody request: KudosCreationRequest,
-        @AuthenticationPrincipal userDetails: UserDetails
     ): ResponseEntity<ApiResponse<KudosResponseDTO>> {
+        val authentication = SecurityContextHolder.getContext().authentication
+        val userDetails = authentication.principal as UserDetails?
+        if (userDetails == null) {
+            throw UnauthorizedException("User not authenticated")
+        }
         val giver = userService.findByEmail(userDetails.username)
             ?: throw UnauthorizedException("auth.user.notFound")
 
