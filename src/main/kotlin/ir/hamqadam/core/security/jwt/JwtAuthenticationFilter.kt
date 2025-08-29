@@ -29,22 +29,17 @@ class JwtAuthenticationFilter(
                 val claims = tokenProvider.getAllClaimsFromToken(jwt)
                 val username = claims.subject
 
-                // ** Extract authorities from the token's claims **
-                val authClaim = claims["auth"]
-                val authorities = if (authClaim is String && authClaim.isNotBlank()) {
-                    authClaim.split(",").map { SimpleGrantedAuthority(it.trim()) }
-                } else {
-                    // Return an empty list if the claim is missing or invalid
-                    emptyList()
-                }
+                // **STEP 1: Load the UserDetails object from the database**
+                // This is the key change. We load the full user object.
+                val userDetails = userDetailsService.loadUserByUsername(username)
 
                 // Create authentication object without a database call for authorities
                 val authentication = UsernamePasswordAuthenticationToken(
-                    username, // We can put the username directly
+                    userDetails,
                     null,
-                    authorities
+                    userDetails.authorities
                 )
-                authentication.details = userDetailsService.loadUserByUsername(username)
+                authentication.details = WebAuthenticationDetailsSource().buildDetails(request)
                 SecurityContextHolder.getContext().authentication = authentication
             }
         } catch (ex: Exception) {

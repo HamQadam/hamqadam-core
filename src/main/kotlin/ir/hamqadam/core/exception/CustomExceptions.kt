@@ -20,8 +20,13 @@ class FileStorageException(
     val exception: Exception? = null,
 ) : RuntimeException(message)
 
-@ResponseStatus(HttpStatus.FORBIDDEN)
+@ResponseStatus(HttpStatus.UNAUTHORIZED)
 class UnauthorizedException(
+    message: String,
+) : RuntimeException(message)
+
+@ResponseStatus(HttpStatus.FORBIDDEN)
+class ForbiddenException(
     message: String,
 ) : RuntimeException(message)
 
