@@ -44,7 +44,7 @@ class JwtAuthenticationFilter(
                     null,
                     authorities
                 )
-                authentication.details = WebAuthenticationDetailsSource().buildDetails(request)
+                authentication.details = userDetailsService.loadUserByUsername(username)
                 SecurityContextHolder.getContext().authentication = authentication
             }
         } catch (ex: Exception) {
