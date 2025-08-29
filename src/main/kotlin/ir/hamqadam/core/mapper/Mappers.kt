@@ -26,6 +26,7 @@ fun User.toResponseDTO(): UserResponseDTO {
         bio = this.bio,
         skills = this.skills,
         accountStatus = this.accountStatus,
+        profilePictureUrl = this.profilePictureUrl,
         createdAt = this.createdAt,
     )
 }

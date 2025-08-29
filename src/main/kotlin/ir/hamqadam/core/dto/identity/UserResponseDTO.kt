@@ -13,6 +13,7 @@ data class UserResponseDTO(
     val bio: I18nString?,
     val skills: List<String>?,
     val accountStatus: AccountStatus,
+    val profilePictureUrl: String?,
     val createdAt: Instant,
 ) {
     constructor(user: User) : this(
@@ -22,6 +23,7 @@ data class UserResponseDTO(
         bio = user.bio,
         skills = user.skills,
         accountStatus = user.accountStatus,
+        profilePictureUrl = user.profilePictureUrl,
         createdAt = user.createdAt,
     )
 }
