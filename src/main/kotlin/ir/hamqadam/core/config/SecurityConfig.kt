@@ -107,7 +107,7 @@ class SecurityConfig(
                     // Public endpoints for authentication, registration, and API docs
                     .requestMatchers("/api/v1/auth/**", "/oauth2/**", "/login/oauth2/code/**").permitAll()
                     .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**", "/v3/api-docs").permitAll()
-                    .requestMatchers("/api/v1/forms/**").permitAll()
+                    .requestMatchers("/api/v1/forms/**", "/api/v1/files/download/**").permitAll()
                     // Any other request must be authenticated
                     .anyRequest().authenticated()
             }
