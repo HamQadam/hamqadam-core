@@ -17,7 +17,6 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.annotation.AuthenticationPrincipal
-import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.web.bind.annotation.*
 import java.util.*
@@ -35,12 +34,8 @@ class FinancialController(
     @Operation(summary = "Create a new expense record")
     fun createExpense(
         @Valid @RequestBody request: ExpenseCreationRequest,
+        @AuthenticationPrincipal userDetails: UserDetails,
     ): ResponseEntity<ApiResponse<ExpenseResponseDTO>> {
-        val authentication = SecurityContextHolder.getContext().authentication
-        val userDetails = authentication.principal as UserDetails?
-        if (userDetails == null) {
-            throw UnauthorizedException("User not authenticated")
-        }
         val submitter = userService.findByEmail(userDetails.username)
             ?: throw UnauthorizedException("auth.user.notFound")
 

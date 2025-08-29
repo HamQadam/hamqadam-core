@@ -26,7 +26,6 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.annotation.AuthenticationPrincipal
-import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.web.bind.annotation.*
 import java.security.Principal
@@ -86,12 +85,8 @@ class IdentityController (
     @PreAuthorize("isAuthenticated()") // Or a more specific permission like "team:create"
     fun createTeam(
         @Valid @RequestBody creationRequest: TeamCreationRequestDTO,
+        @AuthenticationPrincipal userDetails: UserDetails
     ): ResponseEntity<ApiResponse<TeamResponseDTO>> {
-        val authentication = SecurityContextHolder.getContext().authentication
-        val userDetails = authentication.principal as UserDetails?
-        if (userDetails == null) {
-            throw UnauthorizedException("User not authenticated")
-        }
         val actingUser = userService.findByEmail(userDetails.username)
             ?: throw BadRequestException("auth.user.notFound")
 
@@ -132,12 +127,8 @@ class IdentityController (
     fun inviteUser(
         @PathVariable teamId: UUID,
         @Valid @RequestBody inviteRequest: TeamInviteRequestDTO,
+        @AuthenticationPrincipal userDetails: UserDetails
     ): ResponseEntity<ApiResponse<TeamResponseDTO>> {
-        val authentication = SecurityContextHolder.getContext().authentication
-        val userDetails = authentication.principal as UserDetails?
-        if (userDetails == null) {
-            throw UnauthorizedException("User not authenticated")
-        }
         val actingUser = userService.findByEmail(userDetails.username)
             ?: throw BadRequestException("auth.user.notFound")
 

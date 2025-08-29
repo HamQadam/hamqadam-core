@@ -5,6 +5,7 @@ import ir.hamqadam.core.repository.*
 import ir.hamqadam.core.repository.communication.QuestionRepository
 import ir.hamqadam.core.repository.content.CommentRepository
 import ir.hamqadam.core.repository.content.PostRepository
+import ir.hamqadam.core.repository.identity.UserRepository
 import ir.hamqadam.core.repository.workflow.ProjectRepository
 import ir.hamqadam.core.repository.workflow.TaskRepository
 import org.springframework.stereotype.Component
@@ -16,7 +17,8 @@ class PolymorphicTargetValidator(
     private val projectRepository: ProjectRepository,
     private val taskRepository: TaskRepository,
     private val commentRepository: CommentRepository,
-    private val questionRepository: QuestionRepository
+    private val questionRepository: QuestionRepository,
+    private val userRepository: UserRepository,
     // ... inject other repositories
 ) {
     fun validate(entityType: String, entityId: UUID) {
@@ -26,6 +28,7 @@ class PolymorphicTargetValidator(
             "TASK" -> taskRepository.existsById(entityId)
             "COMMENT" -> commentRepository.existsById(entityId)
             "QUESTION" -> questionRepository.existsById(entityId)
+            "USER" -> userRepository.existsById(entityId)
             // Add cases for every entity that can be a target
             else -> throw BadRequestException("Entity type '$entityType' is not supported as a target.")
         }

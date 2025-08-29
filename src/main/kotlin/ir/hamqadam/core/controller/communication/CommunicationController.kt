@@ -17,7 +17,6 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.annotation.AuthenticationPrincipal
-import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.web.bind.annotation.*
 
@@ -34,12 +33,7 @@ class CommunicationController(
     @PostMapping("/polls")
     @PreAuthorize("isAuthenticated()")
     @Operation(summary = "Create a new poll")
-    fun createPoll(@Valid @RequestBody request: PollCreationRequest): ResponseEntity<ApiResponse<PollResponseDTO>> {
-        val authentication = SecurityContextHolder.getContext().authentication
-        val userDetails = authentication.principal as UserDetails?
-        if (userDetails == null) {
-            throw UnauthorizedException("User not authenticated")
-        }
+    fun createPoll(@Valid @RequestBody request: PollCreationRequest, @AuthenticationPrincipal userDetails: UserDetails): ResponseEntity<ApiResponse<PollResponseDTO>> {
         val creator = userService.findByEmail(userDetails.username) ?: throw UnauthorizedException("auth.user.notFound")
         val poll = pollService.createPoll(request, creator)
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(poll.toDto()))
@@ -48,12 +42,7 @@ class CommunicationController(
     @PostMapping("/polls/vote")
     @PreAuthorize("isAuthenticated()")
     @Operation(summary = "Vote on a poll option")
-    fun voteOnPoll(@Valid @RequestBody request: PollVoteRequest): ResponseEntity<ApiResponse<String>> {
-        val authentication = SecurityContextHolder.getContext().authentication
-        val userDetails = authentication.principal as UserDetails?
-        if (userDetails == null) {
-            throw UnauthorizedException("User not authenticated")
-        }
+    fun voteOnPoll(@Valid @RequestBody request: PollVoteRequest, @AuthenticationPrincipal userDetails: UserDetails): ResponseEntity<ApiResponse<String>> {
         val voter = userService.findByEmail(userDetails.username) ?: throw UnauthorizedException("auth.user.notFound")
         pollService.vote(request.pollOptionId, voter)
         return ResponseEntity.ok(ApiResponse.success("Vote cast successfully"))
@@ -63,12 +52,7 @@ class CommunicationController(
     @PostMapping("/questions")
     @PreAuthorize("isAuthenticated()")
     @Operation(summary = "Ask a question to another user")
-    fun askQuestion(@Valid @RequestBody request: QuestionCreationRequest): ResponseEntity<ApiResponse<QuestionResponseDTO>> {
-        val authentication = SecurityContextHolder.getContext().authentication
-        val userDetails = authentication.principal as UserDetails?
-        if (userDetails == null) {
-            throw UnauthorizedException("User not authenticated")
-        }
+    fun askQuestion(@Valid @RequestBody request: QuestionCreationRequest, @AuthenticationPrincipal userDetails: UserDetails): ResponseEntity<ApiResponse<QuestionResponseDTO>> {
         val asker = userService.findByEmail(userDetails.username) ?: throw UnauthorizedException("auth.user.notFound")
         val question = questionService.askQuestion(request, asker)
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(question.toDto()))

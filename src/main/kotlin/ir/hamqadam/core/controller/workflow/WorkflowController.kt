@@ -15,7 +15,6 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.annotation.AuthenticationPrincipal
-import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.web.bind.annotation.*
 import java.util.*
@@ -36,12 +35,8 @@ class WorkflowController(
     @Operation(summary = "Create a new project")
     fun createProject(
         @Valid @RequestBody request: ProjectCreationRequest,
+        @AuthenticationPrincipal userDetails: UserDetails
     ): ResponseEntity<ApiResponse<ProjectResponseDTO>> {
-        val authentication = SecurityContextHolder.getContext().authentication
-        val userDetails = authentication.principal as UserDetails?
-        if (userDetails == null) {
-            throw UnauthorizedException("User not authenticated")
-        }
         val creator = userService.findByEmail(userDetails.username)
             ?: throw UnauthorizedException("auth.user.notFound")
 
@@ -83,12 +78,8 @@ class WorkflowController(
     @Operation(summary = "Create a new task in a project")
     fun createTask(
         @Valid @RequestBody request: TaskCreationRequest,
+        @AuthenticationPrincipal userDetails: UserDetails
     ): ResponseEntity<ApiResponse<TaskResponseDTO>> {
-        val authentication = SecurityContextHolder.getContext().authentication
-        val userDetails = authentication.principal as UserDetails?
-        if (userDetails == null) {
-            throw UnauthorizedException("User not authenticated")
-        }
         val creator = userService.findByEmail(userDetails.username)
             ?: throw UnauthorizedException("auth.user.notFound")
         val task = taskService.createTask(request, creator)

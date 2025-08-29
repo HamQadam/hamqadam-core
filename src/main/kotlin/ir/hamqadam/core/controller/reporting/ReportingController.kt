@@ -19,7 +19,6 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.annotation.AuthenticationPrincipal
-import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.web.bind.annotation.*
 
@@ -37,12 +36,8 @@ class ReportingController(
     @Operation(summary = "Submit a daily worklog")
     fun submitWorklog(
         @Valid @RequestBody request: WorklogSubmissionRequest,
+        @AuthenticationPrincipal userDetails: UserDetails
     ): ResponseEntity<ApiResponse<WorklogResponseDTO>> {
-        val authentication = SecurityContextHolder.getContext().authentication
-        val userDetails = authentication.principal as UserDetails?
-        if (userDetails == null) {
-            throw UnauthorizedException("User not authenticated")
-        }
         val user = userService.findByEmail(userDetails.username)
             ?: throw UnauthorizedException("auth.user.notFound")
         val worklog = reportingService.submitWorklog(request, user)
@@ -53,12 +48,8 @@ class ReportingController(
     @Operation(summary = "Submit a team pulse feedback")
     fun submitTeamPulse(
         @Valid @RequestBody request: TeamPulseSubmissionRequest,
+        @AuthenticationPrincipal userDetails: UserDetails
     ): ResponseEntity<ApiResponse<TeamPulseResponseDTO>> {
-        val authentication = SecurityContextHolder.getContext().authentication
-        val userDetails = authentication.principal as UserDetails?
-        if (userDetails == null) {
-            throw UnauthorizedException("User not authenticated")
-        }
         val user = userService.findByEmail(userDetails.username)
             ?: throw UnauthorizedException("auth.user.notFound")
         val teamPulse = reportingService.submitTeamPulse(request, user)

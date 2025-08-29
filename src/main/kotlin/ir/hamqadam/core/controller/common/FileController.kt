@@ -43,11 +43,8 @@ class FileController(
         @RequestParam("file") file: MultipartFile,
         @RequestParam("parentEntityType") parentEntityType: String,
         @RequestParam("parentEntityId") parentEntityId: UUID,
-        @AuthenticationPrincipal userDetails: UserDetails?,
+        @AuthenticationPrincipal userDetails: UserDetails,
     ): ResponseEntity<ApiResponse<DocumentResponseDTO>> {
-        if (userDetails == null) {
-            throw UnauthorizedException("User not authenticated")
-        }
         validator.validate(parentEntityType, parentEntityId)
         val uploader = userService.findByEmail(userDetails.username)
             ?: throw UnauthorizedException("auth.user.notFound")
