@@ -63,7 +63,8 @@ class UserService(
             telegramId = null,
             bio = null,
             skills = null,
-            authProvider = AuthProvider.LOCAL
+            authProvider = AuthProvider.LOCAL,
+            linkedProviders = mutableSetOf(AuthProvider.LOCAL),
         )
 
         val savedUser = userRepository.save(newUser)

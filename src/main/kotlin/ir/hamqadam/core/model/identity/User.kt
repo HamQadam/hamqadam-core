@@ -48,6 +48,11 @@ class User(
     @Enumerated(EnumType.STRING)
     var authProvider: AuthProvider? = AuthProvider.LOCAL,
 
+    @ElementCollection(fetch = FetchType.EAGER)
+    @Enumerated(EnumType.STRING)
+    @Column(name = "linked_provider")
+    var linkedProviders: MutableSet<AuthProvider> = mutableSetOf(),
+
     var providerId: String? = null,
 
     // Storing a list of simple strings in a jsonb array
