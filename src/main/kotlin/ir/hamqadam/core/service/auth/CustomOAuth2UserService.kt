@@ -54,7 +54,8 @@ class CustomOAuth2UserService(
 
         val emailToUse = userInfo.getEmail()?.takeIf { it.isNotBlank() }
             ?: "${providerId}_${userInfo.getId()}@cityscape.ir"
-        oAuth2User.attributes["email"] = emailToUse
+        val attributes = oAuth2User.attributes.toMutableMap()
+        attributes["email"] = emailToUse
 
         logger.info("Email to use $emailToUse")
 
@@ -88,7 +89,7 @@ class CustomOAuth2UserService(
 
         return DefaultOAuth2User(
             userDetails.authorities,
-            oAuth2User.attributes,
+            attributes,
             userNameAttributeName
         )
     }
