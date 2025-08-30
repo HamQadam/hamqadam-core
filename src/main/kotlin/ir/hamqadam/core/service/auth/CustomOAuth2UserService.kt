@@ -56,6 +56,8 @@ class CustomOAuth2UserService(
             ?: "${providerId}_${userInfo.getId()}@cityscape.ir"
         oAuth2User.attributes["email"] = emailToUse
 
+        logger.info("Email to use $emailToUse")
+
         val userOptional = userRepository.findByEmail(emailToUse)
         val user: User
 
@@ -92,6 +94,7 @@ class CustomOAuth2UserService(
     }
 
     private fun registerNewUser(userRequest: OAuth2UserRequest, userInfo: OAuth2UserInfo, email: String): User {
+        logger.info("Registering new user with email: ${email}")
         val newUser = User(
             email = email, // <-- Use the provided email (real or placeholder)
             passwordHash = "", // No password for OAuth2 users
@@ -101,9 +104,9 @@ class CustomOAuth2UserService(
             authProvider = AuthProvider.valueOf(userRequest.clientRegistration.registrationId.uppercase()),
             providerId = userInfo.getId(),
             linkedProviders = mutableSetOf(AuthProvider.valueOf(userRequest.clientRegistration.registrationId.uppercase()))
-
         )
         val savedUser = userRepository.save(newUser)
+        logger.info("New user registered with email: ${savedUser.email}")
 
         // Use your existing UserService to assign the default role correctly
         userService.assignDefaultUserRole(savedUser)
