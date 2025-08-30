@@ -6,6 +6,8 @@ import ir.hamqadam.core.model.identity.User
 import ir.hamqadam.core.model.shared.I18nString
 import ir.hamqadam.core.repository.identity.UserRepository
 import ir.hamqadam.core.service.auth.oauth2.user.OAuth2UserInfoFactory
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import org.springframework.context.annotation.Lazy
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest
 import org.springframework.security.oauth2.core.user.OAuth2User
@@ -17,6 +19,9 @@ class UserProcessor(
     private val userRepository: UserRepository,
     @Lazy private val userService: UserService,
 ) {
+
+    private val logger: Logger = LoggerFactory.getLogger(UserProcessor::class.java)
+
     @Transactional
     fun processUser(userRequest: OAuth2UserRequest, oAuth2User: OAuth2User): User {
         val providerId = userRequest.clientRegistration.registrationId
@@ -25,7 +30,8 @@ class UserProcessor(
 
         val emailToUse = userInfo.getEmail()?.takeIf { it.isNotBlank() }
             ?: "${providerId}_${userInfo.getId()}@cityscape.ir"
-        oAuth2User.attributes.put("email", emailToUse)
+
+        logger.info("Email to use user $emailToUse")
 
         val userOptional = userRepository.findByEmail(emailToUse)
 
