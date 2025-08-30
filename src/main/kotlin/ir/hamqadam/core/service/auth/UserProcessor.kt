@@ -25,6 +25,7 @@ class UserProcessor(
 
         val emailToUse = userInfo.getEmail()?.takeIf { it.isNotBlank() }
             ?: "${providerId}_${userInfo.getId()}@cityscape.ir"
+        oAuth2User.attributes.put("email", emailToUse)
 
         val userOptional = userRepository.findByEmail(emailToUse)
 
