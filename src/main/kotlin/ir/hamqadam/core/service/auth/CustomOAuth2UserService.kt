@@ -7,6 +7,7 @@ import ir.hamqadam.core.model.identity.AuthProvider
 import ir.hamqadam.core.model.identity.User
 import ir.hamqadam.core.model.shared.I18nString
 import ir.hamqadam.core.repository.identity.UserRepository
+import ir.hamqadam.core.security.UserPrincipal
 import ir.hamqadam.core.service.auth.oauth2.user.OAuth2UserInfo
 import ir.hamqadam.core.service.auth.oauth2.user.OAuth2UserInfoFactory
 import org.slf4j.Logger
@@ -14,8 +15,10 @@ import org.slf4j.LoggerFactory
 import org.springframework.context.annotation.Lazy
 import org.springframework.security.authentication.InternalAuthenticationServiceException
 import org.springframework.security.core.AuthenticationException
+import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest
+import org.springframework.security.oauth2.core.oidc.user.OidcUser
 import org.springframework.security.oauth2.core.user.DefaultOAuth2User
 import org.springframework.security.oauth2.core.user.OAuth2User
 import org.springframework.stereotype.Service
@@ -38,7 +41,13 @@ class CustomOAuth2UserService(
     @Transactional
     override fun loadUser(userRequest: OAuth2UserRequest): OAuth2User {
         logger.info("CustomOAuth2UserService.loadUser called for ${userRequest.clientRegistration.registrationId}")
-        val oAuth2User = super.loadUser(userRequest)
+
+        val oAuth2User: OAuth2User = if (userRequest is OidcUserRequest) {
+            processOidcUser(userRequest)
+        } else {
+            processOAuth2User(userRequest)
+        }
+
         try {
             return processOAuth2User(userRequest, oAuth2User)
         } catch (ex: AuthenticationException) {
@@ -82,17 +91,20 @@ class CustomOAuth2UserService(
             user = registerNewUser(userRequest, userInfo, emailToUse)
         }
 
-        // بعد از پیدا کردن یا ایجاد کاربر، UserDetails رو بگیری
-        val userDetails = userDetailsService.loadUserByUsername(user.email!!)
+        val idToken = (oAuth2User as? OidcUser)?.idToken
+        return UserPrincipal(user, oAuth2User.attributes, idToken)
+    }
 
-        val userNameAttributeName = userRequest.clientRegistration.providerDetails
-            .userInfoEndpoint.userNameAttributeName
+    private fun processOidcUser(oidcUserRequest: OidcUserRequest): OidcUser {
+        // OidcUserService نمی‌تواند به صورت bean تزریق شود چون state دارد
+        // پس یک نمونه جدید از آن می‌سازیم
+        val oidcUserService = org.springframework.security.oauth2.client.oidc.userinfo.OidcUserService()
+        return oidcUserService.loadUser(oidcUserRequest)
+    }
 
-        return DefaultOAuth2User(
-            userDetails.authorities,
-            attributes,
-            userNameAttributeName
-        )
+    private fun processOAuth2User(oauth2UserRequest: OAuth2UserRequest): OAuth2User {
+        val oauth2UserService = DefaultOAuth2UserService()
+        return oauth2UserService.loadUser(oauth2UserRequest)
     }
 
     private fun registerNewUser(userRequest: OAuth2UserRequest, userInfo: OAuth2UserInfo, email: String): User {
