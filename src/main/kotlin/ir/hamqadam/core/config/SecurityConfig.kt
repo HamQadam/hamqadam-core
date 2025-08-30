@@ -6,6 +6,7 @@ import ir.hamqadam.core.security.jwt.JwtAuthenticationFilter
 import ir.hamqadam.core.service.auth.CustomOAuth2UserService
 import ir.hamqadam.core.service.auth.OAuth2AuthenticationFailureHandler
 import ir.hamqadam.core.service.auth.OAuth2AuthenticationSuccessHandler
+import jakarta.servlet.http.HttpServletRequest
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -17,6 +18,10 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
 import org.springframework.security.crypto.password.PasswordEncoder
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository
+import org.springframework.security.oauth2.client.web.DefaultOAuth2AuthorizationRequestResolver
+import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestResolver
+import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationRequest
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
 import org.springframework.web.cors.CorsConfiguration
@@ -45,6 +50,7 @@ class SecurityConfig(
     private val oAuth2AuthenticationSuccessHandler: OAuth2AuthenticationSuccessHandler,
     private val oAuth2AuthenticationFailureHandler: OAuth2AuthenticationFailureHandler, // <-- Inject the new handler
     private val httpCookieOAuth2AuthorizationRequestRepository: HttpCookieOAuth2AuthorizationRequestRepository, // <-- تزریق مخزن جدید
+    private val clientRegistrationRepository: ClientRegistrationRepository,
     @Value("\${hamqadam.url.core.domain}") private val coreDomain: String
 ) {
 
@@ -86,6 +92,26 @@ class SecurityConfig(
 
     @Bean
     fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
+        val resolver = object : OAuth2AuthorizationRequestResolver {
+            private val defaultResolver = DefaultOAuth2AuthorizationRequestResolver(
+                clientRegistrationRepository,
+                "/oauth2/authorize"
+            )
+
+            override fun resolve(request: HttpServletRequest?): OAuth2AuthorizationRequest? {
+                val req = defaultResolver.resolve(request)
+                req?.additionalParameters?.put("prompt", "consent")
+                return req
+            }
+
+            override fun resolve(request: HttpServletRequest?, clientRegistrationId: String?): OAuth2AuthorizationRequest? {
+                val req = defaultResolver.resolve(request, clientRegistrationId)
+                req?.additionalParameters?.put("prompt", "consent")
+                return req
+            }
+        }
+
+
         http
             // ** 1. Apply CORS configuration **
             .cors { it.configurationSource(corsConfigurationSource()) }
@@ -116,6 +142,10 @@ class SecurityConfig(
                     .authorizationEndpoint {
                         it.baseUri("/oauth2/authorize") // مسیر شروع لاگین
                         it.authorizationRequestRepository(httpCookieOAuth2AuthorizationRequestRepository) // <-- استفاده از مخزن کوکی
+
+                        // <-- این قسمت مهمه، prompt رو override می‌کنه
+                        it.authorizationRequestResolver(resolver) // <--- اینجا
+
                     }
                     .redirectionEndpoint{
                         it.baseUri("/login/oauth2/code/*") // مسیر بازگشت از گوگل
