@@ -54,7 +54,11 @@ class CustomOAuth2UserService(
 
         val emailToUse = userInfo.getEmail()?.takeIf { it.isNotBlank() }
             ?: "${providerId}_${userInfo.getId()}@cityscape.ir"
-        oAuth2User.attributes["email"] = emailToUse
+
+        val attributes = oAuth2User.attributes.toMutableMap()
+        attributes["email"] = emailToUse
+
+
 
 
         val userOptional = userRepository.findByEmail(emailToUse)
@@ -88,7 +92,7 @@ class CustomOAuth2UserService(
         // Return a new OAuth2User that combines your app's authorities with the provider's attributes
         return DefaultOAuth2User(
             userDetails.authorities,
-            oAuth2User.attributes,
+            attributes,
             userNameAttributeName
         )
     }
