@@ -37,6 +37,7 @@ class CustomOAuth2UserService(
 
     @Transactional
     override fun loadUser(userRequest: OAuth2UserRequest): OAuth2User {
+        logger.info("CustomOAuth2UserService.loadUser called for ${userRequest.clientRegistration.registrationId}")
         val oAuth2User = super.loadUser(userRequest)
         try {
             return processOAuth2User(userRequest, oAuth2User)
