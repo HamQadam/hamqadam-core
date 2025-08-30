@@ -66,6 +66,7 @@ class UserProcessor(
     private fun updateExistingUser(existingUser: User, userInfo: ir.hamqadam.core.service.auth.oauth2.user.OAuth2UserInfo): User {
         existingUser.fullName = I18nString(en = userInfo.getName(), fa = userInfo.getName(), ar = userInfo.getName())
         existingUser.profilePictureUrl = userInfo.getImageUrl()
+        existingUser.accountStatus = AccountStatus.ACTIVE
         return userRepository.save(existingUser)
     }
 }

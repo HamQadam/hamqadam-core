@@ -120,6 +120,7 @@ class CustomOAuth2UserService(
     private fun updateExistingUser(existingUser: User, userInfo: OAuth2UserInfo): User {
         existingUser.fullName = I18nString(en = userInfo.getName(), fa = userInfo.getName(), ar = userInfo.getName())
         existingUser.profilePictureUrl = userInfo.getImageUrl()
+        existingUser.accountStatus = AccountStatus.ACTIVE
         return userRepository.save(existingUser)
 //        return existingUser // No need to save, @Transactional handles it
     }
