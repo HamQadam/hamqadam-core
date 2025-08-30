@@ -9,6 +9,8 @@ import org.springframework.http.HttpEntity
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService
+import java.util.Locale
+import java.util.Locale.getDefault
 
 class GitHubOAuth2UserInfo(
     attributes: Map<String, Any>,
@@ -57,10 +59,10 @@ class GitHubOAuth2UserInfo(
 
             logger.info("Fetched GitHub emails: ${emails}")
 
-            emails.firstOrNull { (it["primary"] as? Boolean) == true }?.get("email") as? String
-                ?: emails.firstOrNull()?.get("email") as? String
-                ?: attributes["email"] as? String
-                ?: "no-email@users.noreply.github.com"
+            (emails.firstOrNull { (it["primary"] as? Boolean) == true }?.get("email") as? String
+                        ?: emails.firstOrNull()?.get("email") as? String
+                        ?: attributes["email"] as? String
+                        ?: "no-email@users.noreply.github.com").lowercase(getDefault())
         } catch (ex: Exception) {
             null
         }

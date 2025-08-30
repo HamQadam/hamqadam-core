@@ -56,7 +56,7 @@ class UserService(
         }
 
         val newUser = User(
-            email = registrationRequest.email,
+            email = registrationRequest.email.lowercase(),
             passwordHash = passwordEncoder.encode(registrationRequest.password),
             fullName = registrationRequest.fullName,
             accountStatus = AccountStatus.PENDING_VERIFICATION, // Status is pending now
@@ -140,7 +140,7 @@ class UserService(
         }
 
         // Check if a user with this email already exists
-        val existingUser = userRepository.findByEmail(request.email)
+        val existingUser = userRepository.findByEmail(request.email.lowercase())
 
         val savedUser: User
 
@@ -152,7 +152,7 @@ class UserService(
         } else {
             // Case 2: New user. Create a new account and link Telegram ID.
             val newUser = User(
-                email = request.email,
+                email = request.email.lowercase(),
                 passwordHash = passwordEncoder.encode(request.password),
                 telegramId = tokenRecord.chatId,
                 fullName = I18nString(en = request.username, fa = request.username, ar = request.username),
@@ -181,7 +181,7 @@ class UserService(
      * @param email The user's email address.
      */
     fun forgotPassword(email: String) {
-        val user = userRepository.findByEmail(email) ?: return // Silently fail for non-existing users for security
+        val user = userRepository.findByEmail(email.lowercase()) ?: return // Silently fail for non-existing users for security
         val token = createVerificationToken(user, isPasswordReset = true)
         emailService.sendPasswordResetEmail(user.email!!, token)
     }
@@ -212,7 +212,7 @@ class UserService(
 
 
     @Transactional(readOnly = true)
-    fun findByEmail(email: String): User? = userRepository.findByEmail(email)
+    fun findByEmail(email: String): User? = userRepository.findByEmail(email.lowercase())
 
     @Transactional(readOnly = true)
     fun findById(id: UUID): User? = userRepository.findById(id).getOrNull()

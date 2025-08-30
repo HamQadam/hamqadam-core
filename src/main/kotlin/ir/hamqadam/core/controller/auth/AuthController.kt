@@ -60,13 +60,13 @@ class AuthController(
         val authentication =
             authenticationManager.authenticate(
                 UsernamePasswordAuthenticationToken(
-                    loginRequest.email,
+                    loginRequest.email.lowercase(),
                     loginRequest.password
                 )
             )
         SecurityContextHolder.getContext().authentication = authentication
         val jwt = tokenProvider.generateToken(authentication)
-        val user: User? = userService.findByEmail(loginRequest.email)
+        val user: User? = userService.findByEmail(loginRequest.email.lowercase())
         if (user == null) {
             throw UnauthorizedException("User not found")
         }
@@ -90,7 +90,7 @@ class AuthController(
     @GetMapping("/telegram/login/verify")
     fun verifyTelegramLogin(@RequestParam tempToken: String): ResponseEntity<AuthResponse> {
         val user = userService.findUserByTelegramTempToken(tempToken)
-        val userDetails = userDetailsService.loadUserByUsername(user.email!!) // Get authorities from user
+        val userDetails = userDetailsService.loadUserByUsername(user.email!!.lowercase()) // Get authorities from user
         val authentication = UsernamePasswordAuthenticationToken(userDetails, null, userDetails.authorities)
         SecurityContextHolder.getContext().authentication = authentication
         val jwt = tokenProvider.generateToken(authentication)
@@ -112,7 +112,7 @@ class AuthController(
     @PostMapping("/telegram/register/complete")
     fun completeTelegramRegister(@Valid @RequestBody telegramRegisterCompleteRequest: TelegramRegisterCompleteRequest): ResponseEntity<AuthResponse> {
         val user = userService.registerNewUserFromTelegram(telegramRegisterCompleteRequest)
-        val userDetails = userDetailsService.loadUserByUsername(user.email!!)
+        val userDetails = userDetailsService.loadUserByUsername(user.email!!.lowercase())
         val authentication = UsernamePasswordAuthenticationToken(userDetails, null, userDetails.authorities)
         SecurityContextHolder.getContext().authentication = authentication
         val jwt = tokenProvider.generateToken(authentication)
