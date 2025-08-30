@@ -18,7 +18,7 @@ import java.util.UUID
 @Entity
 @Table(name = "requests")
 class MembershipRequest(
-    @Id @GeneratedValue(strategy = GenerationType.AUTO)
+    @Id
     val id: UUID = UUID.randomUUID(),
 
     // The entity this request is targeting (e.g., a Project, Team, Event).

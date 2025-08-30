@@ -1,5 +1,6 @@
 package ir.hamqadam.core.model.identity
 
+import ir.hamqadam.core.model.rbac.RoleAssignment
 import ir.hamqadam.core.model.shared.I18nString
 import jakarta.persistence.*
 import org.hibernate.annotations.JdbcTypeCode
@@ -48,12 +49,20 @@ class User(
     @Enumerated(EnumType.STRING)
     var authProvider: AuthProvider? = AuthProvider.LOCAL,
 
+    @ElementCollection(fetch = FetchType.EAGER)
+    @Enumerated(EnumType.STRING)
+    @Column(name = "linked_provider")
+    var linkedProviders: MutableSet<AuthProvider> = mutableSetOf(),
+
     var providerId: String? = null,
 
     // Storing a list of simple strings in a jsonb array
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb")
     var skills: List<String>? = null,
+
+    @OneToMany(mappedBy = "user", fetch = FetchType.EAGER, cascade = [CascadeType.ALL], orphanRemoval = true)
+    var roleAssignments: MutableSet<RoleAssignment> = mutableSetOf(),
 
     @Column(nullable = false, updatable = false)
     val createdAt: Instant = Instant.now(),

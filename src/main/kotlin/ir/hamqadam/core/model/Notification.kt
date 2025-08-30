@@ -14,7 +14,7 @@ import java.util.UUID
 @Entity
 @Table(name = "notifications")
 class Notification(
-    @Id @GeneratedValue(strategy = GenerationType.AUTO)
+    @Id
     val id: UUID = UUID.randomUUID(),
 
     @ManyToOne(fetch = FetchType.LAZY)

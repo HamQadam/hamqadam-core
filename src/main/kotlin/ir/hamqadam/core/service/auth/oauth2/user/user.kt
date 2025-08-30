@@ -1,12 +1,13 @@
 package ir.hamqadam.core.service.auth.oauth2.user
 
+import com.cityscape.core.security.oauth2.user.GitHubOAuth2UserInfo
 import ir.hamqadam.core.exception.OAuth2AuthenticationProcessingException
 
 object OAuth2UserInfoFactory {
-    fun getOAuth2UserInfo(registrationId: String, attributes: Map<String, Any>): OAuth2UserInfo {
+    fun getOAuth2UserInfo(registrationId: String, attributes: Map<String, Any>, accessToken: String?): OAuth2UserInfo {
         return when (registrationId.lowercase()) {
             "google" -> GoogleOAuth2UserInfo(attributes)
-            "github" -> GithubOAuth2UserInfo(attributes)
+            "github" -> GitHubOAuth2UserInfo(attributes, accessToken ?: "")
             "linkedin" -> LinkedinOAuth2UserInfo(attributes)
             else -> throw OAuth2AuthenticationProcessingException("Sorry! Login with $registrationId is not supported yet.")
         }
@@ -15,8 +16,8 @@ object OAuth2UserInfoFactory {
 
 abstract class OAuth2UserInfo(protected val attributes: Map<String, Any>) {
     abstract fun getId(): String
-    abstract fun getName(): String
-    abstract fun getEmail(): String
+    abstract fun getName(): String?
+    abstract fun getEmail(): String?
     abstract fun getImageUrl(): String?
 }
 
@@ -27,12 +28,12 @@ class GoogleOAuth2UserInfo(attributes: Map<String, Any>) : OAuth2UserInfo(attrib
     override fun getImageUrl(): String? = attributes["picture"] as? String
 }
 
-class GithubOAuth2UserInfo(attributes: Map<String, Any>) : OAuth2UserInfo(attributes) {
-    override fun getId(): String = (attributes["id"]).toString()
-    override fun getName(): String = attributes["name"] as? String ?: attributes["login"] as String
-    override fun getEmail(): String = attributes["email"] as? String ?: "" // GitHub email can be null
-    override fun getImageUrl(): String? = attributes["avatar_url"] as? String
-}
+//class GithubOAuth2UserInfo(attributes: Map<String, Any>) : OAuth2UserInfo(attributes) {
+//    override fun getId(): String = (attributes["id"]).toString()
+//    override fun getName(): String = attributes["name"] as? String ?: attributes["login"] as String
+//    override fun getEmail(): String = attributes["email"] as? String ?: "" // GitHub email can be null
+//    override fun getImageUrl(): String? = attributes["avatar_url"] as? String
+//}
 
 class LinkedinOAuth2UserInfo(attributes: Map<String, Any>) : OAuth2UserInfo(attributes) {
     override fun getId(): String = attributes["id"] as String

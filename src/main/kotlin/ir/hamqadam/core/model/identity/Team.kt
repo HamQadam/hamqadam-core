@@ -19,7 +19,7 @@ import java.util.*
 @Entity
 @Table(name = "teams")
 class Team(
-    @Id @GeneratedValue(strategy = GenerationType.AUTO)
+    @Id
     val id: UUID = UUID.randomUUID(),
     @Column(unique = true, nullable = false)
     var handle: String,

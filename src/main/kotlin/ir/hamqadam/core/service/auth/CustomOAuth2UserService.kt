@@ -37,6 +37,8 @@ class CustomOAuth2UserService(
 
     @Transactional
     override fun loadUser(userRequest: OAuth2UserRequest): OAuth2User {
+        logger.info("CustomOAuth2UserService.loadUser called for ${userRequest.clientRegistration.registrationId}")
+
         val oAuth2User = super.loadUser(userRequest)
         try {
             return processOAuth2User(userRequest, oAuth2User)
@@ -49,50 +51,53 @@ class CustomOAuth2UserService(
 
     private fun processOAuth2User(userRequest: OAuth2UserRequest, oAuth2User: OAuth2User): OAuth2User {
         val providerId = userRequest.clientRegistration.registrationId
-        val userInfo = OAuth2UserInfoFactory.getOAuth2UserInfo(providerId, oAuth2User.attributes)
+        val accessToken = userRequest.accessToken.tokenValue
+        val userInfo = OAuth2UserInfoFactory.getOAuth2UserInfo(providerId, oAuth2User.attributes, accessToken)
 
+        val emailToUse = userInfo.getEmail()?.takeIf { it.isNotBlank() }
+            ?: "${providerId}_${userInfo.getId()}@cityscape.ir"
+        val attributes = oAuth2User.attributes.toMutableMap()
+        attributes["email"] = emailToUse
 
-        val emailToUse = userInfo.getEmail().ifBlank {
-            "${providerId}_${userInfo.getId()}@cityscape.ir"
-        }
+        logger.info("Email to use $emailToUse")
 
         val userOptional = userRepository.findByEmail(emailToUse)
         val user: User
 
         if (userOptional != null) {
-            // Case 1: User with this email already exists
             user = userOptional
 
-            if (user.authProvider != AuthProvider.valueOf(providerId.uppercase())) {
-                throw OAuth2AuthenticationProcessingException(
-                    "Looks like you're signed up with ${user.authProvider}. " +
-                            "Please use your ${user.authProvider} account to login."
-                )
+            // بررسی اینکه آیا این provider قبلاً لینک شده یا نه
+            val currentProvider = AuthProvider.valueOf(providerId.uppercase())
+            if (!user.linkedProviders.contains(currentProvider)) {
+                // provider جدید رو اضافه کن
+                user.linkedProviders.add(currentProvider)
+                userRepository.save(user) // ذخیره تغییر
+                logger.info("Linked new OAuth2 provider $currentProvider for user $emailToUse")
             }
-            // Update existing user's info (e.g., name, profile picture)
+
+            // بروزرسانی اطلاعات کاربر
             updateExistingUser(user, userInfo)
         } else {
-            // Case 2: User does not exist, register a new one
-            // --- CHANGE: Pass the generated email to the register method ---
+            // کاربر جدید ثبت نام می‌شود
             user = registerNewUser(userRequest, userInfo, emailToUse)
         }
 
-        // After finding/creating the user, load their details using your existing UserDetailsService
-        // This ensures the correct authorities (from RoleAssignment) are loaded.
+        // بعد از پیدا کردن یا ایجاد کاربر، UserDetails رو بگیری
         val userDetails = userDetailsService.loadUserByUsername(user.email!!)
 
         val userNameAttributeName = userRequest.clientRegistration.providerDetails
             .userInfoEndpoint.userNameAttributeName
 
-        // Return a new OAuth2User that combines your app's authorities with the provider's attributes
         return DefaultOAuth2User(
             userDetails.authorities,
-            oAuth2User.attributes,
+            attributes,
             userNameAttributeName
         )
     }
 
     private fun registerNewUser(userRequest: OAuth2UserRequest, userInfo: OAuth2UserInfo, email: String): User {
+        logger.info("Registering new user with email: ${email}")
         val newUser = User(
             email = email, // <-- Use the provided email (real or placeholder)
             passwordHash = "", // No password for OAuth2 users
@@ -100,9 +105,11 @@ class CustomOAuth2UserService(
             profilePictureUrl = userInfo.getImageUrl(),
             accountStatus = AccountStatus.ACTIVE, // Automatically active for OAuth users
             authProvider = AuthProvider.valueOf(userRequest.clientRegistration.registrationId.uppercase()),
-            providerId = userInfo.getId()
+            providerId = userInfo.getId(),
+            linkedProviders = mutableSetOf(AuthProvider.valueOf(userRequest.clientRegistration.registrationId.uppercase()))
         )
         val savedUser = userRepository.save(newUser)
+        logger.info("New user registered with email: ${savedUser.email}")
 
         // Use your existing UserService to assign the default role correctly
         userService.assignDefaultUserRole(savedUser)
@@ -113,6 +120,8 @@ class CustomOAuth2UserService(
     private fun updateExistingUser(existingUser: User, userInfo: OAuth2UserInfo): User {
         existingUser.fullName = I18nString(en = userInfo.getName(), fa = userInfo.getName(), ar = userInfo.getName())
         existingUser.profilePictureUrl = userInfo.getImageUrl()
-        return existingUser // No need to save, @Transactional handles it
+        existingUser.accountStatus = AccountStatus.ACTIVE
+        return userRepository.save(existingUser)
+//        return existingUser // No need to save, @Transactional handles it
     }
 }

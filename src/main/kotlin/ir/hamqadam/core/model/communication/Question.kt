@@ -13,7 +13,7 @@ import java.util.UUID
 @Entity
 @Table(name = "questions")
 class Question(
-    @Id @GeneratedValue(strategy = GenerationType.AUTO)
+    @Id
     val id: UUID = UUID.randomUUID(),
 
     /** The question text itself. */

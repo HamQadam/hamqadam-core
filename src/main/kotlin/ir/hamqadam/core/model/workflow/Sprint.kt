@@ -18,7 +18,7 @@ import java.util.UUID
 @Entity
 @Table(name = "sprints")
 class Sprint(
-    @Id @GeneratedValue(strategy = GenerationType.AUTO)
+    @Id
     val id: UUID = UUID.randomUUID(),
 
     @Column(nullable = false)

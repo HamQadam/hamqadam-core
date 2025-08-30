@@ -27,7 +27,7 @@ import java.util.UUID
     uniqueConstraints = [UniqueConstraint(columnNames = ["reacter_user_id", "parent_entity_id", "parent_entity_type", "reaction_type"])]
 )
 class Reaction(
-    @Id @GeneratedValue(strategy = GenerationType.AUTO)
+    @Id
     val id: UUID = UUID.randomUUID(),
 
     @Column(nullable = false, length = 50)

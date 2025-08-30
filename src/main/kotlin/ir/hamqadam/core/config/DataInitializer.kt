@@ -77,6 +77,7 @@ class DataInitializer(
         createFormIfNotExists("hamaqaz-registration", "Hamaqaz Registration Form")
         createFormIfNotExists("hamaqaz-professionals", "Hamaqaz Professionals Application")
         createFormIfNotExists("feedback", "User Feedback Form")
+        createFormIfNotExists("join", "Join Our Team Form")
         logger.info("Form initialization complete.")
     }
 

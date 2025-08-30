@@ -15,7 +15,7 @@ import java.util.UUID
 @Entity
 @Table(name = "comments")
 class Comment(
-    @Id @GeneratedValue(strategy = GenerationType.AUTO)
+    @Id
     val id: UUID = UUID.randomUUID(),
 
     // --- Polymorphic Parent Link ---

@@ -4,6 +4,7 @@ import ir.hamqadam.core.security.HttpCookieOAuth2AuthorizationRequestRepository
 import ir.hamqadam.core.security.jwt.JwtAuthenticationEntryPoint
 import ir.hamqadam.core.security.jwt.JwtAuthenticationFilter
 import ir.hamqadam.core.service.auth.CustomOAuth2UserService
+import ir.hamqadam.core.service.auth.CustomOidcUserService
 import ir.hamqadam.core.service.auth.OAuth2AuthenticationFailureHandler
 import ir.hamqadam.core.service.auth.OAuth2AuthenticationSuccessHandler
 import org.springframework.beans.factory.annotation.Value
@@ -42,6 +43,7 @@ class SecurityConfig(
     private val jwtAuthenticationEntryPoint: JwtAuthenticationEntryPoint,
     private val jwtAuthenticationFilter: JwtAuthenticationFilter,
     private val customOAuth2UserService: CustomOAuth2UserService,
+    private val customOidcUserService: CustomOidcUserService,
     private val oAuth2AuthenticationSuccessHandler: OAuth2AuthenticationSuccessHandler,
     private val oAuth2AuthenticationFailureHandler: OAuth2AuthenticationFailureHandler, // <-- Inject the new handler
     private val httpCookieOAuth2AuthorizationRequestRepository: HttpCookieOAuth2AuthorizationRequestRepository, // <-- تزریق مخزن جدید
@@ -107,7 +109,7 @@ class SecurityConfig(
                     // Public endpoints for authentication, registration, and API docs
                     .requestMatchers("/api/v1/auth/**", "/oauth2/**", "/login/oauth2/code/**").permitAll()
                     .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**", "/v3/api-docs").permitAll()
-                    .requestMatchers("/api/v1/forms/**").permitAll()
+                    .requestMatchers("/api/v1/forms/**", "/api/v1/files/download/**").permitAll()
                     // Any other request must be authenticated
                     .anyRequest().authenticated()
             }
@@ -120,7 +122,14 @@ class SecurityConfig(
                     .redirectionEndpoint{
                         it.baseUri("/login/oauth2/code/*") // مسیر بازگشت از گوگل
                     }
-                    .userInfoEndpoint { it.userService(customOAuth2UserService) }
+                    .userInfoEndpoint {
+                        // این خط را از قبل داشتید، که برای گیت‌هاب کار می‌کند
+                        it.userService(customOAuth2UserService)
+
+                        // ‼️ این خط جدید و کلیدی را اضافه کنید
+                        // این خط به اسپرینگ می‌گوید که برای کاربران OIDC (گوگل) هم از همین سرویس استفاده کن
+                        it.oidcUserService(customOidcUserService) // For Google
+                    }
                     .successHandler(oAuth2AuthenticationSuccessHandler)
                     .failureHandler(oAuth2AuthenticationFailureHandler)
             }

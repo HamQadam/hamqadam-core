@@ -13,7 +13,7 @@ import java.util.UUID
     UniqueConstraint(columnNames = ["settingKey", "scope", "scopeId"])
 ])
 class Setting(
-    @Id @GeneratedValue(strategy = GenerationType.AUTO)
+    @Id
     val id: UUID = UUID.randomUUID(),
 
     @Column(name = "settingKey", nullable = false)
