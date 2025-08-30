@@ -26,7 +26,7 @@ class OAuth2AuthenticationSuccessHandler(
     ) {
         // The principal is an OAuth2User, not UserDetails.
         val oAuth2User = authentication.principal as OAuth2User
-        val email = oAuth2User.attributes["email"] as String
+        val email = (oAuth2User.attributes["email"] ?: "") as String
 
         // Now, use the email to load YOUR UserDetails object, which has the correct structure for the token provider.
         val userDetails = userDetailsService.loadUserByUsername(email)

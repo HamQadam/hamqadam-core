@@ -52,7 +52,7 @@ class UserService(
      */
     fun registerNewUser(registrationRequest: UserRegistrationRequest): User {
         if (userRepository.existsByEmail(registrationRequest.email)) {
-            throw ValidationException("auth.email.inUse")
+            throw BadRequestException("auth.email.inUse")
         }
 
         val newUser = User(

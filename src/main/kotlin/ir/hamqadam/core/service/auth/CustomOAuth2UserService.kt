@@ -55,6 +55,7 @@ class CustomOAuth2UserService(
         val emailToUse = userInfo.getEmail().ifBlank {
             "${providerId}_${userInfo.getId()}@cityscape.ir"
         }
+        oAuth2User.attributes["email"] = emailToUse
 
         val userOptional = userRepository.findByEmail(emailToUse)
         val user: User
