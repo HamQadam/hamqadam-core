@@ -49,13 +49,13 @@ class CustomOAuth2UserService(
 
     private fun processOAuth2User(userRequest: OAuth2UserRequest, oAuth2User: OAuth2User): OAuth2User {
         val providerId = userRequest.clientRegistration.registrationId
-        val userInfo = OAuth2UserInfoFactory.getOAuth2UserInfo(providerId, oAuth2User.attributes)
+        val accessToken = userRequest.accessToken.tokenValue
+        val userInfo = OAuth2UserInfoFactory.getOAuth2UserInfo(providerId, oAuth2User.attributes, accessToken)
 
-
-        val emailToUse = userInfo.getEmail().ifBlank {
-            "${providerId}_${userInfo.getId()}@cityscape.ir"
-        }
+        val emailToUse = userInfo.getEmail()?.takeIf { it.isNotBlank() }
+            ?: "${providerId}_${userInfo.getId()}@cityscape.ir"
         oAuth2User.attributes["email"] = emailToUse
+
 
         val userOptional = userRepository.findByEmail(emailToUse)
         val user: User
