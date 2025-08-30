@@ -99,15 +99,21 @@ class SecurityConfig(
             )
 
             override fun resolve(request: HttpServletRequest?): OAuth2AuthorizationRequest? {
-                val req = defaultResolver.resolve(request)
-                req?.additionalParameters?.put("prompt", "consent")
-                return req
+                val req = defaultResolver.resolve(request) ?: return null
+                return OAuth2AuthorizationRequest.from(req)
+                    .additionalParameters(
+                        req.additionalParameters + mapOf("prompt" to "consent")
+                    )
+                    .build()
             }
 
             override fun resolve(request: HttpServletRequest?, clientRegistrationId: String?): OAuth2AuthorizationRequest? {
-                val req = defaultResolver.resolve(request, clientRegistrationId)
-                req?.additionalParameters?.put("prompt", "consent")
-                return req
+                val req = defaultResolver.resolve(request, clientRegistrationId) ?: return null
+                return OAuth2AuthorizationRequest.from(req)
+                    .additionalParameters(
+                        req.additionalParameters + mapOf("prompt" to "consent")
+                    )
+                    .build()
             }
         }
 
