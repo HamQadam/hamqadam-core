@@ -4,6 +4,7 @@ import ir.hamqadam.core.security.HttpCookieOAuth2AuthorizationRequestRepository
 import ir.hamqadam.core.security.jwt.JwtAuthenticationEntryPoint
 import ir.hamqadam.core.security.jwt.JwtAuthenticationFilter
 import ir.hamqadam.core.service.auth.CustomOAuth2UserService
+import ir.hamqadam.core.service.auth.CustomOidcUserService
 import ir.hamqadam.core.service.auth.OAuth2AuthenticationFailureHandler
 import ir.hamqadam.core.service.auth.OAuth2AuthenticationSuccessHandler
 import org.springframework.beans.factory.annotation.Value
@@ -42,6 +43,7 @@ class SecurityConfig(
     private val jwtAuthenticationEntryPoint: JwtAuthenticationEntryPoint,
     private val jwtAuthenticationFilter: JwtAuthenticationFilter,
     private val customOAuth2UserService: CustomOAuth2UserService,
+    private val customOidcUserService: CustomOidcUserService,
     private val oAuth2AuthenticationSuccessHandler: OAuth2AuthenticationSuccessHandler,
     private val oAuth2AuthenticationFailureHandler: OAuth2AuthenticationFailureHandler, // <-- Inject the new handler
     private val httpCookieOAuth2AuthorizationRequestRepository: HttpCookieOAuth2AuthorizationRequestRepository, // <-- تزریق مخزن جدید
@@ -126,7 +128,7 @@ class SecurityConfig(
 
                         // ‼️ این خط جدید و کلیدی را اضافه کنید
                         // این خط به اسپرینگ می‌گوید که برای کاربران OIDC (گوگل) هم از همین سرویس استفاده کن
-                        it.oidcUserService(customOAuth2UserService)
+                        it.oidcUserService(customOidcUserService) // For Google
                     }
                     .successHandler(oAuth2AuthenticationSuccessHandler)
                     .failureHandler(oAuth2AuthenticationFailureHandler)

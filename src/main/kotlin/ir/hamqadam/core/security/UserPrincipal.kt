@@ -12,17 +12,16 @@ import org.springframework.security.oauth2.core.user.OAuth2User
 class UserPrincipal(
     private val user: User,
     private var attributes: Map<String, Any>,
-    private val idToken: OidcIdToken? = null // برای نگهداری توکن OIDC
-) : OidcUser, UserDetails { // هم OidcUser و هم UserDetails را پیاده‌سازی می‌کند
+    private val idToken: OidcIdToken? = null // For OIDC-specific info
+) : OidcUser, UserDetails { // Implements everything needed
 
     // --- UserDetails methods ---
     override fun getAuthorities(): Collection<GrantedAuthority> {
-        // از roleAssignments که به User اضافه کردیم استفاده می‌کنیم
+        // This logic correctly fetches roles from your RoleAssignment entity
         return user.roleAssignments
             .map { assignment -> SimpleGrantedAuthority("ROLE_" + assignment.role.name.uppercase()) }
             .toSet()
     }
-    
     override fun getPassword(): String = user.passwordHash ?: ""
     override fun getUsername(): String = user.email!!
     override fun isAccountNonExpired(): Boolean = true
@@ -34,9 +33,9 @@ class UserPrincipal(
     override fun getName(): String = user.id.toString()
     override fun getAttributes(): Map<String, Any> = attributes
 
-    // --- OidcUser methods ---
+    // --- OidcUser methods (This is what fixes the error) ---
     override fun getClaims(): Map<String, Any> = attributes
-    override fun getUserInfo(): OidcUserInfo? = null // می‌توانیم نادیده بگیریم
+    override fun getUserInfo(): OidcUserInfo? = null
     override fun getIdToken(): OidcIdToken? = idToken
 
     // --- Custom method ---
