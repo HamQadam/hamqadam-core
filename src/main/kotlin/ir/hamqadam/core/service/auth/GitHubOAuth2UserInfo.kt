@@ -1,16 +1,21 @@
 package com.cityscape.core.security.oauth2.user
 
 import ir.hamqadam.core.service.auth.oauth2.user.OAuth2UserInfo
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import org.springframework.web.client.RestTemplate
 import org.springframework.web.client.exchange
 import org.springframework.http.HttpEntity
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod
+import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService
 
 class GitHubOAuth2UserInfo(
     attributes: Map<String, Any>,
     private val accessToken: String
 ) : OAuth2UserInfo(attributes) {
+
+    val logger: Logger = LoggerFactory.getLogger(GitHubOAuth2UserInfo::class.java)
 
     override fun getId(): String {
         return attributes["id"].toString()
@@ -48,11 +53,14 @@ class GitHubOAuth2UserInfo(
                 HttpMethod.GET,
                 entity
             )
+            val emails = response.body ?: emptyList()
 
-            response.body
-                ?.firstOrNull { it["primary"] == true && it["verified"] == true }
-                ?.get("email") as? String
+            logger.info("Fetched GitHub emails: ${emails}")
 
+            emails.firstOrNull { (it["primary"] as? Boolean) == true }?.get("email") as? String
+                ?: emails.firstOrNull()?.get("email") as? String
+                ?: attributes["email"] as? String
+                ?: "no-email@users.noreply.github.com"
         } catch (ex: Exception) {
             null
         }
