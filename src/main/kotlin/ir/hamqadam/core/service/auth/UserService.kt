@@ -66,6 +66,7 @@ class UserService(
             telegramId = null,
             bio = null,
             skills = null,
+            phoneNumber = registrationRequest.phoneNumber,
             authProvider = AuthProvider.LOCAL,
             linkedProviders = mutableSetOf(AuthProvider.LOCAL),
         )

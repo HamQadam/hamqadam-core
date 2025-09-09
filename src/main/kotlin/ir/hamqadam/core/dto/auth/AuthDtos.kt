@@ -31,6 +31,9 @@ data class UserRegistrationRequest(
     @field:Size(min = 8, message = "{validation.password.size}")
     val password: String = "",
 
+    @Schema(description = "Optional phone number received.", required = false)
+    val phoneNumber: String? = null,
+
     @Schema(description = "Optional token received when reserving a journey before sign-up.", required = false)
     val journeyReservationToken: String? = null, // ✨ [NEW] Add this field
 

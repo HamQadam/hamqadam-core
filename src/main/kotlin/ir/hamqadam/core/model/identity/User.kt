@@ -30,6 +30,9 @@ class User(
     @Column(unique = true)
     val email: String? = null,
 
+    @Column(unique = true)
+    val phoneNumber: String? = null,
+
     var passwordHash: String? = null,
 
     @JdbcTypeCode(SqlTypes.JSON)
