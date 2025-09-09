@@ -48,7 +48,7 @@ class FinancialControllerTest @Autowired constructor(
         userRepository.deleteAll()
         projectRepository.deleteAll()
         testUser = userRepository.save(User(email = "finance.user@example.com", fullName = ir.hamqadam.core.model.shared.I18nString("Finance User", "", "")))
-        testProject = projectRepository.save(Project(name = ir.hamqadam.core.model.shared.I18nString("Finance Project", "", ""), descriptivePost = mock()))
+        testProject = projectRepository.save(Project(name = ir.hamqadam.core.model.shared.I18nString("Finance Project", "", ""), descriptivePost = mock(), owner = testUser))
     }
 
     @Test

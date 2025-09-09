@@ -21,21 +21,28 @@ import java.util.*
 class Team(
     @Id
     val id: UUID = UUID.randomUUID(),
+
     @Column(unique = true, nullable = false)
     var handle: String,
+
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb", nullable = false)
     var name: I18nString,
+
     // For simplicity, we can use a list of members embedded as JSON
     // A separate TeamMember entity would be better for very large teams.
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb")
+
     // **FIXED: This is now a standard One-to-Many relationship**
     @OneToMany(mappedBy = "team", cascade = [CascadeType.ALL], orphanRemoval = true)
     val members: MutableList<TeamMember> = mutableListOf(),
+
     var logoUrl: String? = null,
+
     @Enumerated(EnumType.STRING)
     val status: TeamStatus = TeamStatus.ACTIVE,
+
     @Column(nullable = false, updatable = false)
     val createdAt: Instant = Instant.now(),
     var updatedAt: Instant = Instant.now(),

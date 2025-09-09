@@ -37,7 +37,7 @@ class ReportingControllerTest @Autowired constructor(
         userRepository.deleteAll()
         projectRepository.deleteAll()
         testUser = userRepository.save(User(email = "reporting.user@example.com", fullName = I18nString("Reporting User", "", "")))
-        testProject = projectRepository.save(Project(name = I18nString("Reporting Project", "", ""), descriptivePost = mock()))
+        testProject = projectRepository.save(Project(name = I18nString("Reporting Project", "", ""), descriptivePost = mock(), owner = testUser))
     }
 
     @Test

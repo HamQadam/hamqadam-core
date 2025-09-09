@@ -64,6 +64,24 @@ class GlobalExceptionHandler(
     }
 
     /**
+     * Handles cases where a requested resource is already exists.
+     * Returns HTTP 409 (Conflict).
+     */
+    @ExceptionHandler(ConflictException::class)
+    fun handleConflictException(
+        ex: ConflictException,
+        request: WebRequest,
+    ): ResponseEntity<ApiResponse<Nothing>> {
+        logger.warn("Resource is already exists: {}", ex.message)
+        val message = getMessage("error.resourceAlreadyExists.default", request.locale, ex.resourceName, ex.fieldValue)
+        val apiError = ApiError(
+            status = HttpStatus.CONFLICT.value(),
+            message = message
+        )
+        return ResponseEntity(ApiResponse.failure(apiError), HttpStatus.CONFLICT)
+    }
+
+    /**
      * Handles general bad requests.
      * Returns HTTP 400 (Bad Request).
      */
@@ -75,7 +93,7 @@ class GlobalExceptionHandler(
         logger.warn("Bad request: {}", ex.message)
         val apiError = ApiError(
             status = HttpStatus.BAD_REQUEST.value(),
-            message = ex.message ?: getMessage("error.validation.default", request.locale),
+            message = getMessage(ex.message ?: "error.validation.default", request.locale),
             validationErrors = ex.errors
         )
         return ResponseEntity(ApiResponse.failure(apiError), HttpStatus.BAD_REQUEST)
@@ -112,7 +130,7 @@ class GlobalExceptionHandler(
         logger.warn("Authorization failed (Forbidden): {}", ex.message)
         val apiError = ApiError(
             status = HttpStatus.FORBIDDEN.value(),
-            message = ex.message ?: getMessage("error.accessDenied.default", request.locale)
+            message = getMessage(ex.message ?:"error.accessDenied.default", request.locale)
         )
         return ResponseEntity(ApiResponse.failure(apiError), HttpStatus.FORBIDDEN)
     }

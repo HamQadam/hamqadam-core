@@ -45,7 +45,7 @@ class ContentControllerTest @Autowired constructor(
         projectRepository.deleteAll()
 
         testUser = userRepository.save(User(email = "content.user@example.com", fullName = ir.hamqadam.core.model.shared.I18nString("Content User", "کاربر محتوا", "")))
-        testProject = projectRepository.save(Project(name = ir.hamqadam.core.model.shared.I18nString("Test Project", "پروژه تست", ""), descriptivePost = mock()))
+        testProject = projectRepository.save(Project(name = ir.hamqadam.core.model.shared.I18nString("Test Project", "پروژه تست", ""), descriptivePost = mock(), owner = testUser))
     }
 
     @Test

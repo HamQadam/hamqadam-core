@@ -129,7 +129,7 @@ class TeamServiceTest {
         // ARRANGE
         val teamId = UUID.randomUUID()
         val team = Team(id = teamId, handle = "test-team", name = I18nString("Test Team", "تیم تست", null))
-        team.members.add(TeamMember(actingUser, team, MemberStatus.ACTIVE, Instant.now(), mutableSetOf("ADMIN")))
+        team.members.add(TeamMember( UUID.randomUUID(), actingUser, team, MemberStatus.ACTIVE, Instant.now(), mutableSetOf("ADMIN")))
 
         // Define mock behaviors
         `when`(teamRepository.findById(teamId)).thenReturn(Optional.of(team))
@@ -159,7 +159,7 @@ class TeamServiceTest {
         val teamId = UUID.randomUUID()
         val team = Team(id = teamId, handle = "test-team", name = I18nString("Test Team", "تیم تست", null))
         // Add the user to the team beforehand.
-        team.members.add(TeamMember(userToInvite, team, MemberStatus.ACTIVE, Instant.now(), mutableSetOf("MEMBER")))
+        team.members.add(TeamMember(UUID.randomUUID(), userToInvite, team, MemberStatus.ACTIVE, Instant.now(), mutableSetOf("MEMBER")))
 
         `when`(teamRepository.findById(teamId)).thenReturn(Optional.of(team))
         `when`(userRepository.findById(userToInvite.id)).thenReturn(Optional.of(userToInvite))

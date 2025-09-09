@@ -11,6 +11,7 @@ import ir.hamqadam.core.model.rbac.RoleAssignment
 import ir.hamqadam.core.model.shared.AssignmentScope
 import ir.hamqadam.core.model.shared.AuthorType
 import ir.hamqadam.core.model.workflow.Project
+import ir.hamqadam.core.repository.content.PostRepository
 import ir.hamqadam.core.repository.rbac.RoleAssignmentRepository
 import ir.hamqadam.core.repository.rbac.RoleRepository
 import ir.hamqadam.core.repository.workflow.ProjectRepository
@@ -23,6 +24,7 @@ import java.util.UUID
 @Transactional
 class ProjectService(
     private val projectRepository: ProjectRepository,
+    private val postRepository: PostRepository,
     private val roleRepository: RoleRepository,
     private val roleAssignmentRepository: RoleAssignmentRepository,
 ) {
@@ -33,23 +35,25 @@ class ProjectService(
      * @return The newly created Project entity.
      */
     fun createProject(request: ProjectCreationRequest, creator: User): Project {
+        val descriptivePost = Post( // This post is created and persisted along with the project
+            author = creator,
+            title = request.name,
+            contentBody = request.description.en ?: request.description.fa ?: "",
+            postType = PostType.PROJECT_PROPOSAL,
+            authorType = AuthorType.USER,
+            status = PostStatus.PUBLISHED,
+            parentEntityId = null, // Will be set below
+            parentEntityType = "PROJECT"
+        )
         val newProject = Project(
             name = request.name,
-            descriptivePost = Post( // This post is created and persisted along with the project
-                author = creator,
-                title = request.name,
-                contentBody = request.description.en ?: request.description.fa ?: "",
-                postType = PostType.PROJECT_PROPOSAL,
-                authorType = AuthorType.USER,
-                status = PostStatus.PUBLISHED,
-                parentEntityId = null, // Will be set below
-                parentEntityType = "PROJECT"
-            )
+            descriptivePost = descriptivePost,
+            owner = creator,
         )
-
         // Set the polymorphic back-reference from the Post to the Project
         newProject.descriptivePost.parentEntityId = newProject.id
 
+        postRepository.save(descriptivePost)
         val savedProject = projectRepository.save(newProject)
 
         // Assign the creator the PROJECT_ADMIN role for this new project

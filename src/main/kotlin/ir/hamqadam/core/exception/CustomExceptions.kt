@@ -48,6 +48,14 @@ class ResourceNotFoundException(
     val fieldValue: Any,
 ) : RuntimeException("$resourceName not found with $fieldName : '$fieldValue'")
 
+@ResponseStatus(HttpStatus.CONFLICT)
+class ConflictException(
+    val resourceName: String,
+    val fieldName: String,
+    val fieldValue: Any,
+) : RuntimeException("$resourceName exists with $fieldName : '$fieldValue'")
+
+
 /**
  * Used for kafka runtime errors
  */

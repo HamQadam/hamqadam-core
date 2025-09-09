@@ -36,7 +36,7 @@ class ReportingServiceTest {
     fun `submitWorklog should create a worklog linked to a project`() {
         // ARRANGE
         val user = User(id = UUID.randomUUID(), email = "test@example.com", fullName = mock())
-        val project = Project(id = UUID.randomUUID(), name = mock(), descriptivePost = mock())
+        val project = Project(id = UUID.randomUUID(), name = mock(), descriptivePost = mock(), owner = user)
         val request = WorklogSubmissionRequest(
             projectId = project.id,
             content = "Worked on feature X.",
