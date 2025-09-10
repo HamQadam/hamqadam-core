@@ -1,5 +1,6 @@
 package ir.hamqadam.core.security.permissions
 
+import ir.hamqadam.core.model.shared.AssignmentScope
 import ir.hamqadam.core.repository.financial.ExpenseRepository
 import ir.hamqadam.core.repository.rbac.RoleAssignmentRepository
 import ir.hamqadam.core.repository.identity.UserRepository
@@ -24,7 +25,7 @@ class FinancialSecurityService(
         // Check if user has PROJECT_ADMIN or TEAM_ADMIN role in the expense's parent scope
         return roleAssignmentRepository.existsByUserAndScopeAndScopeIdAndRoleNameIn(
             user,
-            expense.parentEntityType,
+            AssignmentScope.valueOf(expense.parentEntityType.uppercase()),
             expense.parentEntityId,
             listOf("PROJECT_ADMIN", "TEAM_ADMIN"),
         )

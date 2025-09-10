@@ -12,7 +12,7 @@ import ir.hamqadam.core.model.identity.MemberStatus
 import ir.hamqadam.core.model.identity.Team
 import ir.hamqadam.core.model.identity.TeamMember
 import ir.hamqadam.core.model.identity.User
-import ir.hamqadam.core.model.shared.I18nString
+import ir.hamqadam.core.repository.identity.TeamMemberRepository
 import ir.hamqadam.core.repository.identity.TeamRepository
 import ir.hamqadam.core.repository.identity.UserRepository
 import ir.hamqadam.core.service.common.LocaleService
@@ -33,6 +33,7 @@ import java.util.UUID
 class TeamService(
     private val teamRepository: TeamRepository,
     private val userRepository: UserRepository,
+    private val teamMemberRepository: TeamMemberRepository, // <-- این ریپازیتوری را اضافه کنید
     private val notificationManager: NotificationManager, // [NEW] For sending notifications
     private val localeService: LocaleService // [NEW] Inject LocaleService
 ) {
@@ -62,18 +63,19 @@ class TeamService(
                 name = creationRequest.name,
                 logoUrl = null,
             )
+        val savedTeam = teamRepository.save(newTeam)
+
 
         val creatorAsMember =
             TeamMember(
                 user = actingUser,
-                team = newTeam,
+                team = savedTeam,
                 roles = mutableSetOf("ADMIN", "MEMBER"),
                 joinDate = Instant.now(),
                 statusInTeam = MemberStatus.ACTIVE
             )
-
-        newTeam.members.add(creatorAsMember)
-        val savedTeam = teamRepository.save(newTeam)
+        val savedMember = teamMemberRepository.save(creatorAsMember)
+        savedTeam.members.add(savedMember)
         logger.info("Team '{}' created by user '{}'.", savedTeam.handle, actingUser.email)
         return savedTeam
     }

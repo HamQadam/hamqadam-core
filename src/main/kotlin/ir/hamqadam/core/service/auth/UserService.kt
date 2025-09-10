@@ -17,6 +17,7 @@ import ir.hamqadam.core.repository.auth.VerificationTokenRepository
 import ir.hamqadam.core.repository.identity.UserRepository
 import ir.hamqadam.core.repository.rbac.RoleAssignmentRepository
 import ir.hamqadam.core.repository.rbac.RoleRepository
+import ir.hamqadam.core.service.journey.JourneyService
 import ir.hamqadam.core.service.notification.EmailService
 import jakarta.validation.ValidationException
 import org.slf4j.Logger
@@ -39,7 +40,9 @@ class UserService(
     private val roleRepository: RoleRepository,
     private val telegramTempTokenRepository: TelegramTempTokenRepository,
     private val verificationTokenRepository: VerificationTokenRepository,
-    private val emailService: EmailService // Inject new EmailService
+    private val emailService: EmailService, // Inject new EmailService
+    private val journeyService: JourneyService // ✨ [NEW] Inject JourneyService
+
 ) {
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
@@ -63,12 +66,59 @@ class UserService(
             telegramId = null,
             bio = null,
             skills = null,
+            phoneNumber = registrationRequest.phoneNumber,
             authProvider = AuthProvider.LOCAL,
             linkedProviders = mutableSetOf(AuthProvider.LOCAL),
         )
 
         val savedUser = userRepository.save(newUser)
         assignDefaultUserRole(savedUser)
+
+        // --- ✨ [NEW] Journey Integration Logic ---
+
+        // 1. Check for and claim a reserved journey
+        registrationRequest.journeyReservationToken?.let { token ->
+            if (token.isNotBlank()) {
+                try {
+                    logger.info("Attempting to claim journey for user {} with token {}", savedUser.email, token)
+                    journeyService.claimReservedJourney(token, savedUser)
+                    logger.info("Successfully claimed journey for user {}", savedUser.email)
+                } catch (e: Exception) {
+                    // Log the error but DO NOT fail the registration.
+                    // The user is more important than the journey claim at this point.
+                    logger.warn("Failed to claim journey for user {}. Token: {}. Reason: {}",
+                        savedUser.email, token, e.message)
+                }
+            }
+        }
+
+//        // 2. Check for and process any pending invites for the user's email
+//        try {
+//            logger.info("Processing pending invites for new user {}", savedUser.email)
+//            journeyService.processPendingInvitesForUser(savedUser)
+//        } catch (e: Exception) {
+//            // Also, do not fail the registration if invite processing fails.
+//            logger.error("An error occurred while processing pending invites for user {}: {}",
+//                savedUser.email, e.message)
+//        }
+
+        // --- End of Journey Integration Logic ---
+
+        // ✨ [NEW] 3. Join a journey using a generic invite code provided at sign-up
+        registrationRequest.inviteCode?.let { code ->
+            if (code.isNotBlank()) {
+                try {
+                    logger.info("Attempting to join journey for user {} with invite code {}", savedUser.email, code)
+                    // We use the existing joinJourneyWithInvite method
+                    journeyService.joinJourneyWithInvite(code, savedUser)
+                    logger.info("Successfully joined journey for user {} with code {}", savedUser.email, code)
+                } catch (e: Exception) {
+                    // Log the error but don't fail the registration
+                    logger.warn("Failed to join journey for user {} with code {}. Reason: {}",
+                        savedUser.email, code, e.message)
+                }
+            }
+        }
 
         // Send verification email
         val token = createVerificationToken(savedUser)
@@ -209,6 +259,31 @@ class UserService(
 
         // Invalidate the token after use
         verificationTokenRepository.delete(verificationToken)
+    }
+
+
+    @Transactional
+    fun connectTelegramAccount(currentUser: User, tempToken: String) {
+        val tokenEntity = telegramTempTokenRepository.findByToken(tempToken)
+            .orElseThrow { BadRequestException("error.telegram.connect.invalidToken") }
+
+        if (tokenEntity.expiresAt.isBefore(LocalDateTime.now())) {
+            telegramTempTokenRepository.delete(tokenEntity)
+            throw BadRequestException("error.telegram.connect.expiredToken")
+        }
+
+        // Check if another user already has this telegramId
+        val existingUserWithTelegramId = userRepository.findByTelegramId(tokenEntity.chatId)
+        if (existingUserWithTelegramId.isPresent && existingUserWithTelegramId.get().id != currentUser.id) {
+            throw BadRequestException("error.telegram.connect.alreadyLinked")
+        }
+
+        currentUser.telegramId = tokenEntity.chatId
+        userRepository.save(currentUser)
+        telegramTempTokenRepository.delete(tokenEntity) // Clean up the token after use
+
+        // Optional: Log or send a success event
+        logger.info("Successfully connected Telegram chatId ${tokenEntity.chatId} to user ${currentUser.email}")
     }
 
 

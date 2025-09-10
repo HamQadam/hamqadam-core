@@ -36,7 +36,7 @@ class TaskServiceTest {
         // ARRANGE
         val creator = User(id = UUID.randomUUID(), email = "creator@example.com", fullName = mock())
         val assignee = User(id = UUID.randomUUID(), email = "assignee@example.com", fullName = mock())
-        val project = Project(id = UUID.randomUUID(), name = mock(), descriptivePost = mock())
+        val project = Project(id = UUID.randomUUID(), name = mock(), descriptivePost = mock(), owner = creator)
         val request = TaskCreationRequest(
             title = mock(),
             projectId = project.id,
@@ -64,7 +64,7 @@ class TaskServiceTest {
     fun `createTask should create task without notifying if assignee is null`() {
         // ARRANGE
         val creator = User(id = UUID.randomUUID(), email = "creator@example.com", fullName = mock())
-        val project = Project(id = UUID.randomUUID(), name = mock(), descriptivePost = mock())
+        val project = Project(id = UUID.randomUUID(), name = mock(), descriptivePost = mock(), owner = creator)
         val request = TaskCreationRequest(
             title = mock(),
             projectId = project.id,

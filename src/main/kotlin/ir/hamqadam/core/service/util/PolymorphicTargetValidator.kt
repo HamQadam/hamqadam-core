@@ -4,6 +4,7 @@ import ir.hamqadam.core.exception.ResourceNotFoundException
 import ir.hamqadam.core.repository.*
 import ir.hamqadam.core.repository.communication.QuestionRepository
 import ir.hamqadam.core.repository.content.CommentRepository
+import ir.hamqadam.core.repository.content.CourseRepository
 import ir.hamqadam.core.repository.content.PostRepository
 import ir.hamqadam.core.repository.identity.UserRepository
 import ir.hamqadam.core.repository.workflow.ProjectRepository
@@ -19,6 +20,7 @@ class PolymorphicTargetValidator(
     private val commentRepository: CommentRepository,
     private val questionRepository: QuestionRepository,
     private val userRepository: UserRepository,
+    private val courseRepository: CourseRepository,
     // ... inject other repositories
 ) {
     fun validate(entityType: String, entityId: UUID) {
@@ -29,6 +31,7 @@ class PolymorphicTargetValidator(
             "COMMENT" -> commentRepository.existsById(entityId)
             "QUESTION" -> questionRepository.existsById(entityId)
             "USER" -> userRepository.existsById(entityId)
+            "COURSE" -> courseRepository.existsById(entityId)
             // Add cases for every entity that can be a target
             else -> throw BadRequestException("Entity type '$entityType' is not supported as a target.")
         }

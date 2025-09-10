@@ -1,5 +1,6 @@
 package ir.hamqadam.core.security
 
+import ir.hamqadam.core.model.shared.AssignmentScope
 import ir.hamqadam.core.repository.rbac.RoleAssignmentRepository
 import ir.hamqadam.core.repository.identity.UserRepository
 import org.springframework.security.core.userdetails.UsernameNotFoundException
@@ -25,7 +26,7 @@ class TeamSecurityService(
         // the given teamId, and the role "TEAM_ADMIN".
         return roleAssignmentRepository.existsByUserAndScopeAndScopeIdAndRoleName(
             user = user,
-            scope = "TEAM",
+            scope = AssignmentScope.TEAM,
             scopeId = teamId,
             roleName = "TEAM_ADMIN",
         )

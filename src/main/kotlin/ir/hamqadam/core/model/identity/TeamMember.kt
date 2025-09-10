@@ -1,27 +1,29 @@
+// main.zip/kotlin/ir/hamqadam/core/model/identity/TeamMember.kt
+
 package ir.hamqadam.core.model.identity
 
 import jakarta.persistence.*
-import java.io.Serializable
 import java.time.Instant
-import java.util.Objects
 import java.util.UUID
 
 /**
- * TeamMember is now a first-class Entity.
- * It represents the link between a User and a Team, defining their membership.
+ * TeamMember is a first-class Entity representing the link between a User and a Team.
  *
- * It uses a composite primary key of user and team.
+ * It uses a single surrogate UUID primary key for simpler relationships,
+ * while a unique constraint ensures a user cannot be in the same team twice.
  */
 @Entity
-@Table(name = "team_members")
-@IdClass(TeamMemberId::class) // Define the composite key class
+@Table(name = "team_members", uniqueConstraints = [
+    UniqueConstraint(columnNames = ["user_id", "team_id"])
+])
 class TeamMember(
     @Id
+    val id: UUID = UUID.randomUUID(),
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     val user: User,
 
-    @Id
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "team_id", nullable = false)
     val team: Team,
@@ -32,27 +34,26 @@ class TeamMember(
     val joinDate: Instant,
 
     @ElementCollection(fetch = FetchType.EAGER)
+    // [FINAL FIX] This annotation now explicitly tells Hibernate to populate ALL
+    // required columns in the 'team_member_roles' join table, matching the
+    // database schema that is causing the errors.
     @CollectionTable(name = "team_member_roles", joinColumns = [
-        JoinColumn(name = "user_id", referencedColumnName = "user_id"),
-        JoinColumn(name = "team_id", referencedColumnName = "team_id")
+        JoinColumn(name = "team_member_id", referencedColumnName = "id"), // Main FK to this entity's ID
+        JoinColumn(name = "user_id", referencedColumnName = "user_id"),   // Redundant FK for the user
+        JoinColumn(name = "team_id", referencedColumnName = "team_id")    // Redundant FK for the team
     ])
     @Column(name = "role")
     var roles: MutableSet<String> = mutableSetOf()
 ) {
-    // Overriding equals and hashCode to handle composite keys correctly
+    // Standard equals/hashCode based on the single primary key
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        if (other !is TeamMember) return false
-        return user.id == other.user.id && team.id == other.team.id
+        if (javaClass != other?.javaClass) return false
+        other as TeamMember
+        return id == other.id
     }
 
     override fun hashCode(): Int {
-        return Objects.hash(user.id, team.id)
+        return id.hashCode()
     }
 }
-
-// Composite key class
-data class TeamMemberId(
-    val user: UUID? = null,
-    val team: UUID? = null
-) : Serializable
