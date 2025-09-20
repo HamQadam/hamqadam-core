@@ -11,6 +11,7 @@ import ir.hamqadam.core.service.BaseService
 import ir.hamqadam.core.service.common.LocaleService
 import ir.hamqadam.core.service.notification.NotificationManager
 import ir.hamqadam.core.service.util.PolymorphicTargetValidator
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.*
@@ -22,8 +23,9 @@ class KudosService(
     private val userRepository: UserRepository,
     private val notificationManager: NotificationManager,
     private val validator: PolymorphicTargetValidator,
-    private val localeService: LocaleService
+    private val localeService: LocaleService,
 ) : BaseService<Kudos, UUID>(kudosRepository, "Kudos") {
+    private val logger = LoggerFactory.getLogger(this::class.java)
 
     /**
      * Allows a user to give kudos (a form of appreciation) to another user.
@@ -34,36 +36,52 @@ class KudosService(
      * @throws BadRequestException if a user tries to give kudos to themselves.
      * @throws ResourceNotFoundException if the receiver user does not exist.
      */
-    fun giveKudos(request: KudosCreationRequest, giver: User): Kudos {
+    @Transactional
+    fun giveKudos(
+        request: KudosCreationRequest,
+        giver: User,
+    ): Kudos {
         if (giver.id == request.receiverId) {
             throw BadRequestException("kudos.give.self") // Cannot give kudos to yourself
         }
 
-        val receiver = userRepository.findById(request.receiverId)
-            .orElseThrow { ResourceNotFoundException("User", "id", request.receiverId) }
+        val receiver =
+            userRepository
+                .findById(request.receiverId)
+                .orElseThrow { ResourceNotFoundException("User", "id", request.receiverId) }
 
-        // Optionally, validate the parent entity if it exists
-        if (request.parentEntityId != null && request.parentEntityType != null) {
-            validator.validate(request.parentEntityType, request.parentEntityId)
+        request.parentEntityId?.let { id ->
+            request.parentEntityType?.let { type ->
+                validator.validate(type, id)
+            } ?: throw ResourceNotFoundException("Kudos", "id", request.receiverId)
         }
 
-        val kudos = Kudos(
-            giver = giver,
-            receiver = receiver,
-            message = request.message,
-            scopeId = request.parentEntityId,
-            scopeType = null // This can be enhanced to map parentEntityType to AssignmentScope
-        )
-
-        val savedKudos = kudosRepository.save(kudos)
-
-        // Notify the receiver
-        val notificationMessage = localeService.getI18nMessage(
-            "notification.kudos.received", // New key in properties file
-            giver.fullName
-        )
-        notificationManager.notifyUser(receiver, notificationMessage, "/kudos/${savedKudos.id}")
-
-        return savedKudos
+        return kudosRepository
+            .save(
+                Kudos(
+                    giver = giver,
+                    receiver = receiver,
+                    message = request.message,
+                    scopeId = request.parentEntityId,
+                    scopeType = null, // This can be enhanced to map parentEntityType to AssignmentScope
+                ),
+            ).also {
+                notificationManager.notifyUser(
+                    receiver,
+                    localeService.getI18nMessage(
+                        "notification.kudos.received",
+                        giver.fullName,
+                    ),
+                    "/kudos/${it.id}",
+                )
+                logger.info(
+                    "Kudos '{}' given by '{}' to '{}' for scope '{}:{}'.",
+                    it.id,
+                    giver.email,
+                    receiver.email,
+                    it.scopeType,
+                    it.scopeId,
+                )
+            }
     }
 }

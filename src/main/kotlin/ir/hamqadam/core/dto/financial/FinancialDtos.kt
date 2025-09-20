@@ -2,24 +2,26 @@ package ir.hamqadam.core.dto.financial
 
 import ir.hamqadam.core.dto.common.UserSummaryDTO
 import jakarta.validation.Valid
-import jakarta.validation.constraints.*
+import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.NotNull
+import jakarta.validation.constraints.Positive
 import java.math.BigDecimal
 import java.time.Instant
 import java.util.*
 
 data class ExpenseCreationRequest(
     @field:NotNull val parentEntityId: UUID,
-    @field:NotBlank val parentEntityType: String, // e.g., "PROJECT" or "TEAM"
+    @field:NotBlank val parentEntityType: String, // e.g., "PROJECT" or "TEAM" // TODO(ENUM)
     @field:NotNull @field:Positive val amount: BigDecimal,
     @field:NotBlank val description: String,
     @field:NotNull val transactionDate: Instant,
     @field:Valid // Ensures nested objects are also validated
-    val shares: List<ExpenseShareRequest>? = null
+    val shares: List<ExpenseShareRequest>? = null,
 )
 
 data class ExpenseShareRequest(
     @field:NotNull val userId: UUID,
-    @field:NotNull @field:Positive val shareAmount: BigDecimal
+    @field:NotNull @field:Positive val shareAmount: BigDecimal,
 )
 
 data class ExpenseResponseDTO(
@@ -32,11 +34,11 @@ data class ExpenseResponseDTO(
     val transactionDate: Instant,
     val submittedBy: UserSummaryDTO,
     val shares: List<ExpenseShareResponseDTO>,
-    val createdAt: Instant
+    val createdAt: Instant,
 )
 
 data class ExpenseShareResponseDTO(
     val user: UserSummaryDTO,
     val shareAmount: BigDecimal,
-    val isPaid: Boolean
+    val isPaid: Boolean,
 )

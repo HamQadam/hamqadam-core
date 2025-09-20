@@ -9,21 +9,23 @@ import ir.hamqadam.core.model.financial.ExpenseStatus
 import ir.hamqadam.core.model.identity.User
 import ir.hamqadam.core.repository.financial.ExpenseRepository
 import ir.hamqadam.core.repository.identity.UserRepository
+import ir.hamqadam.core.repository.workflow.ProjectRepository
 import ir.hamqadam.core.service.BaseService
 import ir.hamqadam.core.service.util.PolymorphicTargetValidator
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.math.BigDecimal
+import java.time.Instant
 import java.util.*
 
 @Service
 @Transactional
 class FinancialService(
     private val expenseRepository: ExpenseRepository,
+    private val projectRepository: ProjectRepository,
     private val userRepository: UserRepository,
     private val validator: PolymorphicTargetValidator,
 ) : BaseService<Expense, UUID>(expenseRepository, "Expense") {
-
     /**
      * Creates a new expense record and its associated shares.
      * @param request DTO containing expense details.
@@ -31,38 +33,50 @@ class FinancialService(
      * @return The newly created Expense entity.
      * @throws BadRequestException if the sum of shares does not match the total amount.
      */
-    fun createExpense(request: ExpenseCreationRequest, submitter: User): Expense {
+    @Transactional
+    fun createExpense(
+        request: ExpenseCreationRequest,
+        submitter: User,
+    ): Expense {
         validator.validate(request.parentEntityType, request.parentEntityId)
+        if (request.amount <= BigDecimal.ZERO) throw BadRequestException("expense.amount.invalid")
 
-        val newExpense = Expense(
-            parentEntityId = request.parentEntityId,
-            parentEntityType = request.parentEntityType.uppercase(),
-            submittedBy = submitter,
-            amount = request.amount,
-            description = request.description,
-            status = ExpenseStatus.PENDING,
-            transactionDate = request.transactionDate,
-            project = null // This can be enhanced to link to project if needed
-        )
+        val newExpense =
+            Expense(
+                parentEntityId = request.parentEntityId,
+                parentEntityType = request.parentEntityType.uppercase(),
+                submittedBy = submitter,
+                amount = request.amount,
+                description = request.description,
+                status = ExpenseStatus.PENDING,
+                transactionDate = request.transactionDate,
+                createdAt = Instant.now(),
+                project =
+                    projectRepository
+                        .findById(request.parentEntityId)
+                        .orElse(null)
+                        .takeIf { request.parentEntityType == "PROJECT" },
+            )
+        request.shares?.takeIf { it.isNotEmpty() }?.let { shares ->
+            val totalShare = shares.sumOf { it.shareAmount }
 
-        if (!request.shares.isNullOrEmpty()) {
-            val totalShare = request.shares.sumOf { it.shareAmount }
-            if (totalShare.compareTo(request.amount) != 0) {
-                throw BadRequestException("expense.shares.mismatch")
-            }
-            val userIds = request.shares.map { it.userId }
-            val users = userRepository.findAllById(userIds).associateBy { it.id }
+            if (totalShare == request.amount) throw BadRequestException("expense.shares.mismatch")
 
-            val expenseShares = request.shares.map { shareRequest ->
-                val user = users[shareRequest.userId]
-                    ?: throw ResourceNotFoundException("User", "id", shareRequest.userId)
-                ExpenseShare(
-                    expense = newExpense,
-                    user = user,
-                    shareAmount = shareRequest.shareAmount
-                )
-            }
-            newExpense.shares.addAll(expenseShares)
+            val users = userRepository.findAllById(shares.map { it.userId }).associateBy { it.id }
+            newExpense.shares.addAll(
+                shares.map { shareRequest ->
+                    ExpenseShare(
+                        expense = newExpense,
+                        user =
+                            users[shareRequest.userId] ?: throw ResourceNotFoundException(
+                                "User",
+                                "id",
+                                shareRequest.userId,
+                            ),
+                        shareAmount = shareRequest.shareAmount,
+                    )
+                },
+            )
         }
 
         // TODO: Notify project/team admins about the new expense for approval.
@@ -75,14 +89,18 @@ class FinancialService(
      * @return The updated Expense entity.
      * @throws BadRequestException if the expense is not in PENDING status.
      */
+    @Transactional
     fun approveExpense(expenseId: UUID): Expense {
         val expense = findById(expenseId)
         if (expense.status != ExpenseStatus.PENDING) {
             throw BadRequestException("expense.status.notPending")
         }
-        expense.status = ExpenseStatus.APPROVED
-        // TODO: Notify submitter that the expense was approved.
-        return expenseRepository.save(expense)
+        return expense
+            .apply {
+                status = ExpenseStatus.APPROVED
+            }.also {
+                expenseRepository.save(it)
+            }
     }
 
     /**
@@ -96,8 +114,12 @@ class FinancialService(
         if (expense.status != ExpenseStatus.PENDING) {
             throw BadRequestException("expense.status.notPending")
         }
-        expense.status = ExpenseStatus.REJECTED
-        // TODO: Notify submitter that the expense was rejected.
-        return expenseRepository.save(expense)
+        return expense
+            .apply {
+                status = ExpenseStatus.REJECTED
+            }.also {
+                // TODO: Notify submitter that the expense was rejected.
+                expenseRepository.save(expense)
+            }
     }
 }

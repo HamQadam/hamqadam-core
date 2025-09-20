@@ -22,7 +22,7 @@ import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
-import java.util.UUID
+import java.util.*
 
 /**
  * Service layer for managing teams.
@@ -33,13 +33,11 @@ import java.util.UUID
 class TeamService(
     private val teamRepository: TeamRepository,
     private val userRepository: UserRepository,
-    private val teamMemberRepository: TeamMemberRepository, // <-- این ریپازیتوری را اضافه کنید
-    private val notificationManager: NotificationManager, // [NEW] For sending notifications
-    private val localeService: LocaleService // [NEW] Inject LocaleService
+    private val teamMemberRepository: TeamMemberRepository,
+    private val notificationManager: NotificationManager,
+    private val localeService: LocaleService,
 ) {
-    companion object {
-        private val logger: Logger = LoggerFactory.getLogger(TeamService::class.java)
-    }
+    private val logger: Logger = LoggerFactory.getLogger(TeamService::class.java)
 
     /**
      * Creates a new team and assigns the creator as the initial admin.
@@ -49,6 +47,7 @@ class TeamService(
      * @return The newly created Team entity.
      * @throws BadRequestException if the team handle already exists.
      */
+    @Transactional
     fun createTeam(
         creationRequest: TeamCreationRequestDTO,
         actingUser: User,
@@ -57,27 +56,31 @@ class TeamService(
             throw BadRequestException("team.handle.alreadyExists")
         }
 
-        val newTeam =
-            Team(
-                handle = creationRequest.handle,
-                name = creationRequest.name,
-                logoUrl = null,
+        val savedTeam =
+            teamRepository.save(
+                Team(
+                    handle = creationRequest.handle,
+                    name = creationRequest.name,
+                    logoUrl = null,
+                ),
             )
-        val savedTeam = teamRepository.save(newTeam)
 
-
-        val creatorAsMember =
-            TeamMember(
-                user = actingUser,
-                team = savedTeam,
-                roles = mutableSetOf("ADMIN", "MEMBER"),
-                joinDate = Instant.now(),
-                statusInTeam = MemberStatus.ACTIVE
+        val savedMember =
+            teamMemberRepository.save(
+                TeamMember(
+                    user = actingUser,
+                    team = savedTeam,
+                    roles = mutableSetOf("ADMIN", "MEMBER"),
+                    joinDate = Instant.now(),
+                    statusInTeam = MemberStatus.ACTIVE,
+                ),
             )
-        val savedMember = teamMemberRepository.save(creatorAsMember)
-        savedTeam.members.add(savedMember)
-        logger.info("Team '{}' created by user '{}'.", savedTeam.handle, actingUser.email)
         return savedTeam
+            .apply {
+                members.add(savedMember)
+            }.also {
+                logger.info("Team '${savedTeam.handle}' created by user '${actingUser.email}'.")
+            }
     }
 
     /**
@@ -87,15 +90,19 @@ class TeamService(
      * @param request DTO containing the new information.
      * @return The updated Team entity.
      */
-    fun updateTeam(teamId: UUID, request: TeamUpdateRequestDTO): Team {
-        val team = findById(teamId)
-        request.name?.let { team.name = it }
-        request.logoUrl?.let { team.logoUrl = it }
-        team.updatedAt = Instant.now()
-        logger.info("Team '{}' updated.", team.handle)
-        return teamRepository.save(team)
-    }
-
+    @Transactional
+    fun updateTeam(
+        teamId: UUID,
+        request: TeamUpdateRequestDTO,
+    ): Team =
+        findById(teamId)
+            .apply {
+                request.name?.takeIf { it.toString().isNotBlank() }?.let { name = it }
+                request.logoUrl?.let { logoUrl = it }
+                updatedAt = Instant.now()
+            }.also {
+                logger.info("Team '{}' updated with name '{}' and logo '{}'.", it.handle, it.name, it.logoUrl)
+            }
 
     /**
      * Invites a user to a team with specified roles.
@@ -109,47 +116,49 @@ class TeamService(
      * @throws ResourceNotFoundException if the team or user to invite is not found.
      * @throws BadRequestException if the user is already a member.
      */
+    @Transactional
     fun inviteUserToTeam(
         teamId: UUID,
         userIdToInvite: UUID,
-        roles: List<String>,
+        roles: List<String>, // TODO(Make this enum)
         actingUser: User,
-    ): Team {
-        val team = findById(teamId)
-        val userToInvite = userRepository.findById(userIdToInvite)
-            .orElseThrow { ResourceNotFoundException("User", "id", userIdToInvite) }
+    ): Team =
+        findById(teamId)
+            .apply {
+                val userToInvite =
+                    userRepository
+                        .findById(userIdToInvite)
+                        .orElseThrow { ResourceNotFoundException("User", "id", userIdToInvite) }
+                if (members.none { it.user.id == userToInvite.id }) throw BadRequestException("team.member.alreadyExists")
+                members.add(
+                    TeamMember(
+                        user = userToInvite,
+                        team = this,
+                        roles = roles.ifEmpty { listOf("MEMBER") }.toMutableSet(),
+                        joinDate = Instant.now(),
+                        statusInTeam = MemberStatus.INVITED,
+                    ),
+                )
 
-        if (team.members.any { it.user.id == userToInvite.id }) {
-            throw BadRequestException("team.member.alreadyExists")
-        }
-
-        val newMember =
-            TeamMember(
-                user = userToInvite,
-                team = team,
-                roles = roles.ifEmpty { listOf("MEMBER") }.toMutableSet(),
-                joinDate = Instant.now(),
-                statusInTeam = MemberStatus.INVITED
-            )
-        team.members.add(newMember)
-
-        // [REFACTORED] Use LocaleService to build the notification message
-        // [REFACTORED & CLEANED] Pass I18nString objects directly.
-        // The service layer is now completely unaware of the localization logic.
-        val notificationMessage = localeService.getI18nMessage(
-            "notification.team.invitation",
-            team.name,   // arg {0}
-            actingUser.fullName  // arg {1}
-        )
-        // A more robust implementation would pass team name and user name I18nString objects to localeService
-        // and let it handle which property to use. For now, this is clear and works.
-
-        notificationManager.notifyUser(userToInvite, notificationMessage, "/teams/${team.id}/invitations")
-
-
-        logger.info("User '{}' invited to team '{}' by '{}'.", userToInvite.email, team.handle, actingUser.email)
-        return teamRepository.save(team)
-    }
+                notificationManager.notifyUser(
+                    userToInvite,
+                    localeService.getI18nMessage(
+                        "notification.team.invitation",
+                        this.name, // arg {0}
+                        actingUser.fullName, // arg {1}
+                    ),
+                    "/teams/${this.id}/invitations",
+                )
+            }.also {
+                logger.info(
+                    "User '{}' invited to team '{}' by '{}'.",
+                    it.members
+                        .last()
+                        .user.email,
+                    it.handle,
+                    actingUser.email,
+                )
+            }
 
     /**
      * Finds a team by its unique identifier.
@@ -173,12 +182,8 @@ class TeamService(
      */
     @Transactional(readOnly = true)
     fun convertTeamToResponseDTO(team: Team): TeamResponseDTO {
-        val userIds = team.members.map { it.user.id }
-        val users = if (userIds.isNotEmpty()) {
-            userRepository.findAllById(userIds).associateBy { it.id }
-        } else {
-            emptyMap()
-        }
+        val users =
+            userRepository.findAllById(team.members.map { it.user.id }).associateBy { it.id }
 
         val memberDTOs =
             team.members.mapNotNull { member ->
@@ -187,7 +192,7 @@ class TeamService(
                         user = user.toSummaryDTO(),
                         roles = member.roles.toList(),
                         joinDate = member.joinDate,
-                        statusInTeam = member.statusInTeam
+                        statusInTeam = member.statusInTeam,
                     )
                 }
             }

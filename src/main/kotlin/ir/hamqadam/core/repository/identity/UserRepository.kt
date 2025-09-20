@@ -2,8 +2,7 @@ package ir.hamqadam.core.repository.identity
 
 import ir.hamqadam.core.model.identity.User
 import org.springframework.data.jpa.repository.JpaRepository
-import java.util.Optional
-import java.util.UUID
+import java.util.*
 
 interface UserRepository : JpaRepository<User, UUID> {
     fun findByEmail(email: String): User?

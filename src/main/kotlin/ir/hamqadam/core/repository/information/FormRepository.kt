@@ -6,5 +6,5 @@ import java.util.Optional
 import java.util.UUID
 
 interface FormRepository : JpaRepository<Form, UUID> {
-    fun findByFormKey(formKey: String): Optional<Form>
+    fun findByFormKey(formKey: String): Form?
 }

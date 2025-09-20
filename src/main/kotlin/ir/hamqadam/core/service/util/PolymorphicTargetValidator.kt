@@ -1,7 +1,7 @@
 package ir.hamqadam.core.service.util
+
 import ir.hamqadam.core.exception.BadRequestException
 import ir.hamqadam.core.exception.ResourceNotFoundException
-import ir.hamqadam.core.repository.*
 import ir.hamqadam.core.repository.communication.QuestionRepository
 import ir.hamqadam.core.repository.content.CommentRepository
 import ir.hamqadam.core.repository.content.CourseRepository
@@ -21,20 +21,23 @@ class PolymorphicTargetValidator(
     private val questionRepository: QuestionRepository,
     private val userRepository: UserRepository,
     private val courseRepository: CourseRepository,
-    // ... inject other repositories
 ) {
-    fun validate(entityType: String, entityId: UUID) {
-        val exists = when (entityType.uppercase()) {
-            "POST" -> postRepository.existsById(entityId)
-            "PROJECT" -> projectRepository.existsById(entityId)
-            "TASK" -> taskRepository.existsById(entityId)
-            "COMMENT" -> commentRepository.existsById(entityId)
-            "QUESTION" -> questionRepository.existsById(entityId)
-            "USER" -> userRepository.existsById(entityId)
-            "COURSE" -> courseRepository.existsById(entityId)
-            // Add cases for every entity that can be a target
-            else -> throw BadRequestException("Entity type '$entityType' is not supported as a target.")
-        }
+    fun validate(
+        entityType: String, // TODO(Sealed class)
+        entityId: UUID,
+    ) {
+        val exists =
+            when (entityType.uppercase()) {
+                "POST" -> postRepository.existsById(entityId)
+                "PROJECT" -> projectRepository.existsById(entityId)
+                "TASK" -> taskRepository.existsById(entityId)
+                "COMMENT" -> commentRepository.existsById(entityId)
+                "QUESTION" -> questionRepository.existsById(entityId)
+                "USER" -> userRepository.existsById(entityId)
+                "COURSE" -> courseRepository.existsById(entityId)
+                // Add cases for every entity that can be a target
+                else -> throw BadRequestException("Entity type '$entityType' is not supported as a target.")
+            }
         if (!exists) {
             throw ResourceNotFoundException(entityType, "id", entityId)
         }
