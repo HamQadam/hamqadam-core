@@ -1,21 +1,19 @@
-// src/main/kotlin/ir/hamqadam/core/service/NotificationService.kt
 package ir.hamqadam.core.service.notification
 
 import org.springframework.beans.factory.annotation.Value
+import org.springframework.http.HttpEntity
+import org.springframework.http.HttpHeaders
+import org.springframework.http.MediaType
 import org.springframework.stereotype.Service
 import org.springframework.web.client.RestTemplate
 import org.springframework.web.client.postForEntity
-import org.springframework.http.HttpHeaders
-import org.springframework.http.HttpEntity
-import org.springframework.http.MediaType
 
 @Service
 class NotificationService(
     @Value("\${hamqadam.url.bot-api}") private val botApiUrl: String,
-    @Value("\${hamqadam.bot.api-key}") private val internalApiKey: String
+    @Value("\${hamqadam.bot.api-key}") private val internalApiKey: String,
 ) {
     private val restTemplate = RestTemplate()
-
 
     /**
      * Sends a login notification to the Telegram bot for a specific user.
@@ -24,15 +22,19 @@ class NotificationService(
      * @param telegramChatId The unique chat ID of the Telegram user.
      * @param accessToken The JWT token to be stored by the bot.
      */
-    fun sendLoginNotificationToBot(telegramChatId: String, accessToken: String) {
+    fun sendLoginNotificationToBot(
+        telegramChatId: String,
+        accessToken: String,
+    ) {
         val headers = HttpHeaders()
         headers.contentType = MediaType.APPLICATION_JSON
         headers.set("X-API-Key", internalApiKey)
 
-        val body = mapOf(
-            "chat_id" to telegramChatId,
-            "access_token" to accessToken
-        )
+        val body =
+            mapOf(
+                "chat_id" to telegramChatId,
+                "access_token" to accessToken,
+            )
         val entity = HttpEntity(body, headers)
         try {
             restTemplate.postForEntity<String>("$botApiUrl/api/notify/login", entity)
@@ -42,33 +44,43 @@ class NotificationService(
         }
     }
 
-
-    fun sendMessage(chatId: String, text: String, replyToMessageId: Int?, parseMode: String?) {
+    fun sendMessage(
+        chatId: String,
+        text: String,
+        replyToMessageId: Int?,
+        parseMode: String?,
+    ) {
         val headers = HttpHeaders()
         headers.contentType = MediaType.APPLICATION_JSON
         headers.set("X-API-Key", internalApiKey)
 
-        val body = mapOf(
-            "chat_id" to chatId,
-            "message" to text,
-            "reply_to_message_id" to replyToMessageId,
-            "parse_mode" to parseMode
-        )
+        val body =
+            mapOf(
+                "chat_id" to chatId,
+                "message" to text,
+                "reply_to_message_id" to replyToMessageId,
+                "parse_mode" to parseMode,
+            )
 
         val entity = HttpEntity(body, headers)
         restTemplate.postForEntity<String>("$botApiUrl/api/messages/send", entity)
     }
 
-    fun forwardMessage(fromChatId: String, messageId: Int, toChatId: String) {
+    fun forwardMessage(
+        fromChatId: String,
+        messageId: Int,
+        toChatId: String,
+    ) {
         val headers = HttpHeaders()
         headers.contentType = MediaType.APPLICATION_JSON
         headers.set("X-API-Key", internalApiKey)
 
-        val body = mapOf(
-            "from_chat_id" to fromChatId,
-            "message_id" to messageId,
-            "to_chat_id" to toChatId
-        )
+        val body =
+            mapOf(
+                "from_chat_id" to fromChatId,
+                "message_id" to messageId,
+                "to_chat_id" to toChatId,
+            )
 
         val entity = HttpEntity(body, headers)
         restTemplate.postForEntity<String>("$botApiUrl/api/messages/forward", entity)

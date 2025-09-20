@@ -23,17 +23,14 @@ import java.util.*
 class RbacService(
     private val roleRepository: RoleRepository,
     private val userRepository: UserRepository,
-    private val roleAssignmentRepository: RoleAssignmentRepository
+    private val roleAssignmentRepository: RoleAssignmentRepository,
 ) {
-
     /**
      * Retrieves all roles available in the system.
      * @return A list of all Role entities.
      */
     @Transactional(readOnly = true)
-    fun getAllRoles(): List<Role> {
-        return roleRepository.findAll()
-    }
+    fun getAllRoles(): List<Role> = roleRepository.findAll()
 
     /**
      * Assigns a role to a user within a specific scope.
@@ -44,11 +41,15 @@ class RbacService(
      * @throws BadRequestException if the assignment is invalid (e.g., SYSTEM scope with a scopeId).
      */
     fun assignRoleToUser(request: RoleAssignmentRequestDTO): RoleAssignment {
-        val user = userRepository.findById(request.userId)
-            .orElseThrow { ResourceNotFoundException("User", "id", request.userId) }
+        val user =
+            userRepository
+                .findById(request.userId)
+                .orElseThrow { ResourceNotFoundException("User", "id", request.userId) }
 
-        val role = roleRepository.findByName(request.roleName)
-            .orElseThrow { ResourceNotFoundException("Role", "name", request.roleName) }
+        val role =
+            roleRepository
+                .findByName(request.roleName)
+                .orElseThrow { ResourceNotFoundException("Role", "name", request.roleName) }
 
         // Basic validation for scope
         if (request.scope == ir.hamqadam.core.model.shared.AssignmentScope.SYSTEM && request.scopeId != null) {
@@ -59,26 +60,31 @@ class RbacService(
         }
         // In a real-world scenario, you would also validate if the scopeId (e.g., project ID) actually exists.
 
-        val assignment = RoleAssignment(
-            user = user,
-            role = role,
-            scope = request.scope,
-            scopeId = request.scopeId
-        )
+        val assignment =
+            RoleAssignment(
+                user = user,
+                role = role,
+                scope = request.scope,
+                scopeId = request.scopeId,
+            )
 
         return roleAssignmentRepository.save(assignment)
     }
 
-    fun getUserRoles(user: User): List<RoleResponseDTO> {
-        return roleAssignmentRepository.findByUser(user).map { assignment ->
+    fun getUserRoles(user: User): List<RoleResponseDTO> =
+        roleAssignmentRepository.findByUser(user).map { assignment ->
             RoleResponseDTO(
                 id = assignment.role.getId(),
                 name = assignment.role.name,
                 description = assignment.role.description,
-                permissions = assignment.role.permissions.map { p -> ir.hamqadam.core.dto.rbac.PermissionResponseDTO(p.name) }.toSet()
+                permissions =
+                    assignment.role.permissions
+                        .map { p ->
+                            ir.hamqadam.core.dto.rbac
+                                .PermissionResponseDTO(p.name)
+                        }.toSet(),
             )
         }
-    }
 
     /**
      * Revokes a specific role assignment from a user.

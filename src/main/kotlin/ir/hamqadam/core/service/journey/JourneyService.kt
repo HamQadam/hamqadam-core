@@ -18,6 +18,7 @@ import ir.hamqadam.core.repository.journey.JourneyRepository
 import ir.hamqadam.core.repository.journey.JourneyReservationRepository
 import ir.hamqadam.core.service.infrastructure.InfrastructureService
 import ir.hamqadam.core.service.notification.EmailService
+import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -35,9 +36,10 @@ class JourneyService(
     private val infrastructureRepository: InfrastructureRepository,
     private val domainRepository: DomainRepository,
     private val infrastructureService: InfrastructureService,
-    @Value("\${hamqadam.url.frontend.base}")
-    private val frontendBaseUrl: String,
+    @Value("\${hamqadam.url.frontend.base}") private val frontendBaseUrl: String,
 ) {
+    private val logger = LoggerFactory.getLogger(this::class.java)
+
     @Transactional
     fun createJourney(
         request: JourneyCreationRequestDTO,
@@ -45,22 +47,17 @@ class JourneyService(
     ): Journey {
         // 1. A user can only have one journey.
         // TODO( we can use require for these checks )
-        if (journeyMemberRepository.findByUserId(creator.id) != null) {
+        if (journeyMemberRepository.existsByUserId(creator.id)) {
             throw ConflictException("journey.user.alreadyInJourney", "Journey", creator.id)
         }
 
         // 2. The journey and infrastructure handle must be unique.
-        if (journeyRepository.findByHandle(request.handle) != null ||
-            infrastructureRepository
-                .findByHandle(
-                    request.handle,
-                ).isPresent
-        ) {
+        if (journeyRepository.existsByHandle(request.handle) || infrastructureRepository.existsByHandle(request.handle)) {
             // Also check infra handles
             throw ConflictException("journey.handle.exists", "Journey", request.handle)
         }
         // 3. The domain must also be unique.
-        if (domainRepository.findByDomainName(request.handle).isPresent) {
+        if (domainRepository.existsByDomainName(request.handle)) {
             throw BadRequestException("infra.domain.alreadyExists")
         }
         // this can be handled better with helper functions to make sure we get consistency
@@ -97,9 +94,7 @@ class JourneyService(
         return journeyRepository.save(journey)
     }
 
-    fun existsByHandle(handle: String): Boolean = journeyRepository.existsByHandle(handle)
-
-    fun getJourneyById(journeyId: UUID): Journey =
+    fun findById(journeyId: UUID): Journey =
         journeyRepository
             .findById(journeyId)
             .orElseThrow { ResourceNotFoundException("journey.notFound", "journey", journeyId) }
@@ -111,7 +106,7 @@ class JourneyService(
         journeyId: UUID, // TODO(uuid?)
         request: JourneyUpdateRequestDTO,
     ): Journey {
-        val journey = getJourneyById(journeyId)
+        val journey = findById(journeyId)
         journey.name = request.name
         journey.description = request.description
         return journeyRepository.save(journey)
@@ -121,7 +116,7 @@ class JourneyService(
     fun createInvitation(journeyId: UUID): JourneyInvite =
         journeyInviteRepository.save(
             JourneyInvite(
-                journey = getJourneyById(journeyId),
+                journey = findById(journeyId),
                 expiresAt = Instant.now().plus(7, ChronoUnit.DAYS), // Invites are valid for 7 days
             ),
         )
@@ -132,10 +127,7 @@ class JourneyService(
         inviteeEmail: String?,
         inviter: User,
     ): JourneyInvite {
-        val journey = getJourneyById(journeyId)
-
-        // Optional: Check if the user is already a member
-        // if (inviteeEmail != null && journey.members.any { it.user.email == inviteeEmail }) { ... }
+        val journey = findById(journeyId)
 
         val invite =
             JourneyInvite(
@@ -144,20 +136,22 @@ class JourneyService(
                 inviteeEmail = inviteeEmail,
             )
         val savedInvite = journeyInviteRepository.save(invite)
-
-        // ✨ 3. اگر ایمیلی ارائه شده بود، ایمیل دعوت‌نامه را بفرست
-        if (inviteeEmail != null) {
-            val inviteLink = "$frontendBaseUrl/register/${savedInvite.code}" // آدرس فرانت‌اند شما
-            emailService.sendJourneyInvitationEmail(
-                toEmail = inviteeEmail,
-                inviterName = inviter.fullName.toString(), // Or use a specific language
-                journeyName = journey.name,
-                inviteLink = inviteLink,
-            )
+        // TODO(Is this async?)
+        inviteeEmail?.let { email ->
+            val inviteLink = "$frontendBaseUrl/register/${savedInvite.code}"
+            runCatching {
+                emailService.sendJourneyInvitationEmail(
+                    toEmail = email,
+                    inviterName = inviter.fullName.toString(),
+                    journeyName = journey.name,
+                    inviteLink = inviteLink,
+                )
+            }.onFailure { logger.error("Failed to send invitation email to $email", it) }
         }
-
         return savedInvite
     }
+
+    fun checkHandleExists(domainName: String): Boolean = journeyRepository.existsByHandle(domainName)
 
     @Transactional
     fun joinJourneyWithInvite(
@@ -165,55 +159,46 @@ class JourneyService(
         user: User,
     ): Journey {
         val invite =
-            journeyInviteRepository
-                .findByCode(inviteCode)
-                ?: throw ResourceNotFoundException("journey.invite.notFound", "journey", inviteCode)
+            journeyInviteRepository.findByCode(inviteCode) ?: throw ResourceNotFoundException(
+                "journey.invite.notFound",
+                "journey",
+                inviteCode,
+            )
 
         if (invite.expiresAt.isBefore(Instant.now())) {
             journeyInviteRepository.delete(invite) // Clean up expired invite
             throw BadRequestException("journey.invite.expired")
         }
 
-        if (journeyMemberRepository.findByUserId(user.id) != null) {
+        if (journeyMemberRepository.existsByUserId(user.id)) {
             throw ConflictException("journey.user.alreadyInJourney", "journey", user.id)
         }
-
-        val journey = invite.journey
-        val newMember =
-            JourneyMember(
-                journey = journey,
-                user = user,
-                role = JourneyRole.PARTICIPANT, // New members join as a participant by default
-            )
-        journey.members.add(newMember)
-
         // Optional: Delete the invite after it's used to make it a single-use code
         // journeyInviteRepository.delete(invite)
-
-        return journeyRepository.save(journey)
+        return invite.journey
+            .apply {
+                members.add(JourneyMember(journey = this, user = user, role = JourneyRole.PARTICIPANT))
+            }.let { journeyRepository.save(it) }
     }
 
     @Transactional
-    fun processPendingInvitesForUser(newUser: User) {
-        val invites = journeyInviteRepository.findByInviteeEmailAndExpiresAtAfter(newUser.email!!, Instant.now())
-
-        invites.forEach { invite ->
-            // TODO(big chunk of sequential)
-            // Check if user is already in a journey before joining
-            if (journeyMemberRepository.findByUserId(newUser.id) == null) {
-                joinJourneyWithInvite(invite.code, newUser)
+    fun processPendingInvitesForUser(newUser: User) =
+        journeyInviteRepository
+            .findByInviteeEmailAndExpiresAtAfter(newUser.email!!, Instant.now())
+            .forEach { invite ->
+                // TODO(big chunk of sequential)
+                // Check if user is already in a journey before joining
+                if (journeyMemberRepository.findByUserId(newUser.id) == null) {
+                    joinJourneyWithInvite(invite.code, newUser)
+                }
             }
-        }
-    }
 
     @Transactional
     fun reserveJourney(request: JourneyReservationRequestDTO): JourneyReservation {
         // Check if handle is taken in either real journeys or other reservations
-        if (journeyRepository.findByHandle(request.handle) != null ||
-            journeyReservationRepository
-                .findByHandle(
-                    request.handle,
-                ) != null
+        if (journeyRepository.findByHandle(request.handle) != null || journeyReservationRepository.findByHandle(
+                request.handle,
+            ) != null
         ) {
             throw ConflictException("journey.handle.exists", "Journey", request.handle)
         }
@@ -235,24 +220,23 @@ class JourneyService(
         newUser: User,
     ): Journey {
         val reservation =
-            journeyReservationRepository
-                .findByTokenAndIsClaimedFalseAndExpiresAtAfter(token, Instant.now())
+            journeyReservationRepository.findByTokenAndIsClaimedFalseAndExpiresAtAfter(token, Instant.now())
                 ?: throw ResourceNotFoundException("journey.reservation.invalidOrExpiredToken", "token", token)
-
-        // Mark as claimed to prevent reuse
-        reservation.isClaimed = true
-        journeyReservationRepository.save(reservation)
-
-        // Create the actual journey using the reserved data
-        val journeyRequest =
-            JourneyCreationRequestDTO(
-                handle = reservation.handle,
-                name = reservation.name,
-                description = reservation.description,
-                path = reservation.path,
-                creatorRole = reservation.creatorRole,
-            )
-
-        return createJourney(journeyRequest, newUser)
+        return reservation // this way we preserve immutability
+            .apply {
+                isClaimed = true
+                journeyReservationRepository.save(this)
+            }.let {
+                createJourney(
+                    JourneyCreationRequestDTO(
+                        handle = reservation.handle,
+                        name = reservation.name,
+                        description = reservation.description,
+                        path = reservation.path,
+                        creatorRole = reservation.creatorRole,
+                    ),
+                    newUser,
+                )
+            }
     }
 }

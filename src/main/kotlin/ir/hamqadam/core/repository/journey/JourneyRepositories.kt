@@ -16,6 +16,8 @@ interface JourneyRepository : JpaRepository<Journey, UUID> {
 
 interface JourneyMemberRepository : JpaRepository<JourneyMember, UUID> {
     fun findByUserId(userId: UUID): JourneyMember?
+
+    fun existsByUserId(userId: UUID): Boolean
 }
 
 interface JourneyInviteRepository : JpaRepository<JourneyInvite, UUID> {

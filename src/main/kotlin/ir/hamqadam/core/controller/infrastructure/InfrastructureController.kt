@@ -1,13 +1,13 @@
 package ir.hamqadam.core.controller.infrastructure
 
-import ir.hamqadam.core.dto.common.ApiResponse
-import ir.hamqadam.core.dto.infra.*
-import ir.hamqadam.core.exception.BadRequestException
-import ir.hamqadam.core.mapper.toResponseDTO // You'll need to create this mapper
-import ir.hamqadam.core.service.auth.UserService
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag
+import ir.hamqadam.core.dto.common.ApiResponse
+import ir.hamqadam.core.dto.infra.*
+import ir.hamqadam.core.exception.BadRequestException
+import ir.hamqadam.core.mapper.toResponseDTO
+import ir.hamqadam.core.service.auth.UserService
 import ir.hamqadam.core.service.infrastructure.InfrastructureService
 import ir.hamqadam.core.service.journey.JourneyService
 import jakarta.validation.Valid
@@ -18,7 +18,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.web.bind.annotation.*
 import java.security.Principal
-import java.util.UUID
+import java.util.*
 
 @RestController
 @RequestMapping("/api/v1/infrastructures")
@@ -29,13 +29,12 @@ class InfrastructureController(
     private val userService: UserService, // To get the acting user
     private val journeyService: JourneyService,
 ) {
-
     @PostMapping
     @Operation(summary = "Create a new infrastructure")
     @PreAuthorize("isAuthenticated()")
     fun createInfrastructure(
         @Valid @RequestBody request: InfraCreationRequestDTO,
-        principal: Principal
+        principal: Principal,
     ): ResponseEntity<ApiResponse<InfraResponseDTO>> {
         val owner = userService.findByEmail(principal.name) ?: throw BadRequestException("auth.user.notFound")
         val newInfra = infraService.createInfrastructure(request, owner)
@@ -47,8 +46,11 @@ class InfrastructureController(
     @GetMapping("/{infraId}")
     @Operation(summary = "Get infrastructure details")
     @PreAuthorize("@infraSecurityService.isOwner(#infraId, #userDetails.username)")
-    fun getInfrastructure(@PathVariable infraId: UUID, @AuthenticationPrincipal userDetails: UserDetails): ResponseEntity<ApiResponse<InfraResponseDTO>> {
-        val infra = infraService.getInfraById(infraId)
+    fun getInfrastructure(
+        @PathVariable infraId: UUID,
+        @AuthenticationPrincipal userDetails: UserDetails,
+    ): ResponseEntity<ApiResponse<InfraResponseDTO>> {
+        val infra = infraService.findById(infraId)
         return ResponseEntity.ok(ApiResponse.success(infra.toResponseDTO()))
     }
 
@@ -58,7 +60,7 @@ class InfrastructureController(
     fun updateInfrastructure(
         @PathVariable infraId: UUID,
         @AuthenticationPrincipal userDetails: UserDetails,
-        @Valid @RequestBody request: InfraUpdateRequestDTO
+        @Valid @RequestBody request: InfraUpdateRequestDTO,
     ): ResponseEntity<ApiResponse<InfraResponseDTO>> {
         val updatedInfra = infraService.updateInfrastructure(infraId, request)
         return ResponseEntity.ok(ApiResponse.success(updatedInfra.toResponseDTO()))
@@ -67,7 +69,10 @@ class InfrastructureController(
     @DeleteMapping("/{infraId}")
     @Operation(summary = "Delete an infrastructure")
     @PreAuthorize("@infraSecurityService.isOwner(#infraId, #userDetails.username)")
-    fun deleteInfrastructure(@PathVariable infraId: UUID, @AuthenticationPrincipal userDetails: UserDetails): ResponseEntity<ApiResponse<Void>> {
+    fun deleteInfrastructure(
+        @PathVariable infraId: UUID,
+        @AuthenticationPrincipal userDetails: UserDetails,
+    ): ResponseEntity<ApiResponse<Void>> {
         infraService.deleteInfrastructure(infraId)
         return ResponseEntity.noContent().build()
     }
@@ -77,7 +82,10 @@ class InfrastructureController(
     @PostMapping("/{infraId}/start")
     @Operation(summary = "Start an infrastructure")
     @PreAuthorize("@infraSecurityService.isOwner(#infraId, #userDetails.username)")
-    fun startInfrastructure(@PathVariable infraId: UUID, @AuthenticationPrincipal userDetails: UserDetails): ResponseEntity<ApiResponse<InfraLifecycleResponseDTO>> {
+    fun startInfrastructure(
+        @PathVariable infraId: UUID,
+        @AuthenticationPrincipal userDetails: UserDetails,
+    ): ResponseEntity<ApiResponse<InfraLifecycleResponseDTO>> {
         val infra = infraService.start(infraId)
         val response = InfraLifecycleResponseDTO(infra.id, infra.status, "Infrastructure started successfully.")
         return ResponseEntity.ok(ApiResponse.success(response))
@@ -86,7 +94,10 @@ class InfrastructureController(
     @PostMapping("/{infraId}/stop")
     @Operation(summary = "Stop an infrastructure")
     @PreAuthorize("@infraSecurityService.isOwner(#infraId, #userDetails.username)")
-    fun stopInfrastructure(@PathVariable infraId: UUID, @AuthenticationPrincipal userDetails: UserDetails): ResponseEntity<ApiResponse<InfraLifecycleResponseDTO>> {
+    fun stopInfrastructure(
+        @PathVariable infraId: UUID,
+        @AuthenticationPrincipal userDetails: UserDetails,
+    ): ResponseEntity<ApiResponse<InfraLifecycleResponseDTO>> {
         val infra = infraService.stop(infraId)
         val response = InfraLifecycleResponseDTO(infra.id, infra.status, "Infrastructure stopped successfully.")
         return ResponseEntity.ok(ApiResponse.success(response))
@@ -95,7 +106,10 @@ class InfrastructureController(
     @PostMapping("/{infraId}/restart")
     @Operation(summary = "Restart an infrastructure")
     @PreAuthorize("@infraSecurityService.isOwner(#infraId, #userDetails.username)")
-    fun restartInfrastructure(@PathVariable infraId: UUID, @AuthenticationPrincipal userDetails: UserDetails): ResponseEntity<ApiResponse<InfraLifecycleResponseDTO>> {
+    fun restartInfrastructure(
+        @PathVariable infraId: UUID,
+        @AuthenticationPrincipal userDetails: UserDetails,
+    ): ResponseEntity<ApiResponse<InfraLifecycleResponseDTO>> {
         val infra = infraService.restart(infraId)
         val response = InfraLifecycleResponseDTO(infra.id, infra.status, "Infrastructure is restarting.")
         return ResponseEntity.ok(ApiResponse.success(response))
@@ -104,25 +118,28 @@ class InfrastructureController(
     @GetMapping("/{infraId}/logs")
     @Operation(summary = "Get logs for an infrastructure")
     @PreAuthorize("@infraSecurityService.isOwner(#infraId, #userDetails.username)")
-    fun getLogs(@PathVariable infraId: UUID, @AuthenticationPrincipal userDetails: UserDetails): ResponseEntity<ApiResponse<InfraLogResponseDTO>> {
+    fun getLogs(
+        @PathVariable infraId: UUID,
+        @AuthenticationPrincipal userDetails: UserDetails,
+    ): ResponseEntity<ApiResponse<InfraLogResponseDTO>> {
         val logs = infraService.getLogs(infraId)
         return ResponseEntity.ok(ApiResponse.success(InfraLogResponseDTO(infraId, logs)))
     }
 
-
     // --- Sub-resource Management ---
+
     /**
      * [جدید] یک Endpoint عمومی برای بررسی یکتا بودن نام دامنه در کل سیستم.
      * این Endpoint نیازی به لاگین ندارد.
      */
+    //     @PreAuthorize("permitAll()") // اگر می‌خواهید این اندپوینت کاملاً عمومی باشد
     @GetMapping("/domains/check/{domainName}")
     @Operation(summary = "Check if a domain name is already taken in the system.")
-//     @PreAuthorize("permitAll()") // اگر می‌خواهید این اندپوینت کاملاً عمومی باشد
-    fun checkDomainExistence(@PathVariable domainName: String): ResponseEntity<ApiResponse<Boolean>> {
-        val existence = infraService.checkDomainExistence(domainName)
-        val handleExistence = journeyService.existsByHandle(domainName)
-        // پاسخ `true` به معنی "موجود است" (یعنی گرفته شده)
-        // و `false` به معنی "موجود نیست" (یعنی آزاد است)
+    fun checkDomainExistence(
+        @PathVariable domainName: String,
+    ): ResponseEntity<ApiResponse<Boolean>> {
+        val existence = infraService.checkDomainNameExists(domainName)
+        val handleExistence = journeyService.checkHandleExists(domainName)
         return ResponseEntity.ok(ApiResponse.success(existence || handleExistence))
     }
 
@@ -132,7 +149,7 @@ class InfrastructureController(
     fun addDomain(
         @PathVariable infraId: UUID,
         @AuthenticationPrincipal userDetails: UserDetails,
-        @Valid @RequestBody request: DomainRequestDTO
+        @Valid @RequestBody request: DomainRequestDTO,
     ): ResponseEntity<ApiResponse<InfraResponseDTO>> {
         val updatedInfra = infraService.addDomain(infraId, request)
         return ResponseEntity.ok(ApiResponse.success(updatedInfra.toResponseDTO()))
@@ -141,7 +158,11 @@ class InfrastructureController(
     @DeleteMapping("/{infraId}/domains/{domainId}")
     @Operation(summary = "Remove a domain from an infrastructure")
     @PreAuthorize("@infraSecurityService.isOwner(#infraId, #userDetails.username)")
-    fun removeDomain(@PathVariable infraId: UUID, @AuthenticationPrincipal userDetails: UserDetails, @PathVariable domainId: UUID): ResponseEntity<ApiResponse<InfraResponseDTO>> {
+    fun removeDomain(
+        @PathVariable infraId: UUID,
+        @AuthenticationPrincipal userDetails: UserDetails,
+        @PathVariable domainId: UUID,
+    ): ResponseEntity<ApiResponse<InfraResponseDTO>> {
         val updatedInfra = infraService.removeDomain(infraId, domainId)
         return ResponseEntity.ok(ApiResponse.success(updatedInfra.toResponseDTO()))
     }
@@ -152,7 +173,7 @@ class InfrastructureController(
     fun addRepository(
         @PathVariable infraId: UUID,
         @AuthenticationPrincipal userDetails: UserDetails,
-        @Valid @RequestBody request: RepositoryRequestDTO
+        @Valid @RequestBody request: RepositoryRequestDTO,
     ): ResponseEntity<ApiResponse<InfraResponseDTO>> {
         val updatedInfra = infraService.addRepository(infraId, request)
         return ResponseEntity.ok(ApiResponse.success(updatedInfra.toResponseDTO()))
@@ -161,7 +182,11 @@ class InfrastructureController(
     @DeleteMapping("/{infraId}/repositories/{repoId}")
     @Operation(summary = "Remove a repository from an infrastructure")
     @PreAuthorize("@infraSecurityService.isOwner(#infraId, #userDetails.username)")
-    fun removeRepository(@PathVariable infraId: UUID, @AuthenticationPrincipal userDetails: UserDetails, @PathVariable repoId: UUID): ResponseEntity<ApiResponse<InfraResponseDTO>> {
+    fun removeRepository(
+        @PathVariable infraId: UUID,
+        @AuthenticationPrincipal userDetails: UserDetails,
+        @PathVariable repoId: UUID,
+    ): ResponseEntity<ApiResponse<InfraResponseDTO>> {
         val updatedInfra = infraService.removeRepository(infraId, repoId)
         return ResponseEntity.ok(ApiResponse.success(updatedInfra.toResponseDTO()))
     }

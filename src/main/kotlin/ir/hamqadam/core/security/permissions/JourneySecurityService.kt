@@ -10,7 +10,7 @@ class JourneySecurityService(
 ) {
     fun isMember(journeyId: UUID, username: String?): Boolean {
         if (username == null) return false
-        val journey = journeyService.getJourneyById(journeyId)
+        val journey = journeyService.findById(journeyId)
         return journey.members.any { it.user.email == username }
     }
 }

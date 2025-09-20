@@ -4,17 +4,18 @@ import ir.hamqadam.core.model.infrastructure.Domain
 import ir.hamqadam.core.model.infrastructure.GitRepository
 import ir.hamqadam.core.model.infrastructure.Infrastructure
 import org.springframework.data.jpa.repository.JpaRepository
-import java.util.Optional
-import java.util.UUID
+import java.util.*
 
 interface InfrastructureRepository : JpaRepository<Infrastructure, UUID> {
-    fun findByHandle(handle: String): Optional<Infrastructure>
+    fun findByHandle(handle: String): Infrastructure?
+
+    fun existsByHandle(handle: String): Boolean
 }
 
 interface DomainRepository : JpaRepository<Domain, UUID> {
-    fun findByDomainName(domainName: String): Optional<Domain>
+    fun findByDomainName(domainName: String): Domain?
+
+    fun existsByDomainName(domainName: String): Boolean
 }
 
-interface RepositoryRepository : JpaRepository<GitRepository, UUID> {
-    // You can add custom query methods here if needed
-}
+interface RepositoryRepository : JpaRepository<GitRepository, UUID> // TODO(Good naming)
