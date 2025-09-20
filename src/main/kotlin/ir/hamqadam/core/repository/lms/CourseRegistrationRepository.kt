@@ -8,10 +8,16 @@ package ir.hamqadam.core.repository.content
 import ir.hamqadam.core.model.lms.CourseRegistration
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.stereotype.Repository
-import java.util.UUID
+import java.util.*
 
 @Repository
 interface CourseRegistrationRepository : JpaRepository<CourseRegistration, UUID> {
     fun findByCourseId(courseId: UUID?): List<CourseRegistration>
-    fun existsByCourseIdAndUserId(courseId: UUID, userId: UUID): Boolean
+
+    fun existsByCourseIdAndUserId(
+        courseId: UUID,
+        userId: UUID,
+    ): Boolean
+
+    fun countByCourseId(courseId: UUID): Int
 }

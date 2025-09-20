@@ -11,9 +11,12 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.stereotype.Repository
-import java.util.UUID
+import java.util.*
 
 @Repository
 interface CourseRepository : JpaRepository<Course, UUID> {
-    fun findAllByPath(path: CoursePath, pageable: Pageable): Page<Course>
+    fun findAllByPath(
+        path: CoursePath,
+        pageable: Pageable,
+    ): Page<Course> // TODO(Slice)
 }

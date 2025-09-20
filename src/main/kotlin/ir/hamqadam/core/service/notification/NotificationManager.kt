@@ -1,5 +1,6 @@
 package ir.hamqadam.core.service.notification
 
+import ir.hamqadam.core.model.Notification // Ensure correct import
 import ir.hamqadam.core.model.identity.User
 import ir.hamqadam.core.model.shared.I18nString
 import ir.hamqadam.core.repository.common.NotificationRepository
@@ -7,26 +8,30 @@ import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import ir.hamqadam.core.model.Notification // Ensure correct import
 
 @Service
 class NotificationManager(
     private val notificationRepository: NotificationRepository,
     private val emailService: EmailService,
-    private val notificationService: NotificationService // The existing Telegram service
+    private val notificationService: NotificationService, // The existing Telegram service
 ) {
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     @Transactional
-    fun notifyUser(recipient: User, message: I18nString, link: String?) {
+    fun notifyUser(
+        recipient: User,
+        message: I18nString,
+        link: String?,
+    ) {
         // 1. Save notification to database
-        val notification = Notification(
-            recipient = recipient,
-            message = message,
-            linkToEntity = link,
-            isRead = false
+        notificationRepository.save(
+            Notification(
+                recipient = recipient,
+                message = message,
+                linkToEntity = link,
+                isRead = false,
+            ),
         )
-        notificationRepository.save(notification)
         logger.info("Saved notification for user ${recipient.id}.")
 
         // 2. Send real-time notifications (async in a real app)

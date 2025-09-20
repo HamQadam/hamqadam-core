@@ -25,7 +25,11 @@ class EmailService(
      * @param text The body of the email.
      */
     @Async
-    fun sendSimpleMessage(to: String, subject: String, text: String) {
+    fun sendSimpleMessage(
+        to: String,
+        subject: String,
+        text: String,
+    ) {
         val message = SimpleMailMessage()
         message.setFrom(fromEmail)
         message.setTo(to)
@@ -39,12 +43,17 @@ class EmailService(
      * @param to The recipient's email address.
      * @param token The verification token.
      */
-    fun sendVerificationEmail(to: String, token: String) {
-        val subject = "Hamqadam Account Verification"
+    fun sendVerificationEmail(
+        to: String,
+        token: String,
+    ) {
         // IMPORTANT: Use your actual backend URL here.
         val verificationUrl = "$coreBaseUrl/api/v1/auth/verify-email?token=$token"
-        val text = "Welcome to Hamqadam! Please click the link below to verify your account:\n$verificationUrl"
-        sendSimpleMessage(to, subject, text)
+        sendSimpleMessage(
+            to,
+            "Hamqadam Account Verification",
+            "Welcome to Hamqadam! Please click the link below to verify your account:\n$verificationUrl",
+        )
     }
 
     /**
@@ -52,20 +61,29 @@ class EmailService(
      * @param to The recipient's email address.
      * @param token The password reset token.
      */
-    fun sendPasswordResetEmail(to: String, token: String) {
+    fun sendPasswordResetEmail(
+        to: String,
+        token: String,
+    ) {
         val subject = "Hamqadam Password Reset"
         val resetUrl = "$frontendBaseUrl/reset-password?token=$token"
-        val text = "You requested a password reset. Please click the link below to set a new password:\n$resetUrl\nIf you did not request this, please ignore this email."
+        val text =
+            "You requested a password reset. Please click the link below to set a new password:\n$resetUrl\nIf you did not request this, please ignore this email."
         sendSimpleMessage(to, subject, text)
     }
-
 
     /**
      * Sends a journey invitation email to a prospective member.
      */
-    fun sendJourneyInvitationEmail(toEmail: String, inviterName: String, journeyName: String, inviteLink: String) {
+    fun sendJourneyInvitationEmail(
+        toEmail: String,
+        inviterName: String,
+        journeyName: String,
+        inviteLink: String,
+    ) {
         val subject = "You're invited to join a journey: $journeyName"
-        val body = """
+        val body =
+            """
             <html>
                 <body>
                     <h2>Hello!</h2>
@@ -80,14 +98,18 @@ class EmailService(
                     <p>Best,<br/>The Team</p>
                 </body>
             </html>
-        """.trimIndent()
+            """.trimIndent()
 
         // logic to send HTML email
         sendHtmlEmail(toEmail, subject, body)
     }
 
     @Async
-    fun sendHtmlEmail(to: String, subject: String, htmlBody: String) {
+    fun sendHtmlEmail(
+        to: String,
+        subject: String,
+        htmlBody: String,
+    ) {
         try {
             // 1. Create a MimeMessage
             val mimeMessage: MimeMessage = mailSender.createMimeMessage()

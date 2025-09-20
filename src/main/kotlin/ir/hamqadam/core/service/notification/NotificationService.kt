@@ -1,19 +1,21 @@
 package ir.hamqadam.core.service.notification
 
+import ir.hamqadam.core.exception.BadRequestException
+import ir.hamqadam.core.model.notifications.ForwardMessageRequest
+import ir.hamqadam.core.model.notifications.LoginNotificationRequest
+import ir.hamqadam.core.model.notifications.SendMessageRequest
+import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
-import org.springframework.http.HttpEntity
-import org.springframework.http.HttpHeaders
-import org.springframework.http.MediaType
 import org.springframework.stereotype.Service
-import org.springframework.web.client.RestTemplate
-import org.springframework.web.client.postForEntity
+import org.springframework.web.client.HttpClientErrorException
 
 @Service
 class NotificationService(
-    @Value("\${hamqadam.url.bot-api}") private val botApiUrl: String,
-    @Value("\${hamqadam.bot.api-key}") private val internalApiKey: String,
+    @Value("\${hamqadam.bot.api-key}")
+    private val internalApiKey: String,
+    private val telegramBotClient: TelegramBotClient,
 ) {
-    private val restTemplate = RestTemplate()
+    private val logger = LoggerFactory.getLogger(this::class.java)
 
     /**
      * Sends a login notification to the Telegram bot for a specific user.
@@ -26,73 +28,64 @@ class NotificationService(
         telegramChatId: String,
         accessToken: String,
     ) {
-        val headers = HttpHeaders()
-        headers.contentType = MediaType.APPLICATION_JSON
-        headers.set("X-API-Key", internalApiKey)
-
-        val body =
-            mapOf(
-                "chat_id" to telegramChatId,
-                "access_token" to accessToken,
-            )
-        val entity = HttpEntity(body, headers)
         try {
-            restTemplate.postForEntity<String>("$botApiUrl/api/notify/login", entity)
-        } catch (e: Exception) {
-            // Log the error but do not throw an exception to avoid breaking the main flow
-            println("Failed to send login notification to bot for chat ID $telegramChatId: ${e.message}")
+            telegramBotClient.sendLoginNotification(
+                LoginNotificationRequest(telegramChatId, accessToken),
+                internalApiKey,
+            )
+            logger.info("Login notification sent to bot for chat ID '$telegramChatId}'.")
+        } catch (e: HttpClientErrorException) {
+            logger.error("Failed to send login notification to bot for chat ID '$telegramChatId': ${e.message}")
         }
     }
 
+    /**
+     * Sends a message to a Telegram chat.
+     *
+     * @param chatId The unique chat ID of the Telegram user or group.
+     * @param text The message text to send.
+     * @param replyToMessageId The ID of the message to reply to (optional).
+     * @param parseMode The parse mode for the message (e.g., "HTML", optional).
+     */
     fun sendMessage(
         chatId: String,
         text: String,
         replyToMessageId: Int?,
         parseMode: String?,
     ) {
-        val headers = HttpHeaders()
-        headers.contentType = MediaType.APPLICATION_JSON
-        headers.set("X-API-Key", internalApiKey)
-
-        val body =
-            mapOf(
-                "chat_id" to chatId,
-                "message" to text,
-                "reply_to_message_id" to replyToMessageId,
-                "parse_mode" to parseMode,
+        try {
+            telegramBotClient.sendMessage(
+                SendMessageRequest(chatId, text, replyToMessageId, parseMode),
+                internalApiKey,
             )
-
-        val entity = HttpEntity(body, headers)
-        restTemplate.postForEntity<String>("$botApiUrl/api/messages/send", entity)
+            logger.info("Message sent to chat ID '$chatId'.")
+        } catch (e: HttpClientErrorException) {
+            logger.error("Failed to send message to chat ID '$chatId': ${e.message}")
+            throw BadRequestException("notification.sendMessage.failed")
+        }
     }
 
+    /**
+     * Forwards a message from one Telegram chat to another.
+     *
+     * @param fromChatId The chat ID of the source chat.
+     * @param messageId The ID of the message to forward.
+     * @param toChatId The chat ID of the destination chat.
+     */
     fun forwardMessage(
         fromChatId: String,
         messageId: Int,
         toChatId: String,
     ) {
-        val headers = HttpHeaders()
-        headers.contentType = MediaType.APPLICATION_JSON
-        headers.set("X-API-Key", internalApiKey)
-
-        val body =
-            mapOf(
-                "from_chat_id" to fromChatId,
-                "message_id" to messageId,
-                "to_chat_id" to toChatId,
+        try {
+            telegramBotClient.forwardMessage(
+                ForwardMessageRequest(fromChatId, messageId, toChatId),
+                internalApiKey,
             )
-
-        val entity = HttpEntity(body, headers)
-        restTemplate.postForEntity<String>("$botApiUrl/api/messages/forward", entity)
-    }
-
-    /**
-     * Helper function to create standard headers for API calls.
-     */
-    private fun createHeaders(): HttpHeaders {
-        val headers = HttpHeaders()
-        headers.contentType = MediaType.APPLICATION_JSON
-        headers.set("X-API-Key", internalApiKey)
-        return headers
+            logger.info("Message '$messageId' forwarded from chat '$fromChatId' to '$toChatId'.")
+        } catch (e: HttpClientErrorException) {
+            logger.error("Failed to forward message '$messageId' from '$fromChatId' to '$toChatId': ${e.message}")
+            throw BadRequestException("notification.forwardMessage.failed")
+        }
     }
 }
