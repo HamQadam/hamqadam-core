@@ -55,16 +55,17 @@ class ConflictException(
     val fieldValue: Any,
 ) : RuntimeException("$resourceName exists with $fieldName : '$fieldValue'")
 
-
 /**
  * Used for kafka runtime errors
  */
 class KafkaProcessException : RuntimeException()
 
-
 /**
  * Custom exception for OAuth2 processing errors.
  */
-class OAuth2AuthenticationProcessingException(msg: String, cause: Throwable?) : AuthenticationException(msg, cause) {
+class OAuth2AuthenticationProcessingException(
+    msg: String,
+    cause: Throwable?,
+) : AuthenticationException(msg, cause) {
     constructor(msg: String) : this(msg, null)
 }

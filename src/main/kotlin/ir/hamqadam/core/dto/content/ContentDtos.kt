@@ -1,7 +1,8 @@
 package ir.hamqadam.core.dto.content
 
 import ir.hamqadam.core.dto.common.UserSummaryDTO
-import ir.hamqadam.core.model.content.*
+import ir.hamqadam.core.model.content.PostStatus
+import ir.hamqadam.core.model.content.PostType
 import ir.hamqadam.core.model.shared.AuthorType
 import ir.hamqadam.core.model.shared.I18nString
 import jakarta.validation.Valid
@@ -19,13 +20,13 @@ data class PostCreationRequest(
     val status: PostStatus = PostStatus.DRAFT,
     // Optional parent link
     val parentEntityType: String?,
-    val parentEntityId: UUID?
+    val parentEntityId: UUID?,
 )
 
 data class PostUpdateRequest(
     @field:Valid val title: I18nString?,
     val contentBody: String?,
-    val status: PostStatus?
+    val status: PostStatus?,
 )
 
 data class PostResponseDTO(
@@ -38,12 +39,8 @@ data class PostResponseDTO(
     val parentEntityType: String?,
     val parentEntityId: UUID?,
     val createdAt: Instant,
-    val updatedAt: Instant
+    val updatedAt: Instant,
 )
-
-
-
-
 
 // --- Document/File DTOs (from previous step, no changes needed) ---
 data class DocumentResponseDTO(
@@ -53,9 +50,8 @@ data class DocumentResponseDTO(
     val mimeType: String?,
     val sizeInBytes: Long?,
     val uploader: UserSummaryDTO,
-    val createdAt: Instant
+    val createdAt: Instant,
 )
-
 
 // --- Comment DTOs ---
 // --- Comment DTOs (from previous step, no changes needed) ---
@@ -67,27 +63,24 @@ data class CommentResponseDTO(
     val parentEntityId: UUID,
     val parentEntityType: String,
     val parentCommentId: UUID?,
-    val createdAt: Instant
+    val createdAt: Instant,
 )
 
 data class CommentCreationRequest(
     @field:NotBlank(message = "{validation.comment.content.notBlank}")
     val content: String,
-
     @field:NotNull
     val parentEntityId: UUID,
-
     @field:NotBlank
     val parentEntityType: String, // e.g., "PROJECT", "TASK"
-
-    val parentCommentId: UUID? // For threaded comments
+    val parentCommentId: UUID?, // For threaded comments
 )
 
 // --- Reaction DTOs ---
 data class ReactionRequest(
     @field:NotBlank val reactionType: String, // e.g., "LIKE", "HEART"
     @field:NotNull val parentEntityId: UUID,
-    @field:NotBlank val parentEntityType: String
+    @field:NotBlank val parentEntityType: String,
 )
 
 data class ReactionResponseDTO(
@@ -95,5 +88,5 @@ data class ReactionResponseDTO(
     val reactionType: String,
     val reacter: UserSummaryDTO,
     val parentEntityId: UUID,
-    val parentEntityType: String
+    val parentEntityType: String,
 )

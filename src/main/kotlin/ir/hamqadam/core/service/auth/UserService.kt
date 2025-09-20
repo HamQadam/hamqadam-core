@@ -19,7 +19,6 @@ import ir.hamqadam.core.repository.rbac.RoleAssignmentRepository
 import ir.hamqadam.core.repository.rbac.RoleRepository
 import ir.hamqadam.core.service.journey.JourneyService
 import ir.hamqadam.core.service.notification.EmailService
-import jakarta.validation.ValidationException
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.security.crypto.password.PasswordEncoder
@@ -28,7 +27,7 @@ import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
-import java.util.UUID
+import java.util.*
 import kotlin.jvm.optionals.getOrNull
 
 @Service
@@ -41,8 +40,7 @@ class UserService(
     private val telegramTempTokenRepository: TelegramTempTokenRepository,
     private val verificationTokenRepository: VerificationTokenRepository,
     private val emailService: EmailService, // Inject new EmailService
-    private val journeyService: JourneyService // ✨ [NEW] Inject JourneyService
-
+    private val journeyService: JourneyService, // ✨ [NEW] Inject JourneyService
 ) {
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
@@ -58,18 +56,19 @@ class UserService(
             throw BadRequestException("auth.email.inUse")
         }
 
-        val newUser = User(
-            email = registrationRequest.email.lowercase(),
-            passwordHash = passwordEncoder.encode(registrationRequest.password),
-            fullName = registrationRequest.fullName,
-            accountStatus = AccountStatus.PENDING_VERIFICATION, // Status is pending now
-            telegramId = null,
-            bio = null,
-            skills = null,
-            phoneNumber = registrationRequest.phoneNumber,
-            authProvider = AuthProvider.LOCAL,
-            linkedProviders = mutableSetOf(AuthProvider.LOCAL),
-        )
+        val newUser =
+            User(
+                email = registrationRequest.email.lowercase(),
+                passwordHash = passwordEncoder.encode(registrationRequest.password),
+                fullName = registrationRequest.fullName,
+                accountStatus = AccountStatus.PENDING_VERIFICATION, // Status is pending now
+                telegramId = null,
+                bio = null,
+                skills = null,
+                phoneNumber = registrationRequest.phoneNumber,
+                authProvider = AuthProvider.LOCAL,
+                linkedProviders = mutableSetOf(AuthProvider.LOCAL),
+            )
 
         val savedUser = userRepository.save(newUser)
         assignDefaultUserRole(savedUser)
@@ -86,8 +85,12 @@ class UserService(
                 } catch (e: Exception) {
                     // Log the error but DO NOT fail the registration.
                     // The user is more important than the journey claim at this point.
-                    logger.warn("Failed to claim journey for user {}. Token: {}. Reason: {}",
-                        savedUser.email, token, e.message)
+                    logger.warn(
+                        "Failed to claim journey for user {}. Token: {}. Reason: {}",
+                        savedUser.email,
+                        token,
+                        e.message,
+                    )
                 }
             }
         }
@@ -114,8 +117,12 @@ class UserService(
                     logger.info("Successfully joined journey for user {} with code {}", savedUser.email, code)
                 } catch (e: Exception) {
                     // Log the error but don't fail the registration
-                    logger.warn("Failed to join journey for user {} with code {}. Reason: {}",
-                        savedUser.email, code, e.message)
+                    logger.warn(
+                        "Failed to join journey for user {} with code {}. Reason: {}",
+                        savedUser.email,
+                        code,
+                        e.message,
+                    )
                 }
             }
         }
@@ -135,10 +142,11 @@ class UserService(
      * @return The generated temporary token string.
      */
     fun createTelegramTempToken(chatId: String): String {
-        val tempToken = TelegramTempToken(
-            chatId = chatId,
-            token = passwordEncoder.encode(chatId + LocalDateTime.now())
-        )
+        val tempToken =
+            TelegramTempToken(
+                chatId = chatId,
+                token = passwordEncoder.encode(chatId + LocalDateTime.now()),
+            )
         telegramTempTokenRepository.save(tempToken)
         return tempToken.token
     }
@@ -152,16 +160,20 @@ class UserService(
      */
     @Transactional(readOnly = true)
     fun findUserByTelegramTempToken(tempToken: String): User {
-        val tokenRecord = telegramTempTokenRepository.findByToken(tempToken)
-            .orElseThrow { UnauthorizedException("Invalid or expired token.") }
+        val tokenRecord =
+            telegramTempTokenRepository
+                .findByToken(tempToken)
+                .orElseThrow { UnauthorizedException("Invalid or expired token.") }
 
         if (tokenRecord.expiresAt.isBefore(LocalDateTime.now())) {
             telegramTempTokenRepository.delete(tokenRecord)
             throw UnauthorizedException("Token has expired.")
         }
 
-        val user = userRepository.findByTelegramId(tokenRecord.chatId)
-            .orElseThrow { UnauthorizedException("No user found for this token.") }
+        val user =
+            userRepository
+                .findByTelegramId(tokenRecord.chatId)
+                .orElseThrow { UnauthorizedException("No user found for this token.") }
 
         // Token is used, delete it to prevent reuse
         telegramTempTokenRepository.delete(tokenRecord)
@@ -177,8 +189,10 @@ class UserService(
      * @return The User entity (newly created or updated).
      */
     fun registerNewUserFromTelegram(request: TelegramRegisterCompleteRequest): User {
-        val tokenRecord = telegramTempTokenRepository.findByToken(request.tempToken)
-            .orElseThrow { UnauthorizedException("Invalid or expired token.") }
+        val tokenRecord =
+            telegramTempTokenRepository
+                .findByToken(request.tempToken)
+                .orElseThrow { UnauthorizedException("Invalid or expired token.") }
 
         if (tokenRecord.expiresAt.isBefore(LocalDateTime.now())) {
             telegramTempTokenRepository.delete(tokenRecord)
@@ -202,18 +216,19 @@ class UserService(
             logger.info("Linked Telegram ID to existing user: ${savedUser.email}")
         } else {
             // Case 2: New user. Create a new account and link Telegram ID.
-            val newUser = User(
-                email = request.email.lowercase(),
-                passwordHash = passwordEncoder.encode(request.password),
-                telegramId = tokenRecord.chatId,
-                fullName = I18nString(en = request.username, fa = request.username, ar = request.username),
-                bio = null,
-                skills = null,
-                accountStatus = AccountStatus.ACTIVE,
-                createdAt = Instant.now(),
-                updatedAt = Instant.now(),
-                authProvider = AuthProvider.LOCAL
-            )
+            val newUser =
+                User(
+                    email = request.email.lowercase(),
+                    passwordHash = passwordEncoder.encode(request.password),
+                    telegramId = tokenRecord.chatId,
+                    fullName = I18nString(en = request.username, fa = request.username, ar = request.username),
+                    bio = null,
+                    skills = null,
+                    accountStatus = AccountStatus.ACTIVE,
+                    createdAt = Instant.now(),
+                    updatedAt = Instant.now(),
+                    authProvider = AuthProvider.LOCAL,
+                )
             savedUser = userRepository.save(newUser)
             assignDefaultUserRole(savedUser)
             logger.info("Registered new user from Telegram with email: ${savedUser.email}")
@@ -224,7 +239,6 @@ class UserService(
         return savedUser
     }
 
-
     /**
      * Initiates the password reset process for a user.
      * Generates a unique token and sends it via email.
@@ -232,7 +246,8 @@ class UserService(
      * @param email The user's email address.
      */
     fun forgotPassword(email: String) {
-        val user = userRepository.findByEmail(email.lowercase()) ?: return // Silently fail for non-existing users for security
+        val user =
+            userRepository.findByEmail(email.lowercase()) ?: return // Silently fail for non-existing users for security
         val token = createVerificationToken(user, isPasswordReset = true)
         emailService.sendPasswordResetEmail(user.email!!, token)
     }
@@ -244,9 +259,14 @@ class UserService(
      * @param newPassword The new password to set.
      * @throws BadRequestException if the token is invalid or expired.
      */
-    fun resetPassword(token: String, newPassword: String) {
-        val verificationToken = verificationTokenRepository.findByToken(token)
-            .orElseThrow { BadRequestException("auth.errors.invalidResetToken") }
+    fun resetPassword(
+        token: String,
+        newPassword: String,
+    ) {
+        val verificationToken =
+            verificationTokenRepository
+                .findByToken(token)
+                .orElseThrow { BadRequestException("auth.errors.invalidResetToken") }
 
         if (verificationToken.expiryDate.isBefore(Instant.now())) {
             verificationTokenRepository.delete(verificationToken)
@@ -261,11 +281,15 @@ class UserService(
         verificationTokenRepository.delete(verificationToken)
     }
 
-
     @Transactional
-    fun connectTelegramAccount(currentUser: User, tempToken: String) {
-        val tokenEntity = telegramTempTokenRepository.findByToken(tempToken)
-            .orElseThrow { BadRequestException("error.telegram.connect.invalidToken") }
+    fun connectTelegramAccount(
+        currentUser: User,
+        tempToken: String,
+    ) {
+        val tokenEntity =
+            telegramTempTokenRepository
+                .findByToken(tempToken)
+                .orElseThrow { BadRequestException("error.telegram.connect.invalidToken") }
 
         if (tokenEntity.expiresAt.isBefore(LocalDateTime.now())) {
             telegramTempTokenRepository.delete(tokenEntity)
@@ -286,13 +310,11 @@ class UserService(
         logger.info("Successfully connected Telegram chatId ${tokenEntity.chatId} to user ${currentUser.email}")
     }
 
-
     @Transactional(readOnly = true)
     fun findByEmail(email: String): User? = userRepository.findByEmail(email.lowercase())
 
     @Transactional(readOnly = true)
     fun findById(id: UUID): User? = userRepository.findById(id).getOrNull()
-
 
     /**
      * Verifies a user's email address using a valid token.
@@ -302,8 +324,10 @@ class UserService(
      * @throws BadRequestException if the token is invalid or expired.
      */
     fun verifyUser(token: String): User {
-        val verificationToken = verificationTokenRepository.findByToken(token)
-            .orElseThrow { BadRequestException("Invalid verification token.") }
+        val verificationToken =
+            verificationTokenRepository
+                .findByToken(token)
+                .orElseThrow { BadRequestException("Invalid verification token.") }
 
         if (verificationToken.expiryDate.isBefore(Instant.now())) {
             throw BadRequestException("Verification token has expired.")
@@ -320,26 +344,31 @@ class UserService(
         return user
     }
 
-    private fun createVerificationToken(user: User, isPasswordReset: Boolean = false): String {
+    private fun createVerificationToken(
+        user: User,
+        isPasswordReset: Boolean = false,
+    ): String {
         val token = UUID.randomUUID().toString()
         val expiryDurationHours = if (isPasswordReset) 1 else 24 // Shorter expiry for password reset
-        val verificationToken = VerificationToken(
-            token = token,
-            user = user,
-            expiryDate = Instant.now().plus(expiryDurationHours.toLong(), ChronoUnit.HOURS)
-        )
+        val verificationToken =
+            VerificationToken(
+                token = token,
+                user = user,
+                expiryDate = Instant.now().plus(expiryDurationHours.toLong(), ChronoUnit.HOURS),
+            )
         verificationTokenRepository.save(verificationToken)
         return token
     }
 
     public fun assignDefaultUserRole(user: User) {
         roleRepository.findByName("USER").ifPresent { userRole ->
-            val assignment = RoleAssignment(
-                user = user,
-                role = userRole,
-                scope = AssignmentScope.SYSTEM,
-                scopeId = null,
-            )
+            val assignment =
+                RoleAssignment(
+                    user = user,
+                    role = userRole,
+                    scope = AssignmentScope.SYSTEM,
+                    scopeId = null,
+                )
             roleAssignmentRepository.save(assignment)
         }
     }

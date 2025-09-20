@@ -7,7 +7,7 @@ package ir.hamqadam.core.dto.lms
 
 import ir.hamqadam.core.dto.identity.UserResponseDTO
 import ir.hamqadam.core.model.lms.CoursePath
-import java.util.UUID
+import java.util.*
 
 // DTO for course creation form data from frontend
 data class CourseSubmitDTO(
@@ -17,12 +17,12 @@ data class CourseSubmitDTO(
     val location: String,
     val dateTime: String,
     val introVideoUrl: String? = null,
-    val posterUrl: String? = null
+    val posterUrl: String? = null,
 )
 
 // DTO for course registration
 data class CourseRegistrationDTO(
-    val courseId: UUID
+    val courseId: UUID,
 )
 
 // DTO for returning a list of courses
@@ -34,7 +34,7 @@ data class CourseListResponseDTO(
     val location: String,
     val dateTime: String,
     val instructor: UserResponseDTO,
-    val participantsCount: Int
+    val participantsCount: Int,
 )
 
 // DTO for detailed course view
@@ -48,5 +48,5 @@ data class CourseDetailResponseDTO(
     val location: String,
     val dateTime: String,
     val instructor: UserResponseDTO,
-    val participants: List<UserResponseDTO>
+    val participants: List<UserResponseDTO>,
 )

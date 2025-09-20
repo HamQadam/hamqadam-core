@@ -1,4 +1,3 @@
 package ir.hamqadam.core.dto.financial
 
-class FinancialResponse {
-}
+class FinancialResponse

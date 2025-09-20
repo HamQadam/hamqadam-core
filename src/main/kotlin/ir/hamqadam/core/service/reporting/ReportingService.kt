@@ -19,44 +19,55 @@ class ReportingService(
     private val worklogRepository: WorklogRepository,
     private val teamPulseRepository: TeamPulseRepository,
     private val projectRepository: ProjectRepository,
-    private val sprintRepository: SprintRepository // Assuming this repository exists
+    private val sprintRepository: SprintRepository, // Assuming this repository exists
 ) {
-
     /**
      * Submits a daily work log for a user.
      */
-    fun submitWorklog(request: WorklogSubmissionRequest, user: User): WorkLog {
-        val project = request.projectId?.let {
-            projectRepository.findById(it)
-                .orElseThrow { ResourceNotFoundException("Project", "id", it) }
-        }
+    fun submitWorklog(
+        request: WorklogSubmissionRequest,
+        user: User,
+    ): WorkLog {
+        val project =
+            request.projectId?.let {
+                projectRepository
+                    .findById(it)
+                    .orElseThrow { ResourceNotFoundException("Project", "id", it) }
+            }
 
-        val worklog = WorkLog(
-            user = user,
-            project = project,
-            content = request.content,
-            logDate = request.logDate
+        return worklogRepository.save(
+            WorkLog(
+                user = user,
+                project = project,
+                content = request.content,
+                logDate = request.logDate,
+            ),
         )
-        return worklogRepository.save(worklog)
     }
 
     /**
      * Submits a periodic team pulse feedback for a user.
      */
-    fun submitTeamPulse(request: TeamPulseSubmissionRequest, user: User): TeamPulse {
-        val sprint = request.sprintId?.let {
-            sprintRepository.findById(it)
-                .orElseThrow { ResourceNotFoundException("Sprint", "id", it) }
-        }
+    fun submitTeamPulse(
+        request: TeamPulseSubmissionRequest,
+        user: User,
+    ): TeamPulse {
+        val sprint =
+            request.sprintId?.let {
+                sprintRepository
+                    .findById(it)
+                    .orElseThrow { ResourceNotFoundException("Sprint", "id", it) }
+            }
 
-        val teamPulse = TeamPulse(
-            user = user,
-            sprint = sprint,
-            satisfactionRating = request.satisfactionRating,
-            usefulnessRating = request.usefulnessRating,
-            workloadRating = request.workloadRating,
-            comment = request.comment
+        return teamPulseRepository.save(
+            TeamPulse(
+                user = user,
+                sprint = sprint,
+                satisfactionRating = request.satisfactionRating,
+                usefulnessRating = request.usefulnessRating,
+                workloadRating = request.workloadRating,
+                comment = request.comment,
+            ),
         )
-        return teamPulseRepository.save(teamPulse)
     }
 }

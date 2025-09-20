@@ -14,19 +14,16 @@ data class TaskCreationRequest(
     @field:Valid
     @field:NotNull
     val title: I18nString,
-
     @field:NotNull
     val projectId: UUID,
-
-    val assigneeId: UUID?
+    val assigneeId: UUID?,
 )
 
 data class TaskUpdateRequest(
     @field:Valid
     val title: I18nString?,
-
     val status: TaskStatus?,
-    val assigneeId: UUID?
+    val assigneeId: UUID?,
 )
 
 data class TaskResponseDTO(
@@ -36,11 +33,11 @@ data class TaskResponseDTO(
     val project: ProjectSummaryDTO,
     val assignee: UserSummaryDTO?,
     val createdAt: Instant,
-    val updatedAt: Instant
+    val updatedAt: Instant,
 )
 
 // A summary DTO for embedding project info in other DTOs
 data class ProjectSummaryDTO(
     val id: UUID,
-    val name: I18nString
+    val name: I18nString,
 )

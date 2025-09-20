@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Pattern
 import jakarta.validation.constraints.Size
 import java.time.Instant
-import java.util.UUID
+import java.util.*
 
 // --- Request DTOs ---
 
@@ -15,28 +15,26 @@ data class InfraCreationRequestDTO(
     @field:Size(min = 3, max = 50, message = "{validation.infra.handle.size}")
     @field:Pattern(regexp = "^[a-z0-9-]+$", message = "{validation.infra.handle.pattern}")
     val handle: String,
-
     @field:NotBlank(message = "{validation.infra.name.notBlank}")
     @field:Size(max = 100)
     val name: String,
-
     val journeyId: UUID? = null,
 )
 
 data class InfraUpdateRequestDTO(
     @field:NotBlank(message = "{validation.infra.name.notBlank}")
     @field:Size(max = 100)
-    val name: String
+    val name: String,
 )
 
 data class DomainRequestDTO(
     @field:NotBlank
     @field:Pattern(
         regexp = "^((?!-)[A-Za-z0-9-]{1,63}(?<!-)\\.)+[A-Za-z]{2,6}$",
-        message = "{validation.domain.pattern}"
+        message = "{validation.domain.pattern}",
     )
     val domainName: String,
-    val isPrimary: Boolean = false
+    val isPrimary: Boolean = false,
 )
 
 data class RepositoryRequestDTO(
@@ -44,23 +42,22 @@ data class RepositoryRequestDTO(
     val url: String, // Add URL validation if needed
     val type: RepositoryType = RepositoryType.GIT,
     @field:NotBlank
-    val branch: String = "main"
+    val branch: String = "main",
 )
-
 
 // --- Response DTOs ---
 
 data class DomainResponseDTO(
     val id: UUID,
     val domainName: String,
-    val isPrimary: Boolean
+    val isPrimary: Boolean,
 )
 
 data class RepositoryResponseDTO(
     val id: UUID,
     val url: String,
     val type: RepositoryType,
-    val branch: String
+    val branch: String,
 )
 
 data class InfraResponseDTO(
@@ -72,16 +69,16 @@ data class InfraResponseDTO(
     val domains: List<DomainResponseDTO>,
     val repositories: List<RepositoryResponseDTO>,
     val createdAt: Instant,
-    val updatedAt: Instant
+    val updatedAt: Instant,
 )
 
 data class InfraLifecycleResponseDTO(
     val infraId: UUID,
     val status: InfrastructureStatus,
-    val message: String
+    val message: String,
 )
 
 data class InfraLogResponseDTO(
     val infraId: UUID,
-    val logs: String // In a real scenario, this could be a stream or a more complex object
+    val logs: String, // In a real scenario, this could be a stream or a more complex object
 )

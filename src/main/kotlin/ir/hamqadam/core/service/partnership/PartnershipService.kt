@@ -13,17 +13,15 @@ import org.springframework.transaction.annotation.Transactional
 @Service
 @Transactional
 class PartnershipService(
-    private val ventureRepository: VentureRepository
+    private val ventureRepository: VentureRepository,
 ) {
-
     /**
      * Creates a new Venture.
      * @param request The DTO containing the venture's name.
      * @return The newly created Venture entity.
      */
-    fun createVenture(request: VentureCreationRequest): Venture {
-        // In the future, you can add checks for duplicate names here.
-        val venture = Venture(name = request.name)
-        return ventureRepository.save(venture)
-    }
+    fun createVenture(request: VentureCreationRequest): Venture =
+        ventureRepository.save(
+            Venture(name = request.name),
+        )
 }

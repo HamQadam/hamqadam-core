@@ -3,24 +3,24 @@ package ir.hamqadam.core.dto.rbac
 import ir.hamqadam.core.model.shared.AssignmentScope
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
-import java.util.UUID
+import java.util.*
 
 data class PermissionResponseDTO(
-    val name: String
+    val name: String,
 )
 
 data class RoleResponseDTO(
     val id: UUID,
     val name: String,
     val description: String,
-    val permissions: Set<PermissionResponseDTO>
+    val permissions: Set<PermissionResponseDTO>,
 )
 
 data class RoleAssignmentRequestDTO(
     @field:NotNull val userId: UUID,
     @field:NotBlank val roleName: String, // e.g., "PROJECT_ADMIN"
     @field:NotNull val scope: AssignmentScope, // e.g., AssignmentScope.PROJECT
-    val scopeId: UUID? // The ID of the project/team. Null for SYSTEM scope.
+    val scopeId: UUID?, // The ID of the project/team. Null for SYSTEM scope.
 )
 
 data class RoleAssignmentResponseDTO(
@@ -28,5 +28,5 @@ data class RoleAssignmentResponseDTO(
     val userId: UUID,
     val roleName: String,
     val scope: AssignmentScope,
-    val scopeId: UUID?
+    val scopeId: UUID?,
 )
