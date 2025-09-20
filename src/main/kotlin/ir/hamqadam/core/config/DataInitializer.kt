@@ -82,7 +82,7 @@ class DataInitializer(
     }
 
     private fun createFormIfNotExists(key: String, title: String) {
-        if (formRepository.findByFormKey(key).isEmpty) {
+        if (formRepository.findByFormKey(key) == null) {
             formRepository.save(Form(formKey = key, title = title))
             logger.info("Created form: {}", key)
         }
