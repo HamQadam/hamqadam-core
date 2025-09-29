@@ -2,19 +2,19 @@ package ir.hamqadam.core.model.notifications
 
 // TODO(change this filename)
 data class LoginNotificationRequest(
-    val chatId: String,
-    val accessToken: String,
+    val chat_id: String,
+    val access_token: String,
 )
 
 data class SendMessageRequest(
-    val chatId: String,
+    val chat_id: String,
     val message: String,
-    val replyToMessageId: Int? = null,
-    val parseMode: String? = null,
+    val reply_to_messageId: Int? = null,
+    val parse_mode: String? = null,
 )
 
 data class ForwardMessageRequest(
-    val fromChatId: String,
-    val messageId: Int,
-    val toChatId: String,
+    val from_chat_id: String,
+    val message_id: Int,
+    val to_chat_id: String,
 )
