@@ -1,12 +1,12 @@
 package ir.hamqadam.core.controller.reporting
 
 import com.fasterxml.jackson.databind.ObjectMapper
-import ir.hamqadam.core.dto.reporting.WorklogSubmissionRequest
-import ir.hamqadam.core.model.identity.User
-import ir.hamqadam.core.model.shared.I18nString
-import ir.hamqadam.core.model.workflow.Project
-import ir.hamqadam.core.repository.identity.UserRepository
-import ir.hamqadam.core.repository.workflow.ProjectRepository
+import ir.hamqadam.core.features.identity.model.User
+import ir.hamqadam.core.features.identity.repository.UserRepository
+import ir.hamqadam.core.features.reporting.dto.WorklogSubmissionRequest
+import ir.hamqadam.core.features.workflow.model.Project
+import ir.hamqadam.core.features.workflow.repository.ProjectRepository
+import ir.hamqadam.core.share.model.I18nString
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.mock

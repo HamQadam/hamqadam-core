@@ -1,0 +1,26 @@
+package ir.hamqadam.core.features.auth.model
+
+import ir.hamqadam.core.features.identity.model.User
+import jakarta.persistence.*
+import java.time.Instant
+import java.util.UUID
+
+/**
+ * Represents a one-time token for account verification purposes (e.g., email confirmation).
+ */
+@Entity
+@Table(name = "verification_tokens")
+class VerificationToken(
+    @Id
+    val id: UUID = UUID.randomUUID(),
+
+    @Column(nullable = false, unique = true)
+    val token: String,
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(nullable = false, name = "user_id")
+    val user: User,
+
+    @Column(nullable = false)
+    val expiryDate: Instant
+)

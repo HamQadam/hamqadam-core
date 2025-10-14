@@ -1,8 +1,8 @@
 package ir.hamqadam.core.controller.admin
 
-import ir.hamqadam.core.model.identity.User
-import ir.hamqadam.core.model.shared.I18nString
-import ir.hamqadam.core.repository.identity.UserRepository
+import ir.hamqadam.core.features.identity.model.User
+import ir.hamqadam.core.features.identity.repository.UserRepository
+import ir.hamqadam.core.share.model.I18nString
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired

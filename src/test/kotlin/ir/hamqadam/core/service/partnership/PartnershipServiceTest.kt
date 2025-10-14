@@ -1,8 +1,9 @@
 package ir.hamqadam.core.service.partnership
 
-import ir.hamqadam.core.dto.partnership.VentureCreationRequest
-import ir.hamqadam.core.model.partnership.Venture
-import ir.hamqadam.core.repository.partnership.VentureRepository
+import ir.hamqadam.core.features.partnership.dto.VentureCreationRequest
+import ir.hamqadam.core.features.partnership.model.Venture
+import ir.hamqadam.core.features.partnership.repository.VentureRepository
+import ir.hamqadam.core.features.partnership.service.PartnershipService
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Test

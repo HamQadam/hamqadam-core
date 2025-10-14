@@ -1,13 +1,14 @@
 package ir.hamqadam.core.service.communication
 
-import ir.hamqadam.core.dto.communication.PollCreationRequest
 import ir.hamqadam.core.exception.BadRequestException
-import ir.hamqadam.core.model.communication.Poll
-import ir.hamqadam.core.model.communication.PollOption
-import ir.hamqadam.core.model.identity.User
-import ir.hamqadam.core.repository.communication.PollOptionRepository
-import ir.hamqadam.core.repository.communication.PollRepository
-import ir.hamqadam.core.repository.communication.PollVoteRepository
+import ir.hamqadam.core.features.communication.dto.PollCreationRequest
+import ir.hamqadam.core.features.communication.model.Poll
+import ir.hamqadam.core.features.communication.model.PollOption
+import ir.hamqadam.core.features.communication.repository.PollOptionRepository
+import ir.hamqadam.core.features.communication.repository.PollRepository
+import ir.hamqadam.core.features.communication.repository.PollVoteRepository
+import ir.hamqadam.core.features.communication.service.PollService
+import ir.hamqadam.core.features.identity.model.User
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows

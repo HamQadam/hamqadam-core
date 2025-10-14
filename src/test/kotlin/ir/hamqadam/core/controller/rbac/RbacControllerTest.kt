@@ -1,13 +1,5 @@
 package ir.hamqadam.core.controller.rbac
 
-import ir.hamqadam.core.dto.rbac.RoleAssignmentRequestDTO
-import ir.hamqadam.core.model.identity.User
-import ir.hamqadam.core.model.rbac.Permission
-import ir.hamqadam.core.model.rbac.Role
-import ir.hamqadam.core.model.shared.AssignmentScope
-import ir.hamqadam.core.repository.identity.UserRepository
-import ir.hamqadam.core.repository.rbac.PermissionRepository
-import ir.hamqadam.core.repository.rbac.RoleRepository
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -20,6 +12,15 @@ import org.springframework.test.web.servlet.get
 import org.springframework.test.web.servlet.post
 import org.springframework.transaction.annotation.Transactional
 import com.fasterxml.jackson.databind.ObjectMapper
+import ir.hamqadam.core.features.identity.model.User
+import ir.hamqadam.core.features.identity.repository.UserRepository
+import ir.hamqadam.core.features.rbac.dto.RoleAssignmentRequestDTO
+import ir.hamqadam.core.features.rbac.model.Permission
+import ir.hamqadam.core.features.rbac.model.Role
+import ir.hamqadam.core.features.rbac.repository.PermissionRepository
+import ir.hamqadam.core.features.rbac.repository.RoleRepository
+import ir.hamqadam.core.share.model.AssignmentScope
+import ir.hamqadam.core.share.model.I18nString
 import java.util.UUID
 
 @SpringBootTest
@@ -45,7 +46,7 @@ class RbacControllerTest @Autowired constructor(
 
         val adminPermission = permissionRepository.save(Permission(name = "admin:access"))
         testRole = roleRepository.save(Role(name = "ADMIN", description = "Admin role", permissions = mutableSetOf(adminPermission)))
-        testUser = userRepository.save(User(id = UUID.randomUUID(), email = "test.admin@example.com", fullName = ir.hamqadam.core.model.shared.I18nString("test", "تست", "")))
+        testUser = userRepository.save(User(id = UUID.randomUUID(), email = "test.admin@example.com", fullName = I18nString("test", "تست", "")))
     }
 
     @Test

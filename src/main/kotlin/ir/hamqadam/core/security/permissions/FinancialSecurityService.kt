@@ -1,9 +1,9 @@
 package ir.hamqadam.core.security.permissions
 
-import ir.hamqadam.core.model.shared.AssignmentScope
-import ir.hamqadam.core.repository.financial.ExpenseRepository
-import ir.hamqadam.core.repository.rbac.RoleAssignmentRepository
-import ir.hamqadam.core.repository.identity.UserRepository
+import ir.hamqadam.core.features.financial.repository.ExpenseRepository
+import ir.hamqadam.core.features.identity.repository.UserRepository
+import ir.hamqadam.core.features.rbac.repository.RoleAssignmentRepository
+import ir.hamqadam.core.share.model.AssignmentScope
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.*

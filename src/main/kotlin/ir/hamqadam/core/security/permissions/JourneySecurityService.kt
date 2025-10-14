@@ -1,6 +1,6 @@
-package ir.hamqadam.core.service.security
+package ir.hamqadam.core.security.permissions
 
-import ir.hamqadam.core.service.journey.JourneyService
+import ir.hamqadam.core.features.journey.service.JourneyService
 import org.springframework.stereotype.Service
 import java.util.UUID
 

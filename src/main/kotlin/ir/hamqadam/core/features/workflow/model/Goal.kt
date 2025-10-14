@@ -1,0 +1,31 @@
+package ir.hamqadam.core.features.workflow.model
+
+import jakarta.persistence.Column
+import jakarta.persistence.Entity
+import jakarta.persistence.FetchType
+import jakarta.persistence.Id
+import jakarta.persistence.JoinColumn
+import jakarta.persistence.ManyToOne
+import jakarta.persistence.Table
+import java.util.UUID
+
+/**
+ * Represents a high-level, measurable goal for a project.
+ */
+@Entity
+@Table(name = "goals")
+class Goal(
+    @Id
+    val id: UUID = UUID.randomUUID(),
+
+    @Column(nullable = false)
+    var title: String,
+
+    var description: String?,
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "project_id", nullable = false)
+    val project: Project,
+
+    var isAchieved: Boolean = false
+)

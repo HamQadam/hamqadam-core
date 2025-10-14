@@ -1,6 +1,6 @@
 package ir.hamqadam.core.security.permissions
 
-import ir.hamqadam.core.repository.infrastructure.InfrastructureRepository
+import ir.hamqadam.core.features.infrastructure.repository.InfrastructureRepository
 import org.springframework.stereotype.Service
 import java.util.UUID
 

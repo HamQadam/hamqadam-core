@@ -1,23 +1,23 @@
 package ir.hamqadam.core.mapper
 
-import ir.hamqadam.core.dto.common.UserSummaryDTO
-import ir.hamqadam.core.dto.identity.TeamMemberDTO
-import ir.hamqadam.core.dto.identity.TeamResponseDTO
-import ir.hamqadam.core.dto.identity.UserResponseDTO
-import ir.hamqadam.core.dto.infra.DomainResponseDTO
-import ir.hamqadam.core.dto.infra.InfraResponseDTO
-import ir.hamqadam.core.dto.infra.RepositoryResponseDTO
-import ir.hamqadam.core.dto.journey.JourneyMemberResponseDTO
-import ir.hamqadam.core.dto.journey.JourneyResponseDTO
-import ir.hamqadam.core.dto.workflow.ProjectResponseDTO
-import ir.hamqadam.core.model.identity.Team
-import ir.hamqadam.core.model.identity.User
-import ir.hamqadam.core.model.infrastructure.Domain
-import ir.hamqadam.core.model.infrastructure.GitRepository
-import ir.hamqadam.core.model.infrastructure.Infrastructure
-import ir.hamqadam.core.model.journey.Journey
-import ir.hamqadam.core.model.journey.JourneyMember
-import ir.hamqadam.core.model.workflow.Project
+import ir.hamqadam.core.features.infrastructure.dto.DomainResponseDTO
+import ir.hamqadam.core.features.infrastructure.dto.InfraResponseDTO
+import ir.hamqadam.core.features.infrastructure.dto.RepositoryResponseDTO
+import ir.hamqadam.core.features.common.dto.UserSummaryDTO
+import ir.hamqadam.core.features.identity.dto.TeamMemberDTO
+import ir.hamqadam.core.features.identity.dto.TeamResponseDTO
+import ir.hamqadam.core.features.identity.dto.UserResponseDTO
+import ir.hamqadam.core.features.identity.model.Team
+import ir.hamqadam.core.features.identity.model.User
+import ir.hamqadam.core.features.infrastructure.model.Domain
+import ir.hamqadam.core.features.infrastructure.model.GitRepository
+import ir.hamqadam.core.features.infrastructure.model.Infrastructure
+import ir.hamqadam.core.features.journey.dto.JourneyMemberResponseDTO
+import ir.hamqadam.core.features.journey.dto.JourneyResponseDTO
+import ir.hamqadam.core.features.journey.model.Journey
+import ir.hamqadam.core.features.journey.model.JourneyMember
+import ir.hamqadam.core.features.workflow.dto.ProjectResponseDTO
+import ir.hamqadam.core.features.workflow.model.Project
 
 fun User.toSummaryDTO(): UserSummaryDTO =
     UserSummaryDTO(

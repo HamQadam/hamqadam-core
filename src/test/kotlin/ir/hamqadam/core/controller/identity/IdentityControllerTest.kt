@@ -1,14 +1,14 @@
 package ir.hamqadam.core.controller.identity
 
 import com.fasterxml.jackson.databind.ObjectMapper
-import ir.hamqadam.core.dto.identity.TeamCreationRequestDTO
-import ir.hamqadam.core.dto.identity.TeamInviteRequestDTO
-import ir.hamqadam.core.model.identity.Team
-import ir.hamqadam.core.model.identity.User
-import ir.hamqadam.core.model.shared.I18nString
-import ir.hamqadam.core.repository.identity.TeamRepository
-import ir.hamqadam.core.repository.identity.UserRepository
-import ir.hamqadam.core.security.TeamSecurityService
+import ir.hamqadam.core.features.identity.dto.TeamCreationRequestDTO
+import ir.hamqadam.core.features.identity.dto.TeamInviteRequestDTO
+import ir.hamqadam.core.features.identity.model.Team
+import ir.hamqadam.core.features.identity.model.User
+import ir.hamqadam.core.features.identity.repository.TeamRepository
+import ir.hamqadam.core.features.identity.repository.UserRepository
+import ir.hamqadam.core.security.permissions.TeamSecurityService
+import ir.hamqadam.core.share.model.I18nString
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired

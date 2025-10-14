@@ -1,15 +1,15 @@
 package ir.hamqadam.core.service.rbac
 
-import ir.hamqadam.core.dto.rbac.RoleAssignmentRequestDTO
 import ir.hamqadam.core.exception.BadRequestException
 import ir.hamqadam.core.exception.ResourceNotFoundException
-import ir.hamqadam.core.model.identity.User
-import ir.hamqadam.core.model.rbac.Role
-import ir.hamqadam.core.model.rbac.RoleAssignment
-import ir.hamqadam.core.model.shared.AssignmentScope
-import ir.hamqadam.core.repository.identity.UserRepository
-import ir.hamqadam.core.repository.rbac.RoleAssignmentRepository
-import ir.hamqadam.core.repository.rbac.RoleRepository
+import ir.hamqadam.core.features.identity.model.User
+import ir.hamqadam.core.features.identity.repository.UserRepository
+import ir.hamqadam.core.features.rbac.dto.RoleAssignmentRequestDTO
+import ir.hamqadam.core.features.rbac.model.Role
+import ir.hamqadam.core.features.rbac.repository.RoleAssignmentRepository
+import ir.hamqadam.core.features.rbac.repository.RoleRepository
+import ir.hamqadam.core.features.rbac.service.RbacService
+import ir.hamqadam.core.share.model.AssignmentScope
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test

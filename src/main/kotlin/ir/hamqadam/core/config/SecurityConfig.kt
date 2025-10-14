@@ -1,12 +1,12 @@
 package ir.hamqadam.core.config
 
+import ir.hamqadam.core.features.auth.service.CustomOAuth2UserService
+import ir.hamqadam.core.features.auth.service.CustomOidcUserService
+import ir.hamqadam.core.features.auth.service.OAuth2AuthenticationFailureHandler
+import ir.hamqadam.core.features.auth.service.OAuth2AuthenticationSuccessHandler
 import ir.hamqadam.core.security.HttpCookieOAuth2AuthorizationRequestRepository
 import ir.hamqadam.core.security.jwt.JwtAuthenticationEntryPoint
 import ir.hamqadam.core.security.jwt.JwtAuthenticationFilter
-import ir.hamqadam.core.service.auth.CustomOAuth2UserService
-import ir.hamqadam.core.service.auth.CustomOidcUserService
-import ir.hamqadam.core.service.auth.OAuth2AuthenticationFailureHandler
-import ir.hamqadam.core.service.auth.OAuth2AuthenticationSuccessHandler
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration

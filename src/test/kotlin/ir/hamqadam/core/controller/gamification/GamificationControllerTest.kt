@@ -1,9 +1,10 @@
 package ir.hamqadam.core.controller.gamification
 
 import com.fasterxml.jackson.databind.ObjectMapper
-import ir.hamqadam.core.dto.gamification.KudosCreationRequest
-import ir.hamqadam.core.model.identity.User
-import ir.hamqadam.core.repository.identity.UserRepository
+import ir.hamqadam.core.features.gamification.dto.KudosCreationRequest
+import ir.hamqadam.core.features.identity.model.User
+import ir.hamqadam.core.features.identity.repository.UserRepository
+import ir.hamqadam.core.share.model.I18nString
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -29,8 +30,8 @@ class GamificationControllerTest @Autowired constructor(
     @BeforeEach
     fun setup() {
         userRepository.deleteAll()
-        giverUser = userRepository.save(User(email = "giver.user@example.com", fullName = ir.hamqadam.core.model.shared.I18nString("Giver User", "", "")))
-        receiverUser = userRepository.save(User(email = "receiver.user@example.com", fullName = ir.hamqadam.core.model.shared.I18nString("Receiver User", "", "")))
+        giverUser = userRepository.save(User(email = "giver.user@example.com", fullName = I18nString("Giver User", "", "")))
+        receiverUser = userRepository.save(User(email = "receiver.user@example.com", fullName = I18nString("Receiver User", "", "")))
     }
 
     @Test

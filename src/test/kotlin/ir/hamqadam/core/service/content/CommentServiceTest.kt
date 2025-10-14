@@ -1,11 +1,13 @@
 package ir.hamqadam.core.service.content
 
-import ir.hamqadam.core.dto.content.CommentCreationRequest
-import ir.hamqadam.core.model.content.Comment
-import ir.hamqadam.core.model.identity.User
-import ir.hamqadam.core.repository.content.CommentRepository
-import ir.hamqadam.core.service.notification.NotificationManager
-import ir.hamqadam.core.service.util.PolymorphicTargetValidator
+import ir.hamqadam.core.features.common.service.LocaleService
+import ir.hamqadam.core.features.content.dto.CommentCreationRequest
+import ir.hamqadam.core.features.content.model.Comment
+import ir.hamqadam.core.features.content.repository.CommentRepository
+import ir.hamqadam.core.features.content.service.CommentService
+import ir.hamqadam.core.features.identity.model.User
+import ir.hamqadam.core.features.notification.service.NotificationManager
+import ir.hamqadam.core.share.service.PolymorphicTargetValidator
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
@@ -25,7 +27,7 @@ class CommentServiceTest {
     @Mock
     private lateinit var notificationManager: NotificationManager // Mocked even if not used yet
     @Mock
-    private lateinit var localeService: ir.hamqadam.core.service.common.LocaleService
+    private lateinit var localeService: LocaleService
 
 
     @InjectMocks

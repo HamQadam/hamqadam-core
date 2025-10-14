@@ -1,14 +1,15 @@
 package ir.hamqadam.core.service.financial
 
-import ir.hamqadam.core.dto.financial.ExpenseCreationRequest
-import ir.hamqadam.core.dto.financial.ExpenseShareRequest
 import ir.hamqadam.core.exception.BadRequestException
-import ir.hamqadam.core.model.financial.Expense
-import ir.hamqadam.core.model.financial.ExpenseStatus
-import ir.hamqadam.core.model.identity.User
-import ir.hamqadam.core.repository.financial.ExpenseRepository
-import ir.hamqadam.core.repository.identity.UserRepository
-import ir.hamqadam.core.service.util.PolymorphicTargetValidator
+import ir.hamqadam.core.features.financial.dto.ExpenseCreationRequest
+import ir.hamqadam.core.features.financial.dto.ExpenseShareRequest
+import ir.hamqadam.core.features.financial.model.Expense
+import ir.hamqadam.core.features.financial.model.ExpenseStatus
+import ir.hamqadam.core.features.financial.repository.ExpenseRepository
+import ir.hamqadam.core.features.financial.service.FinancialService
+import ir.hamqadam.core.features.identity.model.User
+import ir.hamqadam.core.features.identity.repository.UserRepository
+import ir.hamqadam.core.share.service.PolymorphicTargetValidator
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows

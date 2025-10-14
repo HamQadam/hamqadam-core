@@ -1,14 +1,15 @@
 package ir.hamqadam.core.service.workflow
 
-import ir.hamqadam.core.dto.workflow.ProjectCreationRequest
-import ir.hamqadam.core.model.identity.User
-import ir.hamqadam.core.model.rbac.Role
-import ir.hamqadam.core.model.rbac.RoleAssignment
-import ir.hamqadam.core.model.shared.AssignmentScope
-import ir.hamqadam.core.model.shared.I18nString
-import ir.hamqadam.core.repository.rbac.RoleAssignmentRepository
-import ir.hamqadam.core.repository.rbac.RoleRepository
-import ir.hamqadam.core.repository.workflow.ProjectRepository
+import ir.hamqadam.core.features.identity.model.User
+import ir.hamqadam.core.features.rbac.model.Role
+import ir.hamqadam.core.features.rbac.model.RoleAssignment
+import ir.hamqadam.core.features.rbac.repository.RoleAssignmentRepository
+import ir.hamqadam.core.features.rbac.repository.RoleRepository
+import ir.hamqadam.core.features.workflow.dto.ProjectCreationRequest
+import ir.hamqadam.core.features.workflow.repository.ProjectRepository
+import ir.hamqadam.core.features.workflow.service.ProjectService
+import ir.hamqadam.core.share.model.AssignmentScope
+import ir.hamqadam.core.share.model.I18nString
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Test

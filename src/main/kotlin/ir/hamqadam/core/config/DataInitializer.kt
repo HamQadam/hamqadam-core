@@ -1,11 +1,12 @@
 package ir.hamqadam.core.config
 
-import ir.hamqadam.core.model.information.Form
-import ir.hamqadam.core.model.rbac.Permission
-import ir.hamqadam.core.model.rbac.Role
-import ir.hamqadam.core.repository.FormRepository
-import ir.hamqadam.core.repository.rbac.PermissionRepository
-import ir.hamqadam.core.repository.rbac.RoleRepository
+
+import ir.hamqadam.core.features.information.model.Form
+import ir.hamqadam.core.features.information.repository.FormRepository
+import ir.hamqadam.core.features.rbac.model.Permission
+import ir.hamqadam.core.features.rbac.model.Role
+import ir.hamqadam.core.features.rbac.repository.PermissionRepository
+import ir.hamqadam.core.features.rbac.repository.RoleRepository
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.boot.CommandLineRunner

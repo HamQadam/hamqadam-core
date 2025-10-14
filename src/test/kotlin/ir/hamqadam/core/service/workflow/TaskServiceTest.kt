@@ -1,14 +1,15 @@
 package ir.hamqadam.core.service.workflow
 
-import ir.hamqadam.core.dto.workflow.TaskCreationRequest
-import ir.hamqadam.core.model.identity.User
-import ir.hamqadam.core.model.workflow.Project
-import ir.hamqadam.core.model.workflow.Task
-import ir.hamqadam.core.repository.identity.UserRepository
-import ir.hamqadam.core.repository.workflow.ProjectRepository
-import ir.hamqadam.core.repository.workflow.TaskRepository
-import ir.hamqadam.core.service.common.LocaleService
-import ir.hamqadam.core.service.notification.NotificationManager
+import ir.hamqadam.core.features.common.service.LocaleService
+import ir.hamqadam.core.features.identity.model.User
+import ir.hamqadam.core.features.identity.repository.UserRepository
+import ir.hamqadam.core.features.notification.service.NotificationManager
+import ir.hamqadam.core.features.workflow.dto.TaskCreationRequest
+import ir.hamqadam.core.features.workflow.model.Project
+import ir.hamqadam.core.features.workflow.model.Task
+import ir.hamqadam.core.features.workflow.repository.ProjectRepository
+import ir.hamqadam.core.features.workflow.repository.TaskRepository
+import ir.hamqadam.core.features.workflow.service.TaskService
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 import org.mockito.InjectMocks
