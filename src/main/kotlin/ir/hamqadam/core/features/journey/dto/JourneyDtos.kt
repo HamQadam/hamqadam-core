@@ -2,6 +2,7 @@ package ir.hamqadam.core.features.journey.dto
 
 import io.swagger.v3.oas.annotations.media.Schema
 import ir.hamqadam.core.features.common.dto.UserSummaryDTO
+import ir.hamqadam.core.features.journey.model.JourneyEntryPoint
 import ir.hamqadam.core.features.journey.model.JourneyPath
 import ir.hamqadam.core.features.journey.model.JourneyRole
 import jakarta.validation.constraints.Email
@@ -56,7 +57,7 @@ data class JourneyUpdateRequestDTO(
 @Schema(name = "JourneyMemberResponse", description = "Represents a member within a journey.")
 data class JourneyMemberResponseDTO(
     val user: UserSummaryDTO,
-    val role: JourneyRole,
+    val role: JourneyRole?,
     val joinedAt: Instant
 )
 
@@ -88,6 +89,8 @@ data class JourneyReservationRequestDTO(
 
     @field:NotBlank @field:Size(max = 100)
     val name: String,
+    @field:NotBlank @field:Size(max = 512)
+    val intent: String,
     val description: String?,
 
     @field:NotNull

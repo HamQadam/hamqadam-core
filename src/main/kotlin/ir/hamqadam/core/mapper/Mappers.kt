@@ -15,7 +15,7 @@ import ir.hamqadam.core.features.infrastructure.model.Infrastructure
 import ir.hamqadam.core.features.journey.dto.JourneyMemberResponseDTO
 import ir.hamqadam.core.features.journey.dto.JourneyResponseDTO
 import ir.hamqadam.core.features.journey.model.Journey
-import ir.hamqadam.core.features.journey.model.JourneyMember
+import ir.hamqadam.core.features.journey.model.JourneyPresence
 import ir.hamqadam.core.features.workflow.dto.ProjectResponseDTO
 import ir.hamqadam.core.features.workflow.model.Project
 
@@ -100,7 +100,7 @@ fun Journey.toResponseDTO(): JourneyResponseDTO =
         createdAt = this.createdAt,
     )
 
-fun JourneyMember.toResponseDTO(): JourneyMemberResponseDTO =
+fun JourneyPresence.toResponseDTO(): JourneyMemberResponseDTO =
     JourneyMemberResponseDTO(
         user = this.user.toSummaryDTO(), // Assumes a User -> UserSummaryDTO mapper exists
         role = this.role,

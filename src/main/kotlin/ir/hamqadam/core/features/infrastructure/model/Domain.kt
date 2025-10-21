@@ -12,6 +12,9 @@ class Domain(
     @Column(nullable = false, unique = true)
     var domainName: String,
 
+    @Column(nullable = false, unique = true)
+    var route: String = "",
+
     @Column(nullable = false)
     var isPrimary: Boolean = false,
 
