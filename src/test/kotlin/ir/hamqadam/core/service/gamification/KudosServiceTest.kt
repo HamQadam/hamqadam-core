@@ -1,14 +1,15 @@
 package ir.hamqadam.core.service.gamification
 
-import ir.hamqadam.core.dto.gamification.KudosCreationRequest
 import ir.hamqadam.core.exception.BadRequestException
-import ir.hamqadam.core.model.gamification.Kudos
-import ir.hamqadam.core.model.identity.User
-import ir.hamqadam.core.repository.gamification.KudosRepository
-import ir.hamqadam.core.repository.identity.UserRepository
-import ir.hamqadam.core.service.common.LocaleService
-import ir.hamqadam.core.service.notification.NotificationManager
-import ir.hamqadam.core.service.util.PolymorphicTargetValidator
+import ir.hamqadam.core.features.common.service.LocaleService
+import ir.hamqadam.core.features.gamification.dto.KudosCreationRequest
+import ir.hamqadam.core.features.gamification.model.Kudos
+import ir.hamqadam.core.features.gamification.repository.KudosRepository
+import ir.hamqadam.core.features.gamification.service.KudosService
+import ir.hamqadam.core.features.identity.model.User
+import ir.hamqadam.core.features.identity.repository.UserRepository
+import ir.hamqadam.core.features.notification.service.NotificationManager
+import ir.hamqadam.core.share.service.PolymorphicTargetValidator
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows

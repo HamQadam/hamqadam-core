@@ -1,8 +1,8 @@
 package ir.hamqadam.core.controller.partnership
 
 import com.fasterxml.jackson.databind.ObjectMapper
-import ir.hamqadam.core.dto.partnership.VentureCreationRequest
-import ir.hamqadam.core.repository.identity.UserRepository
+import ir.hamqadam.core.features.identity.repository.UserRepository
+import ir.hamqadam.core.features.partnership.dto.VentureCreationRequest
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired

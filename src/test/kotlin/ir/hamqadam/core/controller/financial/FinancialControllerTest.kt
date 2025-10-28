@@ -1,16 +1,16 @@
 package ir.hamqadam.core.controller.financial
 
 import com.fasterxml.jackson.databind.ObjectMapper
-import ir.hamqadam.core.dto.financial.ExpenseCreationRequest
-import ir.hamqadam.core.model.identity.User
-import ir.hamqadam.core.model.workflow.Project
-import ir.hamqadam.core.repository.identity.UserRepository
-import ir.hamqadam.core.repository.workflow.ProjectRepository
-import ir.hamqadam.core.service.financial.FinancialService
+import ir.hamqadam.core.features.financial.dto.ExpenseCreationRequest
+import ir.hamqadam.core.features.financial.service.FinancialService
+import ir.hamqadam.core.features.identity.model.User
+import ir.hamqadam.core.features.identity.repository.UserRepository
+import ir.hamqadam.core.features.workflow.model.Project
+import ir.hamqadam.core.features.workflow.repository.ProjectRepository
 import ir.hamqadam.core.security.permissions.FinancialSecurityService
+import ir.hamqadam.core.share.model.I18nString
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.mockito.kotlin.any
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 import org.springframework.beans.factory.annotation.Autowired
@@ -47,8 +47,8 @@ class FinancialControllerTest @Autowired constructor(
     fun setup() {
         userRepository.deleteAll()
         projectRepository.deleteAll()
-        testUser = userRepository.save(User(email = "finance.user@example.com", fullName = ir.hamqadam.core.model.shared.I18nString("Finance User", "", "")))
-        testProject = projectRepository.save(Project(name = ir.hamqadam.core.model.shared.I18nString("Finance Project", "", ""), descriptivePost = mock()))
+        testUser = userRepository.save(User(email = "finance.user@example.com", fullName = I18nString("Finance User", "", "")))
+        testProject = projectRepository.save(Project(name = I18nString("Finance Project", "", ""), descriptivePost = mock(), owner = testUser))
     }
 
     @Test

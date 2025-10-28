@@ -2,6 +2,7 @@ package ir.hamqadam.core.exception
 
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.ResponseStatus
+import javax.security.sasl.AuthenticationException
 
 // @ResponseStatus(HttpStatus.NOT_FOUND)
 // class ResourceNotFoundException(val resourceName: String, val fieldName: String, val fieldValue: Any) :
@@ -19,8 +20,13 @@ class FileStorageException(
     val exception: Exception? = null,
 ) : RuntimeException(message)
 
-@ResponseStatus(HttpStatus.FORBIDDEN)
+@ResponseStatus(HttpStatus.UNAUTHORIZED)
 class UnauthorizedException(
+    message: String,
+) : RuntimeException(message)
+
+@ResponseStatus(HttpStatus.FORBIDDEN)
+class ForbiddenException(
     message: String,
 ) : RuntimeException(message)
 
@@ -42,7 +48,24 @@ class ResourceNotFoundException(
     val fieldValue: Any,
 ) : RuntimeException("$resourceName not found with $fieldName : '$fieldValue'")
 
+@ResponseStatus(HttpStatus.CONFLICT)
+class ConflictException(
+    val resourceName: String,
+    val fieldName: String,
+    val fieldValue: Any,
+) : RuntimeException("$resourceName exists with $fieldName : '$fieldValue'")
+
 /**
  * Used for kafka runtime errors
  */
 class KafkaProcessException : RuntimeException()
+
+/**
+ * Custom exception for OAuth2 processing errors.
+ */
+class OAuth2AuthenticationProcessingException(
+    msg: String,
+    cause: Throwable?,
+) : AuthenticationException(msg, cause) {
+    constructor(msg: String) : this(msg, null)
+}

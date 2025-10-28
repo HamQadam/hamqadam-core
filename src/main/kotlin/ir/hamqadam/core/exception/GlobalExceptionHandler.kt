@@ -1,7 +1,7 @@
 package ir.hamqadam.core.exception
 
-import ir.hamqadam.core.dto.common.ApiError
-import ir.hamqadam.core.dto.common.ApiResponse
+import ir.hamqadam.core.features.common.dto.ApiError
+import ir.hamqadam.core.features.common.dto.ApiResponse
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.context.MessageSource
@@ -38,10 +38,11 @@ class GlobalExceptionHandler(
     ): ResponseEntity<ApiResponse<Nothing>> {
         logger.warn("Authentication failed: {}", ex.message)
         val message = getMessage("auth.user.notFound", request.locale) // Use a generic message for security
-        val apiError = ApiError(
-            status = HttpStatus.UNAUTHORIZED.value(),
-            message = message
-        )
+        val apiError =
+            ApiError(
+                status = HttpStatus.UNAUTHORIZED.value(),
+                message = message,
+            )
         return ResponseEntity(ApiResponse.failure(apiError), HttpStatus.UNAUTHORIZED)
     }
 
@@ -56,11 +57,31 @@ class GlobalExceptionHandler(
     ): ResponseEntity<ApiResponse<Nothing>> {
         logger.warn("Resource not found: {}", ex.message)
         val message = getMessage("error.resourceNotFound.default", request.locale, ex.resourceName, ex.fieldValue)
-        val apiError = ApiError(
-            status = HttpStatus.NOT_FOUND.value(),
-            message = message
-        )
+        val apiError =
+            ApiError(
+                status = HttpStatus.NOT_FOUND.value(),
+                message = message,
+            )
         return ResponseEntity(ApiResponse.failure(apiError), HttpStatus.NOT_FOUND)
+    }
+
+    /**
+     * Handles cases where a requested resource is already exists.
+     * Returns HTTP 409 (Conflict).
+     */
+    @ExceptionHandler(ConflictException::class)
+    fun handleConflictException(
+        ex: ConflictException,
+        request: WebRequest,
+    ): ResponseEntity<ApiResponse<Nothing>> {
+        logger.warn("Resource is already exists: {}", ex.message)
+        val message = getMessage("error.resourceAlreadyExists.default", request.locale, ex.resourceName, ex.fieldValue)
+        val apiError =
+            ApiError(
+                status = HttpStatus.CONFLICT.value(),
+                message = message,
+            )
+        return ResponseEntity(ApiResponse.failure(apiError), HttpStatus.CONFLICT)
     }
 
     /**
@@ -73,11 +94,12 @@ class GlobalExceptionHandler(
         request: WebRequest,
     ): ResponseEntity<ApiResponse<Nothing>> {
         logger.warn("Bad request: {}", ex.message)
-        val apiError = ApiError(
-            status = HttpStatus.BAD_REQUEST.value(),
-            message = ex.message ?: getMessage("error.validation.default", request.locale),
-            validationErrors = ex.errors
-        )
+        val apiError =
+            ApiError(
+                status = HttpStatus.BAD_REQUEST.value(),
+                message = getMessage(ex.message ?: "error.validation.default", request.locale),
+                validationErrors = ex.errors,
+            )
         return ResponseEntity(ApiResponse.failure(apiError), HttpStatus.BAD_REQUEST)
     }
 
@@ -92,11 +114,12 @@ class GlobalExceptionHandler(
     ): ResponseEntity<ApiResponse<Nothing>> {
         logger.warn("Method argument validation failed: {}", ex.bindingResult.toString())
         val errors = ex.bindingResult.fieldErrors.associate { it.field to (it.defaultMessage ?: "Invalid value") }
-        val apiError = ApiError(
-            status = HttpStatus.BAD_REQUEST.value(),
-            message = getMessage("error.validation.default", request.locale),
-            validationErrors = errors
-        )
+        val apiError =
+            ApiError(
+                status = HttpStatus.BAD_REQUEST.value(),
+                message = getMessage("error.validation.default", request.locale),
+                validationErrors = errors,
+            )
         return ResponseEntity(ApiResponse.failure(apiError), HttpStatus.BAD_REQUEST)
     }
 
@@ -110,10 +133,11 @@ class GlobalExceptionHandler(
         request: WebRequest,
     ): ResponseEntity<ApiResponse<Nothing>> {
         logger.warn("Authorization failed (Forbidden): {}", ex.message)
-        val apiError = ApiError(
-            status = HttpStatus.FORBIDDEN.value(),
-            message = ex.message ?: getMessage("error.accessDenied.default", request.locale)
-        )
+        val apiError =
+            ApiError(
+                status = HttpStatus.FORBIDDEN.value(),
+                message = getMessage(ex.message ?: "error.accessDenied.default", request.locale),
+            )
         return ResponseEntity(ApiResponse.failure(apiError), HttpStatus.FORBIDDEN)
     }
 
@@ -129,13 +153,13 @@ class GlobalExceptionHandler(
     ): ResponseEntity<ApiResponse<Nothing>> {
         logger.warn("Access Denied: User does not have the required authorities. Message: {}", ex.message)
         val message = getMessage("error.accessDenied.default", request.locale)
-        val apiError = ApiError(
-            status = HttpStatus.FORBIDDEN.value(),
-            message = message
-        )
+        val apiError =
+            ApiError(
+                status = HttpStatus.FORBIDDEN.value(),
+                message = message,
+            )
         return ResponseEntity(ApiResponse.failure(apiError), HttpStatus.FORBIDDEN)
     }
-
 
     /**
      * [NEW] Handles AuthorizationException thrown by Spring Security's @PreAuthorize.
@@ -149,14 +173,13 @@ class GlobalExceptionHandler(
     ): ResponseEntity<ApiResponse<Nothing>> {
         logger.warn("Authorization Denied: User does not have the required authorities. Message: {}", ex.message)
         val message = getMessage("error.accessDenied.default", request.locale)
-        val apiError = ApiError(
-            status = HttpStatus.FORBIDDEN.value(),
-            message = message
-        )
+        val apiError =
+            ApiError(
+                status = HttpStatus.FORBIDDEN.value(),
+                message = message,
+            )
         return ResponseEntity(ApiResponse.failure(apiError), HttpStatus.FORBIDDEN)
     }
-
-
 
     /**
      * A catch-all handler for any other unhandled exceptions.
@@ -168,14 +191,17 @@ class GlobalExceptionHandler(
         request: WebRequest,
     ): ResponseEntity<ApiResponse<Nothing>> {
         logger.error("An unexpected internal server error occurred: ", ex)
-        val apiError = ApiError(
-            status = HttpStatus.INTERNAL_SERVER_ERROR.value(),
-            message = getMessage("error.unexpected.default", request.locale)
-        )
+        val apiError =
+            ApiError(
+                status = HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                message = getMessage("error.unexpected.default", request.locale),
+            )
         return ResponseEntity(ApiResponse.failure(apiError), HttpStatus.INTERNAL_SERVER_ERROR)
     }
 
-    private fun getMessage(code: String, locale: Locale, vararg args: Any): String {
-        return messageSource.getMessage(code, args, "An unexpected error occurred.", locale).orEmpty()
-    }
+    private fun getMessage(
+        code: String,
+        locale: Locale,
+        vararg args: Any,
+    ): String = messageSource.getMessage(code, args, "An unexpected error occurred.", locale).orEmpty()
 }

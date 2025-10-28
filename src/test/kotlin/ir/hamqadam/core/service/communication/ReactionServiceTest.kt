@@ -1,10 +1,11 @@
 package ir.hamqadam.core.service.communication
 
-import ir.hamqadam.core.dto.content.ReactionRequest
-import ir.hamqadam.core.model.communication.Reaction
-import ir.hamqadam.core.model.identity.User
-import ir.hamqadam.core.repository.communication.ReactionRepository
-import ir.hamqadam.core.service.util.PolymorphicTargetValidator
+import ir.hamqadam.core.features.communication.model.Reaction
+import ir.hamqadam.core.features.communication.repository.ReactionRepository
+import ir.hamqadam.core.features.communication.service.ReactionService
+import ir.hamqadam.core.features.content.dto.ReactionRequest
+import ir.hamqadam.core.features.identity.model.User
+import ir.hamqadam.core.share.service.PolymorphicTargetValidator
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith

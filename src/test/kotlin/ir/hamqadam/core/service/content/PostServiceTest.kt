@@ -1,13 +1,14 @@
 package ir.hamqadam.core.service.content
 
-import ir.hamqadam.core.dto.content.PostCreationRequest
-import ir.hamqadam.core.dto.content.PostUpdateRequest
-import ir.hamqadam.core.model.content.Post
-import ir.hamqadam.core.model.content.PostStatus
-import ir.hamqadam.core.model.identity.User
-import ir.hamqadam.core.model.shared.I18nString
-import ir.hamqadam.core.repository.content.PostRepository
-import ir.hamqadam.core.service.util.PolymorphicTargetValidator
+import ir.hamqadam.core.features.content.dto.PostCreationRequest
+import ir.hamqadam.core.features.content.dto.PostUpdateRequest
+import ir.hamqadam.core.features.content.model.Post
+import ir.hamqadam.core.features.content.model.PostStatus
+import ir.hamqadam.core.features.content.repository.PostRepository
+import ir.hamqadam.core.features.content.service.PostService
+import ir.hamqadam.core.features.identity.model.User
+import ir.hamqadam.core.share.model.I18nString
+import ir.hamqadam.core.share.service.PolymorphicTargetValidator
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith

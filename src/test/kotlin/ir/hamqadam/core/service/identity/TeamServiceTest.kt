@@ -1,17 +1,18 @@
 package ir.hamqadam.core.service.identity
 
-import ir.hamqadam.core.dto.identity.TeamCreationRequestDTO
 import ir.hamqadam.core.exception.BadRequestException
 import ir.hamqadam.core.exception.ResourceNotFoundException
-import ir.hamqadam.core.model.identity.MemberStatus
-import ir.hamqadam.core.model.identity.Team
-import ir.hamqadam.core.model.identity.TeamMember
-import ir.hamqadam.core.model.identity.User
-import ir.hamqadam.core.model.shared.I18nString
-import ir.hamqadam.core.repository.identity.TeamRepository
-import ir.hamqadam.core.repository.identity.UserRepository
-import ir.hamqadam.core.service.common.LocaleService
-import ir.hamqadam.core.service.notification.NotificationManager
+import ir.hamqadam.core.features.common.service.LocaleService
+import ir.hamqadam.core.features.identity.dto.TeamCreationRequestDTO
+import ir.hamqadam.core.features.identity.model.MemberStatus
+import ir.hamqadam.core.features.identity.model.Team
+import ir.hamqadam.core.features.identity.model.TeamMember
+import ir.hamqadam.core.features.identity.model.User
+import ir.hamqadam.core.features.identity.repository.TeamRepository
+import ir.hamqadam.core.features.identity.repository.UserRepository
+import ir.hamqadam.core.features.identity.service.TeamService
+import ir.hamqadam.core.features.notification.service.NotificationManager
+import ir.hamqadam.core.share.model.I18nString
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -129,7 +130,7 @@ class TeamServiceTest {
         // ARRANGE
         val teamId = UUID.randomUUID()
         val team = Team(id = teamId, handle = "test-team", name = I18nString("Test Team", "تیم تست", null))
-        team.members.add(TeamMember(actingUser, team, MemberStatus.ACTIVE, Instant.now(), mutableSetOf("ADMIN")))
+        team.members.add(TeamMember( UUID.randomUUID(), actingUser, team, MemberStatus.ACTIVE, Instant.now(), mutableSetOf("ADMIN")))
 
         // Define mock behaviors
         `when`(teamRepository.findById(teamId)).thenReturn(Optional.of(team))
@@ -159,7 +160,7 @@ class TeamServiceTest {
         val teamId = UUID.randomUUID()
         val team = Team(id = teamId, handle = "test-team", name = I18nString("Test Team", "تیم تست", null))
         // Add the user to the team beforehand.
-        team.members.add(TeamMember(userToInvite, team, MemberStatus.ACTIVE, Instant.now(), mutableSetOf("MEMBER")))
+        team.members.add(TeamMember(UUID.randomUUID(), userToInvite, team, MemberStatus.ACTIVE, Instant.now(), mutableSetOf("MEMBER")))
 
         `when`(teamRepository.findById(teamId)).thenReturn(Optional.of(team))
         `when`(userRepository.findById(userToInvite.id)).thenReturn(Optional.of(userToInvite))

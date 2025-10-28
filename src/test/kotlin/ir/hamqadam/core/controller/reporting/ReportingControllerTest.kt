@@ -1,12 +1,12 @@
 package ir.hamqadam.core.controller.reporting
 
 import com.fasterxml.jackson.databind.ObjectMapper
-import ir.hamqadam.core.dto.reporting.WorklogSubmissionRequest
-import ir.hamqadam.core.model.identity.User
-import ir.hamqadam.core.model.shared.I18nString
-import ir.hamqadam.core.model.workflow.Project
-import ir.hamqadam.core.repository.identity.UserRepository
-import ir.hamqadam.core.repository.workflow.ProjectRepository
+import ir.hamqadam.core.features.identity.model.User
+import ir.hamqadam.core.features.identity.repository.UserRepository
+import ir.hamqadam.core.features.reporting.dto.WorklogSubmissionRequest
+import ir.hamqadam.core.features.workflow.model.Project
+import ir.hamqadam.core.features.workflow.repository.ProjectRepository
+import ir.hamqadam.core.share.model.I18nString
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.mock
@@ -37,7 +37,7 @@ class ReportingControllerTest @Autowired constructor(
         userRepository.deleteAll()
         projectRepository.deleteAll()
         testUser = userRepository.save(User(email = "reporting.user@example.com", fullName = I18nString("Reporting User", "", "")))
-        testProject = projectRepository.save(Project(name = I18nString("Reporting Project", "", ""), descriptivePost = mock()))
+        testProject = projectRepository.save(Project(name = I18nString("Reporting Project", "", ""), descriptivePost = mock(), owner = testUser))
     }
 
     @Test

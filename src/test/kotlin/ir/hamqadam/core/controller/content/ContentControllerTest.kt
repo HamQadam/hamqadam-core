@@ -1,17 +1,17 @@
 package ir.hamqadam.core.controller.content
 
 import com.fasterxml.jackson.databind.ObjectMapper
-import ir.hamqadam.core.dto.content.CommentCreationRequest
-import ir.hamqadam.core.dto.content.PostCreationRequest
-import ir.hamqadam.core.dto.content.ReactionRequest
-import ir.hamqadam.core.model.content.PostStatus
-import ir.hamqadam.core.model.content.PostType
-import ir.hamqadam.core.model.identity.User
-import ir.hamqadam.core.model.shared.AuthorType
-import ir.hamqadam.core.model.shared.I18nString
-import ir.hamqadam.core.model.workflow.Project
-import ir.hamqadam.core.repository.identity.UserRepository
-import ir.hamqadam.core.repository.workflow.ProjectRepository
+import ir.hamqadam.core.features.content.dto.CommentCreationRequest
+import ir.hamqadam.core.features.content.dto.PostCreationRequest
+import ir.hamqadam.core.features.content.dto.ReactionRequest
+import ir.hamqadam.core.features.content.model.PostStatus
+import ir.hamqadam.core.features.content.model.PostType
+import ir.hamqadam.core.features.identity.model.User
+import ir.hamqadam.core.features.identity.repository.UserRepository
+import ir.hamqadam.core.features.workflow.model.Project
+import ir.hamqadam.core.features.workflow.repository.ProjectRepository
+import ir.hamqadam.core.share.model.AuthorType
+import ir.hamqadam.core.share.model.I18nString
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.mock
@@ -44,8 +44,8 @@ class ContentControllerTest @Autowired constructor(
         userRepository.deleteAll()
         projectRepository.deleteAll()
 
-        testUser = userRepository.save(User(email = "content.user@example.com", fullName = ir.hamqadam.core.model.shared.I18nString("Content User", "کاربر محتوا", "")))
-        testProject = projectRepository.save(Project(name = ir.hamqadam.core.model.shared.I18nString("Test Project", "پروژه تست", ""), descriptivePost = mock()))
+        testUser = userRepository.save(User(email = "content.user@example.com", fullName = I18nString("Content User", "کاربر محتوا", "")))
+        testProject = projectRepository.save(Project(name = I18nString("Test Project", "پروژه تست", ""), descriptivePost = mock(), owner = testUser))
     }
 
     @Test

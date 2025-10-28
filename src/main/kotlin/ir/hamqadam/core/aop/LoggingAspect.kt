@@ -14,7 +14,7 @@ class LoggingAspect {
 
     val logger: Logger = LoggerFactory.getLogger(LoggingAspect::class.java)
 
-    @Pointcut("within(ir.hamqadam.core.service..*) || within(ir.hamqadam.core.controller..*)")
+    @Pointcut("within(ir.hamqadam.core.features.*.service..*) || within(ir.hamqadam.core.features.*.controller..*)")
     fun applicationPackagePointcut() {}
 
     @Around("applicationPackagePointcut()")

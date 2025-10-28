@@ -1,13 +1,14 @@
 package ir.hamqadam.core.service.reporting
 
-import ir.hamqadam.core.dto.reporting.WorklogSubmissionRequest
-import ir.hamqadam.core.model.identity.User
-import ir.hamqadam.core.model.reporting.WorkLog
-import ir.hamqadam.core.model.workflow.Project
-import ir.hamqadam.core.repository.reporting.TeamPulseRepository
-import ir.hamqadam.core.repository.reporting.WorklogRepository
-import ir.hamqadam.core.repository.workflow.ProjectRepository
-import ir.hamqadam.core.repository.workflow.SprintRepository
+import ir.hamqadam.core.features.identity.model.User
+import ir.hamqadam.core.features.reporting.dto.WorklogSubmissionRequest
+import ir.hamqadam.core.features.reporting.model.WorkLog
+import ir.hamqadam.core.features.reporting.repository.TeamPulseRepository
+import ir.hamqadam.core.features.reporting.repository.WorklogRepository
+import ir.hamqadam.core.features.reporting.service.ReportingService
+import ir.hamqadam.core.features.workflow.model.Project
+import ir.hamqadam.core.features.workflow.repository.ProjectRepository
+import ir.hamqadam.core.features.workflow.repository.SprintRepository
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Test
@@ -36,7 +37,7 @@ class ReportingServiceTest {
     fun `submitWorklog should create a worklog linked to a project`() {
         // ARRANGE
         val user = User(id = UUID.randomUUID(), email = "test@example.com", fullName = mock())
-        val project = Project(id = UUID.randomUUID(), name = mock(), descriptivePost = mock())
+        val project = Project(id = UUID.randomUUID(), name = mock(), descriptivePost = mock(), owner = user)
         val request = WorklogSubmissionRequest(
             projectId = project.id,
             content = "Worked on feature X.",

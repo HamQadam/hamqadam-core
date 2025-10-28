@@ -1,11 +1,12 @@
 package ir.hamqadam.core.controller.communication
 
 import com.fasterxml.jackson.databind.ObjectMapper
-import ir.hamqadam.core.dto.communication.PollCreationRequest
-import ir.hamqadam.core.dto.communication.QuestionCreationRequest
-import ir.hamqadam.core.model.communication.AnswerType
-import ir.hamqadam.core.model.identity.User
-import ir.hamqadam.core.repository.identity.UserRepository
+import ir.hamqadam.core.features.communication.dto.PollCreationRequest
+import ir.hamqadam.core.features.communication.dto.QuestionCreationRequest
+import ir.hamqadam.core.features.communication.model.AnswerType
+import ir.hamqadam.core.features.identity.model.User
+import ir.hamqadam.core.features.identity.repository.UserRepository
+import ir.hamqadam.core.share.model.I18nString
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -32,8 +33,8 @@ class CommunicationControllerTest @Autowired constructor(
     @BeforeEach
     fun setup() {
         userRepository.deleteAll()
-        testUser = userRepository.save(User(email = "comm.user@example.com", fullName = ir.hamqadam.core.model.shared.I18nString("Comm User", "", "")))
-        anotherUser = userRepository.save(User(email = "another.user@example.com", fullName = ir.hamqadam.core.model.shared.I18nString("Another User", "", "")))
+        testUser = userRepository.save(User(email = "comm.user@example.com", fullName = I18nString("Comm User", "", "")))
+        anotherUser = userRepository.save(User(email = "another.user@example.com", fullName = I18nString("Another User", "", "")))
     }
 
     @Test
