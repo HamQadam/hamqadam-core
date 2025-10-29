@@ -4,27 +4,40 @@ import ir.hamqadam.core.features.auth.dto.TelegramRegisterCompleteRequest
 import ir.hamqadam.core.features.auth.dto.UserRegistrationRequest
 import ir.hamqadam.core.exception.BadRequestException
 import ir.hamqadam.core.exception.UnauthorizedException
+import ir.hamqadam.core.features.auth.dto.AuthResponse
+import ir.hamqadam.core.features.auth.dto.LoginRequest
 import ir.hamqadam.core.features.auth.model.TelegramTempToken
 import ir.hamqadam.core.features.auth.model.VerificationToken
 import ir.hamqadam.core.features.auth.repository.TelegramTempTokenRepository
 import ir.hamqadam.core.features.auth.repository.VerificationTokenRepository
+import ir.hamqadam.core.features.identity.dto.UserResponseDTO
 import ir.hamqadam.core.features.identity.model.AccountStatus
 import ir.hamqadam.core.features.identity.model.AuthProvider
 import ir.hamqadam.core.features.identity.model.User
 import ir.hamqadam.core.features.identity.repository.UserRepository
 import ir.hamqadam.core.features.journey.service.JourneyService
 import ir.hamqadam.core.features.notification.service.EmailService
+import ir.hamqadam.core.features.notification.service.NotificationService
 import ir.hamqadam.core.features.rbac.model.RoleAssignment
 import ir.hamqadam.core.features.rbac.repository.RoleAssignmentRepository
 import ir.hamqadam.core.features.rbac.repository.RoleRepository
+import ir.hamqadam.core.features.rbac.service.RbacService
+import ir.hamqadam.core.security.jwt.JwtTokenProvider
 import ir.hamqadam.core.share.model.AssignmentScope
 import ir.hamqadam.core.share.model.I18nString
+import jakarta.validation.Valid
 
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import org.springframework.http.ResponseEntity
+import org.springframework.security.authentication.AuthenticationManager
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
+import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
@@ -42,8 +55,16 @@ class UserService(
     private val verificationTokenRepository: VerificationTokenRepository,
     private val emailService: EmailService, // Inject new EmailService
     private val journeyService: JourneyService, // ✨ [NEW] Inject JourneyService
+
+    private val authenticationManager: AuthenticationManager,
+    private val tokenProvider: JwtTokenProvider,
+    private val rbacService: RbacService,
+    private val notificationService: NotificationService,
 ) {
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
+
+
+
 
     /**
      * Registers a new user with default role assignment.
@@ -62,7 +83,8 @@ class UserService(
                 email = registrationRequest.email.lowercase(),
                 passwordHash = passwordEncoder.encode(registrationRequest.password),
                 fullName = registrationRequest.fullName,
-                accountStatus = AccountStatus.PENDING_VERIFICATION, // Status is pending now
+                accountStatus = AccountStatus.ACTIVE,
+//                , // Status is pending now
                 telegramId = null,
                 bio = null,
                 skills = null,
@@ -135,6 +157,33 @@ class UserService(
         logger.info("Registered new user with email: {} and sent verification email.", savedUser.email)
         return savedUser
     }
+
+
+
+
+    fun authenticateUser(loginRequest: LoginRequest): ResponseEntity<AuthResponse> {
+        val authentication =
+            authenticationManager.authenticate(
+                UsernamePasswordAuthenticationToken(
+                    loginRequest.email.lowercase(),
+                    loginRequest.password
+                )
+            )
+
+        SecurityContextHolder.getContext().authentication = authentication
+        val jwt = tokenProvider.generateToken(authentication)
+        val user: User = findByEmail(loginRequest.email.lowercase())
+            ?: throw UnauthorizedException("User not found")
+
+        // [2] Call notification service after successful login
+        user.telegramId?.let { notificationService.sendLoginNotificationToBot(it, jwt) }
+
+
+        val roles = rbacService.getUserRoles(user)
+        return ResponseEntity.ok(AuthResponse(jwt, roles, UserResponseDTO(user)))
+    }
+
+
 
     /**
      * Creates a temporary, one-time-use token for Telegram login/registration.
