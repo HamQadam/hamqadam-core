@@ -35,11 +35,7 @@ import org.springframework.web.servlet.view.RedirectView
 @RestController
 @RequestMapping("/api/v1/auth")
 class AuthController(
-    private val authenticationManager: AuthenticationManager,
     private val userService: UserService,
-    private val tokenProvider: JwtTokenProvider,
-    private val rbacService: RbacService,
-    private val notificationService: NotificationService,
     @Value("\${hamqadam.url.frontend.base}") private val frontendBaseUrl: String,
     @Value("\${hamqadam.url.frontend.login}") private val frontendLoginPath: String
 ) {
@@ -52,24 +48,7 @@ class AuthController(
 
     @PostMapping("/login")
     fun authenticateUser(@Valid @RequestBody loginRequest: LoginRequest): ResponseEntity<AuthResponse> {
-        val authentication =
-            authenticationManager.authenticate(
-                UsernamePasswordAuthenticationToken(
-                    loginRequest.email.lowercase(),
-                    loginRequest.password
-                )
-            )
-        SecurityContextHolder.getContext().authentication = authentication
-        val jwt = tokenProvider.generateToken(authentication)
-        val user: User = userService.findByEmail(loginRequest.email.lowercase())
-            ?: throw UnauthorizedException("User not found")
-
-        // [2] Call notification service after successful login
-        user.telegramId?.let { notificationService.sendLoginNotificationToBot(it, jwt) }
-
-
-        val roles = rbacService.getUserRoles(user)
-        return ResponseEntity.ok(AuthResponse(jwt, roles, UserResponseDTO(user)))
+       return userService.authenticateUser(loginRequest)
     }
 
     // --- NEW, SIMPLIFIED TELEGRAM FLOW ---
