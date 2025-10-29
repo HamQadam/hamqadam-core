@@ -81,8 +81,8 @@ class SecurityConfig(
             "http://localhost:3000",
             "http://localhost:4200",
 
-            "https://hamqadam.cityscape.ir",
-            "https://stage.hamqadam.cityscape.ir",
+            "https://hmqdm.ir",
+            "https://stage.hmqdm.ir",
 
             "https://namingbook.ir",
             "https://stage.namingbook.ir",
