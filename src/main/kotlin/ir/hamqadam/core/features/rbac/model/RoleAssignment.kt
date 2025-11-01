@@ -36,5 +36,5 @@ class RoleAssignment(
     val scope: AssignmentScope, // SYSTEM, TEAM, PROJECT
 
     // The ID of the Team, Project, etc. Can be null for system-wide roles.
-    val scopeId: UUID?
+    val scopeId: UUID? = null,
 )

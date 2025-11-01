@@ -22,7 +22,7 @@ interface RoleAssignmentRepository : JpaRepository<RoleAssignment, UUID> {
     fun existsByUserAndScopeAndScopeIdAndRoleName(
         user: User,
         scope: AssignmentScope, // Keep as String to match polymorphic value
-        scopeId: UUID,
+        scopeId: UUID?,
         roleName: String
     ): Boolean
 }

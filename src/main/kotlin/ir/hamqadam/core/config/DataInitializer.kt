@@ -1,12 +1,16 @@
 package ir.hamqadam.core.config
 
 
+import ir.hamqadam.core.features.identity.repository.UserRepository
 import ir.hamqadam.core.features.information.model.Form
 import ir.hamqadam.core.features.information.repository.FormRepository
 import ir.hamqadam.core.features.rbac.model.Permission
 import ir.hamqadam.core.features.rbac.model.Role
+import ir.hamqadam.core.features.rbac.model.RoleAssignment
 import ir.hamqadam.core.features.rbac.repository.PermissionRepository
+import ir.hamqadam.core.features.rbac.repository.RoleAssignmentRepository
 import ir.hamqadam.core.features.rbac.repository.RoleRepository
+import ir.hamqadam.core.share.model.AssignmentScope
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.boot.CommandLineRunner
@@ -17,7 +21,9 @@ import org.springframework.transaction.annotation.Transactional
 class DataInitializer(
     private val permissionRepository: PermissionRepository,
     private val roleRepository: RoleRepository,
-    private val formRepository: FormRepository // Inject FormRepository
+    private val roleAssignmentRepository: RoleAssignmentRepository,
+    private val formRepository: FormRepository, // Inject FormRepository
+    private val userRepository: UserRepository
 ) : CommandLineRunner {
 
     companion object {
@@ -69,6 +75,23 @@ class DataInitializer(
 
         // System Admin gets all permissions
         createRoleIfNotExists("ADMIN", "System administrator with all permissions", permissions.toSet())
+
+        val admin = userRepository.findByEmail("mahdighorbanimq@gmail.com")
+        val adminRole = roleRepository.findByName("ADMIN")
+        if (admin != null && adminRole.isPresent && !roleAssignmentRepository.existsByUserAndScopeAndScopeIdAndRoleName(
+            admin,
+            scope = AssignmentScope.SYSTEM,
+            null,
+            "ADMIN"
+
+        )) {
+            roleAssignmentRepository.save(RoleAssignment(
+                user = admin,
+                role = adminRole.get(),
+                scope = AssignmentScope.SYSTEM,
+            ))
+        }
+
 
         logger.info("RBAC initialization complete.")
 
