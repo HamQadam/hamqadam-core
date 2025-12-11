@@ -3,7 +3,7 @@ package ir.hamqadam.core.features.focushub.service
 import ir.hamqadam.core.features.auth.service.UserService
 import ir.hamqadam.core.features.focushub.dto.NoteRequest
 import ir.hamqadam.core.features.focushub.model.Note
-import ir.hamqadam.core.features.focushub.repositories.NoteRepository
+import ir.hamqadam.core.features.focushub.repository.NoteRepository
 import jakarta.transaction.Transactional
 import org.springframework.stereotype.Service
 

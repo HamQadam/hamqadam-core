@@ -63,6 +63,9 @@ class WorkflowController(
             descriptivePostId = newProject.descriptivePost.id,
             status = newProject.status.name,
             creator = creator.toSummaryDTO(),
+            colorCode = newProject.colorCode,
+            logoUrl = newProject.logoUrl,
+            deadline = newProject.deadline,
             createdAt = newProject.createdAt,
             updatedAt = newProject.updatedAt
         )
@@ -81,6 +84,9 @@ class WorkflowController(
             descriptivePostId = project.descriptivePost.id,
             status = project.status.name,
             creator = creator.toSummaryDTO(),
+            colorCode = project.colorCode,
+            logoUrl = project.logoUrl,
+            deadline = project.deadline,
             createdAt = project.createdAt,
             updatedAt = project.updatedAt
         )
@@ -102,6 +108,9 @@ class WorkflowController(
                 descriptivePostId = it.descriptivePost.id,
                 status = it.status.name,
                 creator = creator.toSummaryDTO(),
+                colorCode = it.colorCode,
+                logoUrl = it.logoUrl,
+                deadline = it.deadline,
                 createdAt = it.createdAt,
                 updatedAt = it.updatedAt
             )
@@ -127,6 +136,13 @@ class WorkflowController(
             status = task.status,
             project = ProjectSummaryDTO(task.project.id, task.project.name),
             assignee = task.assignee?.toSummaryDTO(),
+            description = task.description,
+            priority = task.priority,
+            tags = task.tags,
+            estimatedMinutes = task.estimatedMinutes,
+            isFocusForToday = task.isFocusForToday,
+            loggedMinutes = task.loggedMinutes,
+            dueDate = task.dueDate,
             createdAt = task.createdAt,
             updatedAt = task.updatedAt
         )
@@ -145,6 +161,13 @@ class WorkflowController(
             project = ProjectSummaryDTO(task.project.id, task.project.name),
             assignee = task.assignee?.toSummaryDTO(),
             createdAt = task.createdAt,
+            description = task.description,
+            priority = task.priority,
+            tags = task.tags,
+            estimatedMinutes = task.estimatedMinutes,
+            isFocusForToday = task.isFocusForToday,
+            loggedMinutes = task.loggedMinutes,
+            dueDate = task.dueDate,
             updatedAt = task.updatedAt
         )
         return ResponseEntity.ok(ApiResponse.success(response))
@@ -165,6 +188,13 @@ class WorkflowController(
                 status = it.status,
                 project = ProjectSummaryDTO(it.project.id, it.project.name),
                 assignee = it.assignee?.toSummaryDTO(),
+                description = it.description,
+                priority = it.priority,
+                tags = it.tags,
+                estimatedMinutes = it.estimatedMinutes,
+                isFocusForToday = it.isFocusForToday,
+                loggedMinutes = it.loggedMinutes,
+                dueDate = it.dueDate,
                 createdAt = it.createdAt,
                 updatedAt = it.updatedAt
             )

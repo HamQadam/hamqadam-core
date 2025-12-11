@@ -1,4 +1,4 @@
-package ir.hamqadam.core.features.focushub.repositories
+package ir.hamqadam.core.features.focushub.repository
 
 import ir.hamqadam.core.features.focushub.model.Note
 import org.springframework.data.jpa.repository.JpaRepository

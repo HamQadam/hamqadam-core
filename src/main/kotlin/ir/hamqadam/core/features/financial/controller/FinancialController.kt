@@ -106,6 +106,7 @@ class FinancialController(
                     isPaid = it.isPaid
                 )
             },
+            category = this.category,
             createdAt = this.createdAt
         )
     }
