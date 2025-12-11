@@ -28,27 +28,24 @@ class ProjectService(
     private val roleRepository: RoleRepository,
     private val roleAssignmentRepository: RoleAssignmentRepository,
 ) {
-    /**
-     * Creates a new project, a descriptive post for it, and assigns the creator as the PROJECT_ADMIN.
-     * @param request DTO containing project details.
-     * @param creator The user creating the project.
-     * @return The newly created Project entity.
-     */
     fun createProject(request: ProjectCreationRequest, creator: User): Project {
-        val descriptivePost = Post( // This post is created and persisted along with the project
+        val descriptivePost = Post(
             author = creator,
             title = request.name,
             contentBody = request.description.en ?: request.description.fa ?: "",
             postType = PostType.PROJECT_PROPOSAL,
             authorType = AuthorType.USER,
             status = PostStatus.PUBLISHED,
-            parentEntityId = null, // Will be set below
+            parentEntityId = null,
             parentEntityType = "PROJECT"
         )
         val newProject = Project(
             name = request.name,
             descriptivePost = descriptivePost,
             owner = creator,
+            // [NEW Fields]
+            colorCode = request.colorCode,
+            deadline = request.deadline
         )
         // Set the polymorphic back-reference from the Post to the Project
         newProject.descriptivePost.parentEntityId = newProject.id
@@ -56,25 +53,18 @@ class ProjectService(
         postRepository.save(descriptivePost)
         val savedProject = projectRepository.save(newProject)
 
-        // Assign the creator the PROJECT_ADMIN role for this new project
+        // Assign the creator the PROJECT_ADMIN role
         roleRepository.findByName("PROJECT_ADMIN").ifPresent { adminRole ->
-            val assignment = RoleAssignment(
+            roleAssignmentRepository.save(RoleAssignment(
                 user = creator,
                 role = adminRole,
                 scope = AssignmentScope.PROJECT,
                 scopeId = savedProject.id
-            )
-            roleAssignmentRepository.save(assignment)
+            ))
         }
         return savedProject
     }
 
-    /**
-     * Updates an existing project's details.
-     * @param projectId The ID of the project to update.
-     * @param request DTO with new information.
-     * @return The updated Project entity.
-     */
     fun updateProject(projectId: UUID, request: ProjectUpdateRequest): Project {
         val project = findById(projectId)
         request.name?.let { project.name = it }
@@ -82,10 +72,14 @@ class ProjectService(
             project.descriptivePost.title = it
             project.descriptivePost.contentBody = it.en ?: it.fa ?: ""
         }
+        // [NEW Fields]
+        request.colorCode?.let { project.colorCode = it }
+        request.deadline?.let { project.deadline = it }
+        request.logoUrl?.let { project.logoUrl = it }
+
         project.updatedAt = Instant.now()
         return projectRepository.save(project)
     }
-
 
     @Transactional(readOnly = true)
     fun findById(id: UUID): Project =

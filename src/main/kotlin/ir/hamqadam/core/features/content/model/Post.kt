@@ -19,6 +19,13 @@ class Post(
     @Id
     val id: UUID = UUID.randomUUID(),
 
+    // [NEW] SEO Friendly URL
+    @Column(unique = true, nullable = true)
+    var slug: String? = null,
+
+    // [NEW] For Blog Cards
+    var coverImageUrl: String? = null,
+
     // --- Polymorphic Parent Link (FIXED: Changed to var) ---
     @Column(name = "parent_entity_id")
     var parentEntityId: UUID? = null,
@@ -45,6 +52,11 @@ class Post(
     @Lob
     @Column(columnDefinition = "TEXT", nullable = false)
     var contentBody: String,
+
+    // [NEW] Tags for categorization
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb")
+    var tags: MutableList<String> = mutableListOf(),
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

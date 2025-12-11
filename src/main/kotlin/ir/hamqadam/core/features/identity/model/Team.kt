@@ -38,6 +38,11 @@ class Team(
     @OneToMany(mappedBy = "team", cascade = [CascadeType.ALL], orphanRemoval = true)
     val members: MutableList<TeamMember> = mutableListOf(),
 
+    // *** NEW FIELD ADDED FOR ORGANIZATION ***
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "organization_id")
+    var organization: Organization? = null,
+
     var logoUrl: String? = null,
 
     @Enumerated(EnumType.STRING)

@@ -18,6 +18,8 @@ data class CourseSubmitDTO(
     val dateTime: String,
     val introVideoUrl: String? = null,
     val posterUrl: String? = null,
+    // Note: Creating modules usually happens after course creation via separate endpoints
+    // or we can allow nested creation here. For simplicity, let's keep it basic creation first.
 )
 
 // DTO for course registration
@@ -37,7 +39,21 @@ data class CourseListResponseDTO(
     val participantsCount: Int,
 )
 
-// DTO for detailed course view
+data class CourseModuleDTO(
+    val id: UUID,
+    val title: String,
+    val orderIndex: Int,
+    val lessons: List<CourseLessonDTO>
+)
+
+data class CourseLessonDTO(
+    val id: UUID,
+    val title: String,
+    val durationMinutes: Int,
+    val isFree: Boolean = false
+)
+
+// [NEW] Detailed structure for the course page
 data class CourseDetailResponseDTO(
     val id: UUID,
     val title: String,
@@ -49,4 +65,7 @@ data class CourseDetailResponseDTO(
     val dateTime: String,
     val instructor: UserResponseDTO,
     val participants: List<UserResponseDTO>,
+
+    // [NEW]
+    val modules: List<CourseModuleDTO> = emptyList()
 )

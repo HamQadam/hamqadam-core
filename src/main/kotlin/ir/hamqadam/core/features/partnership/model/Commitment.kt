@@ -29,7 +29,7 @@ data class Commitment(
     val creationDate: LocalDate = LocalDate.now(),
 
     @Enumerated(EnumType.STRING)
-    val status: CommitmentStatus = CommitmentStatus.PENDING
+    var status: CommitmentStatus = CommitmentStatus.PENDING
 )
 
 enum class CommitmentStatus {

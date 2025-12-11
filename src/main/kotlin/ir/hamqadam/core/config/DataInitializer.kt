@@ -1,6 +1,9 @@
 package ir.hamqadam.core.config
 
 
+import ir.hamqadam.core.features.gamification.model.Badge
+import ir.hamqadam.core.features.gamification.repository.BadgeRepository
+import ir.hamqadam.core.features.gamification.repository.UserBadgeRepository
 import ir.hamqadam.core.features.identity.repository.UserRepository
 import ir.hamqadam.core.features.information.model.Form
 import ir.hamqadam.core.features.information.repository.FormRepository
@@ -23,7 +26,8 @@ class DataInitializer(
     private val roleRepository: RoleRepository,
     private val roleAssignmentRepository: RoleAssignmentRepository,
     private val formRepository: FormRepository, // Inject FormRepository
-    private val userRepository: UserRepository
+    private val userRepository: UserRepository,
+    private val badgeRepository: BadgeRepository,
 ) : CommandLineRunner {
 
     companion object {
@@ -104,6 +108,24 @@ class DataInitializer(
         createFormIfNotExists("join", "Join Our Team Form")
         createFormIfNotExists("simple-registration", "Simple Registration Form")
         logger.info("Form initialization complete.")
+
+
+
+        logger.info("Initializing Badges...")
+        if (badgeRepository.findByName("CENTURION").isEmpty) {
+            badgeRepository.save(Badge(
+                name = "CENTURION",
+                description = "Earned 100 points in the system.",
+                iconUrl = "/assets/badges/centurion.png"
+            ))
+        }
+        if (badgeRepository.findByName("TASK_MASTER").isEmpty) {
+            badgeRepository.save(Badge(
+                name = "TASK_MASTER",
+                description = "Completed 50 tasks.",
+                iconUrl = "/assets/badges/task_master.png"
+            ))
+        }
     }
 
     private fun createFormIfNotExists(key: String, title: String) {

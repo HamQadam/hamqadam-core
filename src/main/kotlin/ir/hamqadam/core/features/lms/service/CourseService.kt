@@ -29,11 +29,10 @@ class CourseService(
     private val courseRepository: CourseRepository,
     private val courseRegistrationRepository: CourseRegistrationRepository,
 ) {
+
+
     @Transactional
-    fun submitCourse(
-        courseDTO: CourseSubmitDTO,
-        instructor: User,
-    ): Course =
+    fun submitCourse(courseDTO: CourseSubmitDTO, instructor: User): Course =
         courseRepository.save(
             Course(
                 title = courseDTO.title,
@@ -41,6 +40,7 @@ class CourseService(
                 introText = courseDTO.introText,
                 location = courseDTO.location,
                 dateTime = courseDTO.dateTime,
+                // [NEW Mapping]
                 introVideoUrl = courseDTO.introVideoUrl,
                 posterUrl = courseDTO.posterUrl,
                 instructor = instructor,
@@ -48,38 +48,29 @@ class CourseService(
         )
 
     @Transactional(readOnly = true)
-    fun getCourses(
-        path: CoursePath?,
-        pageable: Pageable,
-    ): Page<CourseListResponseDTO> =
+    fun getCourses(path: CoursePath?, pageable: Pageable): Page<CourseListResponseDTO> =
         (path?.let { courseRepository.findAllByPath(it, pageable) } ?: courseRepository.findAll(pageable))
             .map { course ->
-                course.run {
-                    CourseListResponseDTO(
-                        id = id,
-                        title = title,
-                        path = this.path,
-                        introText = introText,
-                        location = location,
-                        dateTime = dateTime,
-                        instructor =
-                            UserResponseDTO(instructor),
-                        participantsCount = courseRegistrationRepository.countByCourseId(id),
-                    )
-                }
+                CourseListResponseDTO(
+                    id = course.id,
+                    title = course.title,
+                    path = course.path,
+                    introText = course.introText,
+                    location = course.location,
+                    dateTime = course.dateTime,
+                    instructor = UserResponseDTO(course.instructor),
+                    participantsCount = courseRegistrationRepository.countByCourseId(course.id),
+                )
             }
 
     @Transactional(readOnly = true)
     fun getCourseDetails(id: UUID): CourseDetailResponseDTO? {
-        val course = courseRepository.findByIdOrNull(id)
-        val participants =
-            courseRegistrationRepository
-                .findByCourseId(id)
-                .map { it.user }
-                .map { UserResponseDTO(it) }
+        val course = courseRepository.findByIdOrNull(id) ?: return null
+        val participants = courseRegistrationRepository.findByCourseId(id)
+            .map { UserResponseDTO(it.user) }
 
         return CourseDetailResponseDTO(
-            id = course?.id!!,
+            id = course.id,
             title = course.title,
             path = course.path,
             introText = course.introText,
@@ -89,6 +80,7 @@ class CourseService(
             dateTime = course.dateTime,
             instructor = UserResponseDTO(course.instructor),
             participants = participants,
+            modules = emptyList() // TODO: Implement Module/Lesson mapping if entities exist
         )
     }
 

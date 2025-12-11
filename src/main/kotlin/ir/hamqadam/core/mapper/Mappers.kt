@@ -17,8 +17,12 @@ import ir.hamqadam.core.features.journey.dto.JourneyResponseDTO
 import ir.hamqadam.core.features.journey.model.Journey
 import ir.hamqadam.core.features.journey.model.JourneyPresence
 import ir.hamqadam.core.features.workflow.dto.ProjectResponseDTO
+import ir.hamqadam.core.features.workflow.dto.ProjectSummaryDTO
+import ir.hamqadam.core.features.workflow.dto.TaskResponseDTO
 import ir.hamqadam.core.features.workflow.model.Project
+import ir.hamqadam.core.features.workflow.model.Task
 
+// --- User Mappers ---
 fun User.toSummaryDTO(): UserSummaryDTO =
     UserSummaryDTO(
         id = this.id.toString(),
@@ -38,18 +42,24 @@ fun User.toResponseDTO(): UserResponseDTO =
         createdAt = this.createdAt,
     )
 
-// Project Mapper
+// --- Project Mapper (UPDATED) ---
 fun Project.toResponseDTO(creatorSummary: UserSummaryDTO): ProjectResponseDTO =
     ProjectResponseDTO(
         id = this.id,
         name = this.name,
         descriptivePostId = this.descriptivePost.id,
         status = this.status.name,
+        // [NEW Mappings]
+        colorCode = this.colorCode,
+        logoUrl = this.logoUrl,
+        deadline = this.deadline,
+
         creator = creatorSummary,
         createdAt = this.createdAt,
         updatedAt = this.updatedAt,
     )
 
+// --- Team Mapper ---
 fun Team.toResponseDTO(memberDetails: List<TeamMemberDTO>): TeamResponseDTO =
     TeamResponseDTO(
         id = this.id,
@@ -61,6 +71,7 @@ fun Team.toResponseDTO(memberDetails: List<TeamMemberDTO>): TeamResponseDTO =
         updatedAt = this.updatedAt,
     )
 
+// --- Infrastructure Mapper ---
 fun Infrastructure.toResponseDTO(): InfraResponseDTO =
     InfraResponseDTO(
         id = this.id,
@@ -89,6 +100,7 @@ fun GitRepository.toResponseDTO(): RepositoryResponseDTO =
         branch = this.branch,
     )
 
+// --- Journey Mapper ---
 fun Journey.toResponseDTO(): JourneyResponseDTO =
     JourneyResponseDTO(
         id = this.id,
@@ -102,10 +114,30 @@ fun Journey.toResponseDTO(): JourneyResponseDTO =
 
 fun JourneyPresence.toResponseDTO(): JourneyMemberResponseDTO =
     JourneyMemberResponseDTO(
-        user = this.user.toSummaryDTO(), // Assumes a User -> UserSummaryDTO mapper exists
+        user = this.user.toSummaryDTO(),
         role = this.role,
         joinedAt = this.joinedAt,
     )
+
+// [NEW] این تابع جدید را به انتهای فایل اضافه کنید
+fun Task.toDto(): TaskResponseDTO {
+    return TaskResponseDTO(
+        id = this.id,
+        title = this.title,
+        description = this.description,
+        status = this.status,
+        priority = this.priority,
+        project = ProjectSummaryDTO(this.project.id, this.project.name),
+        assignee = this.assignee?.toSummaryDTO(), // فرض بر این است که toSummaryDTO برای User دارید
+        tags = this.tags,
+        estimatedMinutes = this.estimatedMinutes,
+        loggedMinutes = this.loggedMinutes,
+        dueDate = this.dueDate,
+        isFocusForToday = this.isFocusForToday,
+        createdAt = this.createdAt,
+        updatedAt = this.updatedAt
+    )
+}
 
 // You'll need a User -> UserSummaryDTO mapper like this
 // fun User.toSummaryDTO(): UserSummaryDTO = UserSummaryDTO(...)

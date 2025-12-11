@@ -39,6 +39,10 @@ class Expense(
 
     var description: String,
 
+    // [NEW] Category for charts
+    @Enumerated(EnumType.STRING)
+    var category: ExpenseCategory = ExpenseCategory.OTHER,
+
     @Column(nullable = false)
     val parentEntityId: UUID,
     @Column(nullable = false, length = 50)
@@ -59,4 +63,8 @@ class Expense(
 
 enum class ExpenseStatus {
     PENDING, APPROVED, REJECTED
+}
+
+enum class ExpenseCategory {
+    SALARY, SERVER, MARKETING, OFFICE, TRAVEL, SOFTWARE, OTHER
 }

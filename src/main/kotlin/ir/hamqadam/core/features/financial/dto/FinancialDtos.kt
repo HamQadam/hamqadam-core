@@ -1,6 +1,7 @@
 package ir.hamqadam.core.features.financial.dto
 
 import ir.hamqadam.core.features.common.dto.UserSummaryDTO
+import ir.hamqadam.core.features.financial.model.ExpenseCategory
 import jakarta.validation.Valid
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
@@ -11,11 +12,15 @@ import java.util.*
 
 data class ExpenseCreationRequest(
     @field:NotNull val parentEntityId: UUID,
-    @field:NotBlank val parentEntityType: String, // e.g., "PROJECT" or "TEAM" // TODO(ENUM)
+    @field:NotBlank val parentEntityType: String,
     @field:NotNull @field:Positive val amount: BigDecimal,
     @field:NotBlank val description: String,
+
+    // [NEW]
+    val category: ExpenseCategory = ExpenseCategory.OTHER,
+
     @field:NotNull val transactionDate: Instant,
-    @field:Valid // Ensures nested objects are also validated
+    @field:Valid
     val shares: List<ExpenseShareRequest>? = null,
 )
 
@@ -30,6 +35,7 @@ data class ExpenseResponseDTO(
     val parentEntityType: String,
     val amount: BigDecimal,
     val description: String,
+    val category: ExpenseCategory, // [NEW]
     val status: String,
     val transactionDate: Instant,
     val submittedBy: UserSummaryDTO,

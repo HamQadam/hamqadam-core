@@ -8,26 +8,28 @@ import ir.hamqadam.core.features.auth.service.UserService
 import ir.hamqadam.core.features.common.dto.ApiResponse
 import ir.hamqadam.core.features.gamification.dto.KudosCreationRequest
 import ir.hamqadam.core.features.gamification.dto.KudosResponseDTO
+import ir.hamqadam.core.features.gamification.dto.LeaderboardEntryDTO
 import ir.hamqadam.core.features.gamification.model.Kudos
+import ir.hamqadam.core.features.gamification.service.GamificationService
 import ir.hamqadam.core.features.gamification.service.KudosService
 import ir.hamqadam.core.mapper.toSummaryDTO
+import ir.hamqadam.core.share.model.AssignmentScope
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.core.userdetails.UserDetails
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
+import java.util.UUID
 
 @RestController
 @RequestMapping("/api/v1/gamification")
-@Tag(name = "Gamification", description = "Endpoints for gamification features like Kudos.")
+@Tag(name = "Gamification", description = "Endpoints for gamification features like Kudos and Leaderboards.")
 @SecurityRequirement(name = "bearerAuth")
 class GamificationController(
     private val kudosService: KudosService,
+    private val gamificationService: GamificationService, // Injected
     private val userService: UserService
 ) {
     @PostMapping("/kudos")
@@ -44,6 +46,16 @@ class GamificationController(
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(kudos.toDto()))
     }
 
+    @GetMapping("/leaderboard/system")
+    @PreAuthorize("isAuthenticated()")
+    @Operation(summary = "Get global system leaderboard")
+    fun getSystemLeaderboard(): ResponseEntity<ApiResponse<List<LeaderboardEntryDTO>>> {
+        // Using a predefined constant UUID for SYSTEM scope
+        val systemScopeId = UUID.fromString("00000000-0000-0000-0000-000000000000")
+        val leaderboard = gamificationService.getLeaderboard(AssignmentScope.SYSTEM, systemScopeId, 10)
+        return ResponseEntity.ok(ApiResponse.success(leaderboard))
+    }
+
     // --- Helper DTO Mapper ---
     private fun Kudos.toDto(): KudosResponseDTO {
         return KudosResponseDTO(
@@ -52,7 +64,7 @@ class GamificationController(
             receiver = this.receiver.toSummaryDTO(),
             message = this.message,
             parentEntityId = this.scopeId,
-            parentEntityType = this.scopeType?.name, // This might need refinement based on service logic
+            parentEntityType = this.scopeType?.name,
             createdAt = this.createdAt
         )
     }

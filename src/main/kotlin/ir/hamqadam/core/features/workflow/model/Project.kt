@@ -40,6 +40,10 @@ class Project(
     @Enumerated(EnumType.STRING)
     var status: ProjectStatus = ProjectStatus.PLANNING, // PLANNING, ACTIVE, COMPLETED, ON_HOLD
 
+    var logoUrl: String? = null,
+    var colorCode: String? = null, // e.g. "#FF5733"
+    var deadline: Instant? = null,
+
     @Column(nullable = false, updatable = false)
     val createdAt: Instant = Instant.now(),
     var updatedAt: Instant = Instant.now()

@@ -18,6 +18,12 @@ data class PostCreationRequest(
     val postType: PostType = PostType.ARTICLE,
     val authorType: AuthorType = AuthorType.USER,
     val status: PostStatus = PostStatus.DRAFT,
+
+    // [NEW]
+    val slug: String? = null,
+    val coverImageUrl: String? = null,
+    val tags: List<String> = emptyList(),
+
     // Optional parent link
     val parentEntityType: String?,
     val parentEntityId: UUID?,
@@ -27,12 +33,18 @@ data class PostUpdateRequest(
     @field:Valid val title: I18nString?,
     val contentBody: String?,
     val status: PostStatus?,
+    val slug: String?,
+    val coverImageUrl: String?,
+    val tags: List<String>?
 )
 
 data class PostResponseDTO(
     val id: UUID,
     val title: I18nString,
+    val slug: String?, // [NEW]
     val contentBody: String,
+    val coverImageUrl: String?, // [NEW]
+    val tags: List<String>, // [NEW]
     val author: UserSummaryDTO,
     val postType: PostType,
     val status: PostStatus,

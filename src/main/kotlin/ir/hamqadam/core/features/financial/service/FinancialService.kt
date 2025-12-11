@@ -36,52 +36,38 @@ class FinancialService(
      * @throws ir.hamqadam.core.exception.BadRequestException if the sum of shares does not match the total amount.
      */
     @Transactional
-    fun createExpense(
-        request: ExpenseCreationRequest,
-        submitter: User,
-    ): Expense {
+    fun createExpense(request: ExpenseCreationRequest, submitter: User): Expense {
         validator.validate(request.parentEntityType, request.parentEntityId)
         if (request.amount == BigDecimal.ZERO) throw BadRequestException("expense.amount.invalid")
 
-        val newExpense =
-            Expense(
-                parentEntityId = request.parentEntityId,
-                parentEntityType = request.parentEntityType.uppercase(),
-                submittedBy = submitter,
-                amount = request.amount,
-                description = request.description,
-                status = ExpenseStatus.PENDING,
-                transactionDate = request.transactionDate,
-                createdAt = Instant.now(),
-                project =
-                    projectRepository
-                        .findById(request.parentEntityId)
-                        .orElse(null)
-                        .takeIf { request.parentEntityType == "PROJECT" },
-            )
+        val newExpense = Expense(
+            parentEntityId = request.parentEntityId,
+            parentEntityType = request.parentEntityType.uppercase(),
+            submittedBy = submitter,
+            amount = request.amount,
+            description = request.description,
+            category = request.category, // [NEW]
+            status = ExpenseStatus.PENDING,
+            transactionDate = request.transactionDate,
+            createdAt = Instant.now(),
+            project = projectRepository.findById(request.parentEntityId).orElse(null)
+                .takeIf { request.parentEntityType == "PROJECT" },
+        )
+
         request.shares?.takeIf { it.isNotEmpty() }?.let { shares ->
             val totalShare = shares.sumOf { it.shareAmount }
-
-            if (totalShare == request.amount) throw BadRequestException("expense.shares.mismatch")
+            if (totalShare.compareTo(request.amount) != 0) throw BadRequestException("expense.shares.mismatch")
 
             val users = userRepository.findAllById(shares.map { it.userId }).associateBy { it.id }
-            newExpense.shares.addAll(
-                shares.map { shareRequest ->
-                    ExpenseShare(
-                        expense = newExpense,
-                        user =
-                            users[shareRequest.userId] ?: throw ResourceNotFoundException(
-                                "User",
-                                "id",
-                                shareRequest.userId,
-                            ),
-                        shareAmount = shareRequest.shareAmount,
-                    )
-                },
-            )
+            newExpense.shares.addAll(shares.map { shareRequest ->
+                ExpenseShare(
+                    expense = newExpense,
+                    user = users[shareRequest.userId] ?: throw ResourceNotFoundException("User", "id", shareRequest.userId),
+                    shareAmount = shareRequest.shareAmount,
+                )
+            })
         }
 
-        // TODO: Notify project/team admins about the new expense for approval.
         return expenseRepository.save(newExpense)
     }
 
