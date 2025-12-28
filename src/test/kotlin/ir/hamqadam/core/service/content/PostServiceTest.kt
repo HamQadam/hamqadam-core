@@ -69,7 +69,10 @@ class PostServiceTest {
         val updateRequest = PostUpdateRequest(
             title = I18nString("New Title", "", null),
             status = PostStatus.PUBLISHED,
-            contentBody = null // contentBody is not updated in this request
+            contentBody = null,
+            slug = TODO(),
+            coverImageUrl = TODO(),
+            tags = TODO() // contentBody is not updated in this request
         )
 
         whenever(repository.findById(postId)).thenReturn(Optional.of(originalPost))

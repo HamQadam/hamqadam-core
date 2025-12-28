@@ -36,3 +36,5 @@ build/
 storage
 logs
 uploads
+
+uploads_dev/
